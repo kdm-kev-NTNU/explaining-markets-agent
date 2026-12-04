@@ -9,6 +9,105 @@
 
 ## Ukentlige funn
 
+### Uke 2026-W49 (4. des 2026)
+
+Collect OK: 10 nye arXiv-papers, 0 feilede søk. 1 beholdt, 9 forkastet.
+`state.json` ligger ikke i klonen (gitignorert). Dedup ble seedet fra de 49
+arXiv-ID-ene som allerede står i denne fila, pluss 2611.34161, som fredagen
+27. nov ble forkastet (CoordRoute, compute-ruting) uten at forkastingen ble
+skrevet inn her. Vinduet er de siste 21 dagene etter det settet — i praksis
+25. nov–3. des.
+
+Ingen av de ti er en ny signalkilde for car1 utover surprise. Det ene beholdte
+paperet er en målekorreksjon: den publiserte øvre grensen for lookahead i
+nyhetssentiment gjelder daglige aksjer, og forfatterne sier selv at den ikke
+dekker kvartalsprognoser med en frontier-modell. Det er cellen en arkiv-ΔR²
+på gpt-6-astra ville ligge i. **Ingen ny kø.** Kø 10 og 12 får et
+tolkningsforbehold; status, rang og anbefalt rekkefølge står. Web-sjekk:
+blogg, hjemmeside, contest rules og GitHub-org uendret (se
+«Plattform-endringer» 2026-12-04). Live-vinduet og model-card-fristen (kø 9)
+har 11 dager igjen.
+
+**Lookahead Bias in Large Language Models: Measurement and Mitigation**
+Engelberg, He, Lv, Manela, Mullins, Vulicevic & Wu, 2026-12-03 · https://arxiv.org/abs/2612.05165 · q-fin.GN, cs.CL, econ.EM
+Oversikt over hvordan lookahead måles når modellen har lest nyere tekst enn
+dokumentet den scorer. To strategier. Endre teksten: entity neutering lar
+modellen selv maskere og parafrasere til en uavhengig instans ikke lenger kan
+navngi firmaet. Endre modellen: ChronoBERT og ChronoGPT er trent bare på tekst
+som fantes før hvert historiske kutt. Begge er illustrert på daglig
+aksjeavkastning fra nyheter. Der er funnet beroligende: anonymisert tekst
+predikerer nesten like godt som rå tekst, og de kronologisk konsistente
+modellene matcher større, tidsinkonsistente alternativer på
+embedding-strategier og beholder økonomisk meningsfull kraft i
+prompt-strategier. Oversikten oppgir ikke en prosent for det siste.
+
+Tallene som setter grensen, kommer fra entity-neutering-studien de rapporterer,
+på over 500 000 Dow Jones-artikler 2000–2022. Etter første maskering
+identifiserer GPT-5 nano fortsatt firmaet i 11,3 % av artiklene. Etter høyst
+ni iterasjoner er raten 0,11 %, og gjetting av datoen innen et to-ukers vindu
+treffer 0,03 %. Sentiment fra nøytralisert og rå tekst er enig i 96,72 % av
+tilfellene for GPT-5 nano, og i 95,81 % når ChronoBERT 1999 scorer 390 060
+artikler fra 2008–2023. Gapet i neste-dags predikerbarhet er en øvre grense,
+fordi nøytraliseringen også kan slette innhold som faktisk predikerer: høyst
+12–36 % av forbedringen i neste-dags avkastningspredikerbarhet kan komme fra
+lookahead, avhengig av spesifikasjon.
+
+**Bruk (kø 10 og kø 12 — tolkning av arkiv-ΔR², ingen ny arm):** Forfatterne
+skriver at grensen er målt på daglige aksjenyheter, og at den ikke skal antas
+å gjelde månedlige eller kvartalsvise prognoser, aggregert markedstiming,
+eller de største frontier-modellene. Det er cellen arkivkjøringen vår ville
+ligge i: kvartalsvis car1, gpt-6-astra, kutt ukjent. De siterer også Levy
+(2026): salg og nettoresultat sammen identifiserer unikt mer enn 99,9 % av
+årlige earnings announcements i hans utvalg. Prosenten er det utvalget, ikke
+våre 546 kvartals-events. Mekanismen gjelder factsene likevel: tallene er en
+identitet. Kø 10s arm B (ticker, kvartal, event-dato) måler identitets-prioren
+uten materials. Den avgrenser ikke lekkasjen som sitter i tallene inni arm A,
+så ΔR²(A) − ΔR²(B) blander materials-innhold med numerisk identitet så lenge
+modellen kan ha lest announcement-tallene. Entity neutering er arkivverktøyet
+som ville gitt en øvre grense, og det er ikke en live-endring. Ni iterative
+kall passer ikke i 5-minuttersvinduet, og å nøytralisere tallene ville slette
+surprise-signalet scoren belønner. Ingen ny kø-id, ingen ny arm, ingen
+arkivkjøring. Kø 12s krav står: skriv cutoff-antagelsen og tell trials. Brinis
+resultat — arkiv-ΔR² på avkastningsprognoser er ikke systematisk oppblåst — er
+et annet utfall enn daglig nyhetssentiment, og denne oversikten reviderer det
+ikke.
+
+(Forkastet: 2612.04357 «Grounded Policy Learning for Computer Use Agents» —
+skjermagenter som handler på et skrivebord; utfallet er oppgavegjennomføring,
+ikke car1. 2612.03059 «LLM-Assisted Exploration of Equally Good Concept
+Bottleneck Models» — PluralCBM finner flere like treffsikre
+begrepsflaskehalser for tekstklassifisering i medisin, finans og
+innholdssikkerhet; ingen avkastning og ingen ΔR². 2612.02996 «Valid Inference
+with AI-Generated Covariates in Clustered Business Panels» — simulert dekning
+for regresjonskoeffisienter når en KI-kovariat rettes med menneskemerker.
+Scoren vår er prediktiv ΔR², simuleringen er ikke kalibrert mot
+språkmodell-output, og temporal kontaminering er allerede dekket av det
+beholdte paperet uten et car1-tall. 2612.01493 «Prompt-Induced Residual
+Trajectories» — latente dimensjoner i residualstrømmen, illustrert på 5 672
+parlamentstaler. Vi kaller et API og leser ikke skjulte tilstander.
+2611.40358 «AI Agent Observability in Finance» — FinAO-taksonomi for tilsyn
+med handelsagenter. Ingen studie i utvalget logger nok til å rekonstruere én
+beslutning. Kø 15 logger spredning i predicted_percentile etter submit, og
+surveyen gir ikke et nytt spredningstall. 2611.41813 «NoLBERT Calls It: What
+Managers Will Say, and When the Market Knows It» — samme forfattere som
+NoLBERT-Calls. Modellen slår ord-historikk med 2,7 % i Brier på 70 231
+syntetiske mention-kontrakter, og sammen med Kalshi-prisen en uke før call
+kutter den prisens Brier med 0,0040, som er 2,3 %. Innen call-timen har prisen
+lukket 0,32 av gapet, lik den andelen utfallet rettferdiggjør, og tekstens
+bidrag er null. Handelen er +5,4 cent per kontrakt etter gebyr på 1 154
+testkontrakter, mot +0,3 cent på prisen alene. Utfallet er om et ord blir
+sagt, og ved vårt beslutningstidspunkt er forspranget borte. Look-ahead-premien
+på mention-Brier er 0,0053 for FinBERT-Calls mot 0,0010 for NoLBERT-Calls,
+5,5 ganger så stor. Det kvalifiserer Foley-paperet fra W47, der premien var
+null på svar-utvelgelse, men det reviderer ikke Brini på avkastningsprognoser
+og gir ikke et nytt målekrav utover kø 12s cutoff-notat. 2611.36371 «ProvenanceTrace»
+— visjonspaper om påstandsverifikasjon, uten rangeringsmål. 2611.36330
+«Unilateral Adoption of LLM-Written Policy Weights in a Multi-UAV Aerial Base
+Station Game» — drone-basestasjoner og SINR, truffet av det brede
+llm-finans-søket. 2611.35190 «Benign Reinforcement Learning Can Amplify Latent
+Backdoors» — RL løfter latent bakdør-suksess fra 0–0,2 % til 40–98 %;
+sikkerhet, ikke ΔR².)
+
 ### Uke 2026-W48 (25. nov 2026)
 
 Collect OK: 6 nye arXiv-papers, 0 feilede søk. 0 beholdt, 6 forkastet.
@@ -544,6 +643,9 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 > sjekk kø 15-vakten før flere prompt-eksperimenter, ellers måler vi støy.
 > **W48 (2026-11-25):** 0 beholdte papers. Ingen nye kø-punkter, ingen
 > statusflytt. Rekkefølgen over står, og `queue.yaml` er uendret.
+> **W49 (2026-12-04):** 1 beholdt paper, en målekorreksjon av arkiv-ΔR².
+> Ingen ny kø. Kø 10 og 12 får et tolkningsforbehold i `queue.yaml`;
+> status og rekkefølge står.
 
 1. **Parser-robusthet i 2c (blokkerende)**: `item.content` må akseptere vilkårlig
    JSON-type — option-implied-stats er et objekt, og examples-repoet hadde selv
@@ -645,6 +747,14 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    ligger etter Astra-kuttet. **Blokkering:** avklar gpt-6-astras treningskutt
    (og om Q3-2026-arkivet ligger etter det) *før* armen tolkes; ellers vet vi
    ikke om B er pre- eller post-cutoff.
+   *Tillegg 2026-12-04 (Engelberg m.fl. 2612.05165):* arm B avgrenser ikke
+   tall-lekkasje i arm A. Levy, sitert der, finner at salg og nettoresultat
+   sammen identifiserer mer enn 99,9 % av årlige announcements i hans utvalg.
+   Prosenten er ikke vårt kvartalsutvalg. Konsekvensen er at ΔR²(A) − ΔR²(B)
+   blander materials med numerisk identitet hvis Astra har lest tallene.
+   Entity neutering er en arkiv-øvre-grense, ikke en ny arm og ikke en
+   live-endring: ni iterative kall passer ikke i 5-minuttersvinduet, og
+   tallene er surprise-signalet scoren belønner. Ingen arkivkjøring.
 11. **Agreement-vektet felt-ekstraksjon (3c)**: kjør den kritiske
    ekstraksjonen to ganger (parallelt, eller modell 2 = billig modell) og
    nedvekt/flagg felt der kjøringene er uenige, i stedet for å bruke rå
@@ -680,6 +790,14 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    treningsårene (2013–2026), så arkivet er et brukbart måleinstrument —
    problemet er multiplicitet og cutoff-dokumentasjon, ikke systematisk
    oppblåsing.
+   *Tillegg 2026-12-04 (Engelberg m.fl. 2612.05165):* den øvre grensen på
+   høyst 12–36 % av neste-dags predikerbarhet er daglig nyhetssentiment.
+   Forfatterne sier at den ikke dekker kvartalsprognoser eller de største
+   frontier-modellene. Ikke importer den til arkiv-ΔR² på car1. Brinis
+   avkastningsresultat står. Cutoff-antagelsen for Astra skal fortsatt
+   skrives før armen tolkes. NoLBERT-Mentions 2611.41813, forkastet denne
+   uken, kvalifiserer bare Foley på mention-Brier og endrer ikke dette
+   kravet.
 13. **Surprise-konveksitet betinget på verdsettelsesusikkerhet (3c — høyest
    forventet ΔR² per innsats)**: benchmarken bruker surprise som én lineær β₂.
    Graeber et al. viser at reaksjonen går via en heterogen multiplikator λ
@@ -725,6 +843,27 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    hvis spredningen viser seg ustabil. (Wang 2611.19530, 20. nov.)
 
 ## Plattform-endringer
+
+- 2026-12-04 — ukentlig web-sjekk (bloggside, hjemmeside og contest rules lest
+  i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS svarer):
+  - **Blogg: ingen nye poster.** Fortsatt kun «New data for Q4 2026» (29. sep)
+    — nå ni og en halv uke gammel. Live-vinduet (12. okt–15. des) har 11 dager
+    igjen. Hjemmesiden gjentar «Q4 scoring runs October 12 through December
+    15». Bloggposten gjengir samme R²-tabell som før: surprise om lag 10 %,
+    call facts 21–23 %, preview løfter alle GPT-6-modellene, Astra mer enn
+    30 %. **Ingen nye modell-benchmarks → OPENAI_MODEL=gpt-6-astra står.**
+  - **Contest rules:** sist oppdatert 29. sep 2026. Scorer-pinnen er fortsatt
+    `501bd31`. Model card kreves for premie, og en submission uten kort kan
+    fortsatt stå på leaderboarden.
+  - **GitHub-org: uendret, 6 repos, ingen nye commits.** `examples` topp er
+    fortsatt 450204f (10. okt, PR #7 options-market-data). `starter-modal`
+    12434cd og `starter-railway` b8f708b (30. sep), `baseline-earnings-summary`
+    a118c46 (30. sep), `model-card-skill` 2361c76 (21. sep, v1.0.0), `.github`
+    3f8be96 (6. jul). Ingen SDK- eller materials-endring som berører 2c/3c.
+  - **Substack:** RSS svarer 200. Kanalen har ingen poster.
+  - **Ingen platform-endring å handle på.** Tidskritisk gjenstående er kø 9
+    (model card, frist 15. des) — 11 dager. Utkastet ligger i repoet og er
+    ikke publisert i portalen.
 
 - 2026-11-25 — ukentlig web-sjekk (bloggside og hjemmeside lest i fulltekst;
   GitHub API mot orgens 6 repos; Substack-RSS svarer):
