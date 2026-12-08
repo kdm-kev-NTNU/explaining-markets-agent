@@ -963,6 +963,53 @@ a:hover { opacity: 0.85; }
 
 .em-grid-4 { grid-template-columns: repeat(4, 1fr); }
 
+.em-rank-panel {
+  background: var(--em-white);
+  border: 1px solid var(--em-rule);
+  border-radius: 12px;
+  padding: 1.25rem 1.35rem;
+}
+
+.em-rank-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.em-rank-spark {
+  color: var(--em-accent);
+  flex-shrink: 0;
+  margin-top: 0.35rem;
+}
+
+.em-rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.em-rank-table th,
+.em-rank-table td {
+  text-align: left;
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--em-rule);
+}
+
+.em-rank-table th {
+  color: var(--em-muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.em-rank-latest td {
+  font-weight: 600;
+  color: var(--em-fg);
+}
+
 .em-next-strip {
   background: var(--em-wash);
   border-radius: 12px;

@@ -13,8 +13,17 @@ from typing import Callable, Generic, TypeVar
 
 import httpx
 
-from .content import FORSKNING_RAW_URL, QUEUE_RAW_URL
-from .leaderboard import PUBLIC_NAME, Standing, featured_period, find_standing, index_url, standings_url
+from .content import FORSKNING_RAW_URL, LEADERBOARD_HISTORY_RAW_URL, QUEUE_RAW_URL
+from .leaderboard import (
+    PUBLIC_NAME,
+    RankHistory,
+    Standing,
+    featured_period,
+    find_standing,
+    index_url,
+    parse_rank_history,
+    standings_url,
+)
 from .research_parser import ResearchDigest, parse_forskning
 from .research_registry import QueueRegistry, parse_queue_yaml
 
@@ -91,6 +100,9 @@ class Sources:
         self._standing_cache: TTLCache[Available[Standing]] = TTLCache(
             ttl_seconds=ttl_seconds, clock=clock
         )
+        self._history_cache: TTLCache[Available[RankHistory]] = TTLCache(
+            ttl_seconds=ttl_seconds, clock=clock
+        )
         self._public_name = os.environ.get("LEADERBOARD_NAME", "").strip() or PUBLIC_NAME
 
     def close(self) -> None:
@@ -116,6 +128,28 @@ class Sources:
                 return Unavailable(reason=f"{self._public_name} finnes ikke i {period}")
             result: Available[Standing] = Available(standing)
             self._standing_cache.set(result)
+            return result
+        except Exception as exc:
+            return Unavailable(reason=f"{type(exc).__name__}: {exc}")
+
+    def fetch_rank_history(self) -> Result[RankHistory]:
+        """Daglige plasseringer for den perioden forsiden viser."""
+        cached = self._history_cache.get()
+        if cached is not None:
+            return cached
+        try:
+            index_resp = self._lb_client.get(index_url(), timeout=LEADERBOARD_TIMEOUT)
+            index_resp.raise_for_status()
+            period = featured_period(index_resp.json())
+            if not period:
+                return Unavailable(reason="Ingen rangert periode")
+            hist_resp = self._client.get(LEADERBOARD_HISTORY_RAW_URL, timeout=FORSKNING_TIMEOUT)
+            hist_resp.raise_for_status()
+            history = parse_rank_history(hist_resp.text, period)
+            if not history.points:
+                return Unavailable(reason=f"Ingen historikk for {period}")
+            result: Available[RankHistory] = Available(history)
+            self._history_cache.set(result)
             return result
         except Exception as exc:
             return Unavailable(reason=f"{type(exc).__name__}: {exc}")

@@ -6,10 +6,14 @@ samme logikk uten å installere web-avhengighetene.
 Dataen er statiske JSON-snapshots på CloudFront (samme kilde som nettsiden):
   {base}/leaderboards/v1/{board}/index.json      -> perioder
   {base}/leaderboards/v1/{board}/{PERIOD}.json   -> rows med rank og metrics
+
+Plassering over tid leses fra data/leaderboard_history.csv (daglige snapshots).
 """
 
 from __future__ import annotations
 
+import csv
+import io
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -50,6 +54,120 @@ class Standing:
 
     def as_row(self) -> dict[str, Any]:
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class RankPoint:
+    """Én historikk-rad for én periode."""
+
+    captured_at: str
+    period: str
+    rank: int
+    total: int
+    participant_rank: int
+    participants: int
+    score: float | None
+    n_obs: int | None
+    generated_at: str
+
+
+@dataclass(frozen=True)
+class RankHistory:
+    """Plassering over tid for den perioden forsiden/forskningen viser."""
+
+    period: str
+    points: tuple[RankPoint, ...]
+
+    @property
+    def latest(self) -> RankPoint | None:
+        return self.points[-1] if self.points else None
+
+    @property
+    def previous(self) -> RankPoint | None:
+        return self.points[-2] if len(self.points) >= 2 else None
+
+    @property
+    def rank_delta(self) -> int | None:
+        """Positiv = bedre plassering (lavere rank-nummer)."""
+        if self.latest is None or self.previous is None:
+            return None
+        return self.previous.rank - self.latest.rank
+
+    @property
+    def score_delta(self) -> float | None:
+        if (
+            self.latest is None
+            or self.previous is None
+            or self.latest.score is None
+            or self.previous.score is None
+        ):
+            return None
+        return self.latest.score - self.previous.score
+
+    @property
+    def sparkline(self) -> str:
+        """Kompakt SVG-path for rank over tid (lavere rank = høyere i grafen)."""
+        if len(self.points) < 2:
+            return ""
+        ranks = [point.rank for point in self.points]
+        lo = min(ranks)
+        hi = max(ranks)
+        span = max(hi - lo, 1)
+        width = 160.0
+        height = 36.0
+        step = width / (len(ranks) - 1)
+        coords: list[str] = []
+        for index, rank in enumerate(ranks):
+            x = index * step
+            y = ((rank - lo) / span) * height
+            coords.append(f"{x:.1f},{y:.1f}")
+        return "M " + " L ".join(coords)
+
+
+def _optional_float(raw: str | None) -> float | None:
+    if raw is None or raw == "":
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def _optional_int(raw: str | None) -> int | None:
+    if raw is None or raw == "":
+        return None
+    try:
+        return int(float(raw))
+    except ValueError:
+        return None
+
+
+def parse_rank_history(csv_text: str, period: str) -> RankHistory:
+    """Les CSV-historikk og behold bare radene for én periode, eldste først."""
+    reader = csv.DictReader(io.StringIO(csv_text))
+    points: list[RankPoint] = []
+    for row in reader:
+        if (row.get("period") or "") != period:
+            continue
+        rank = _optional_int(row.get("rank"))
+        total = _optional_int(row.get("total"))
+        if rank is None or total is None:
+            continue
+        points.append(
+            RankPoint(
+                captured_at=str(row.get("captured_at") or ""),
+                period=period,
+                rank=rank,
+                total=total,
+                participant_rank=_optional_int(row.get("participant_rank")) or rank,
+                participants=_optional_int(row.get("participants")) or total,
+                score=_optional_float(row.get("score")),
+                n_obs=_optional_int(row.get("n_obs")),
+                generated_at=str(row.get("generated_at") or ""),
+            )
+        )
+    points.sort(key=lambda point: (point.generated_at, point.captured_at))
+    return RankHistory(period=period, points=tuple(points))
 
 
 def featured_period(index: dict[str, Any]) -> str | None:

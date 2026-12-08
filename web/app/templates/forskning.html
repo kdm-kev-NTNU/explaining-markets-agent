@@ -11,6 +11,75 @@
   </p>
 </div>
 
+{% if standing or rank_history %}
+<section class="em-rank-panel" aria-label="Min plassering">
+  <div class="em-rank-panel-head">
+    <div>
+      <div class="em-label">Leaderboard</div>
+      <div class="em-section-title" style="margin-top:0">Min plassering</div>
+      <p class="em-caption">
+        {% if standing %}{{ standing.public_name }} · {{ standing.period }}{% endif %}
+        {% if history_blob_url %} · <a href="{{ history_blob_url }}">historikk</a>{% endif %}
+        · <a href="{{ leaderboard_url }}" target="_blank" rel="noopener">live board</a>
+      </p>
+    </div>
+    {% if rank_history and rank_history.sparkline %}
+    <svg class="em-rank-spark" viewBox="0 0 160 36" width="160" height="36" aria-hidden="true">
+      <path d="{{ rank_history.sparkline }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    {% endif %}
+  </div>
+  <div class="em-grid em-grid-4">
+    {% if standing %}
+    <div class="em-stat">
+      <div class="v">#{{ standing.rank }}</div>
+      <div class="l">av {{ standing.total }} · #{{ standing.participant_rank }} uten baselines</div>
+    </div>
+    <div class="em-stat">
+      <div class="v">{% if standing.score is not none %}{{ '%.3f'|format(standing.score) }}{% else %}—{% endif %}</div>
+      <div class="l">ΔR² (imputed)</div>
+    </div>
+    {% endif %}
+    {% if rank_history and rank_history.rank_delta is not none %}
+    <div class="em-stat">
+      <div class="v">{% if rank_history.rank_delta > 0 %}+{{ rank_history.rank_delta }}{% elif rank_history.rank_delta < 0 %}{{ rank_history.rank_delta }}{% else %}0{% endif %}</div>
+      <div class="l">Plasser siden forrige snapshot{% if rank_history.rank_delta > 0 %} (bedre){% elif rank_history.rank_delta < 0 %} (verre){% endif %}</div>
+    </div>
+    {% endif %}
+    {% if rank_history and rank_history.score_delta is not none %}
+    <div class="em-stat">
+      <div class="v">{% if rank_history.score_delta >= 0 %}+{% endif %}{{ '%.4f'|format(rank_history.score_delta) }}</div>
+      <div class="l">ΔR² siden forrige snapshot</div>
+    </div>
+    {% endif %}
+  </div>
+  {% if rank_history and rank_history.points %}
+  <div class="em-spacer"></div>
+  <table class="em-rank-table">
+    <thead>
+      <tr>
+        <th>Dato</th>
+        <th>Plass</th>
+        <th>ΔR²</th>
+        <th>n</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for point in rank_history.points|reverse %}
+      <tr{% if loop.first %} class="em-rank-latest"{% endif %}>
+        <td>{{ point.generated_at[:10] if point.generated_at else point.captured_at[:10] }}</td>
+        <td>#{{ point.rank }} / {{ point.total }}</td>
+        <td>{% if point.score is not none %}{{ '%.4f'|format(point.score) }}{% else %}—{% endif %}</td>
+        <td>{% if point.n_obs is not none %}{{ point.n_obs }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+<div class="em-spacer-lg"></div>
+{% endif %}
+
 {% if not forskning_available %}
 <div class="em-warn">
   Kunne ikke hente research/FORSKNING.md fra GitHub akkurat nå.

@@ -14,6 +14,12 @@ FORSKNING_RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/research/FOR
 FORSKNING_BLOB_URL = f"https://github.com/{REPO}/blob/main/research/FORSKNING.md"
 QUEUE_RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/research/queue.yaml"
 QUEUE_BLOB_URL = f"https://github.com/{REPO}/blob/main/research/queue.yaml"
+LEADERBOARD_HISTORY_RAW_URL = (
+    f"https://raw.githubusercontent.com/{REPO}/main/data/leaderboard_history.csv"
+)
+LEADERBOARD_HISTORY_BLOB_URL = (
+    f"https://github.com/{REPO}/blob/main/data/leaderboard_history.csv"
+)
 COMPETITION_URL = "https://explainingmarkets.ai/"
 LEADERBOARD_URL = "https://explainingmarkets.ai/leaderboard"
 

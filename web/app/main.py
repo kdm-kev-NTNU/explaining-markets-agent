@@ -197,6 +197,8 @@ def forskning_page(
     sources: Sources = request.app.state.sources
     result = sources.fetch_forskning()
     queue_result = sources.fetch_queue()
+    standing_result = sources.fetch_standing()
+    history_result = sources.fetch_rank_history()
     filters = parse_filters(
         uke=request.query_params.get("uke"),
         status=request.query_params.get("status"),
@@ -208,6 +210,10 @@ def forskning_page(
         {
             "forskning_blob_url": content.FORSKNING_BLOB_URL,
             "queue_blob_url": content.QUEUE_BLOB_URL,
+            "leaderboard_url": content.LEADERBOARD_URL,
+            "history_blob_url": content.LEADERBOARD_HISTORY_BLOB_URL,
+            "standing": standing_result.value if isinstance(standing_result, Available) else None,
+            "rank_history": history_result.value if isinstance(history_result, Available) else None,
             "forskning": result,
             "forskning_available": isinstance(result, Available),
             "raw_md": None,
