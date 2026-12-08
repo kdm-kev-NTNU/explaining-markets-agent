@@ -10,6 +10,7 @@ private/
 # Lokal drift/stat
 research/state.json
 research/__pycache__/
+data/archive/
 
 # Python
 __pycache__/

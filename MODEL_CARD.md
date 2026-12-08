@@ -5,7 +5,7 @@ A hosted language model reads the competition's earnings materials and predicts 
 | Category | Classification |
 | --- | --- |
 | Approach | LLM / GenAI |
-| Models | GPT-5.x |
+| Models | GPT-6.x |
 | Information set | competition facts; earnings / fundamentals; estimates; prices / returns; historical company information |
 | Learning / adaptation | zero-shot / prompted |
 | Agent architecture | single-pass; self-consistency / committee |

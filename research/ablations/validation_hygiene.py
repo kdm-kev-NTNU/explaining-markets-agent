@@ -28,6 +28,16 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
     Trial("10A", "A_full", "full materials"),
     Trial("10B", "B_ticker_date", "ticker, quarter, and event date only"),
     Trial("10C", "C_materials_only", "full materials plus a materials-only instruction"),
+    Trial(
+        "13A",
+        "surprise_convexity_vol_over_move",
+        "monotone surprise map with u = clip(vol/abs_move - 1, 0, 1)",
+    ),
+    Trial(
+        "13B",
+        "surprise_convexity_vol_rank",
+        "monotone surprise map with u = cross-sectional rank of implied vol",
+    ),
 )
 
 

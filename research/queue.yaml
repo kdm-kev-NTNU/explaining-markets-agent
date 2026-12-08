@@ -4,7 +4,7 @@
 # (kjør fra web/ med PYTHONPATH=. og stien relativ til repo-rot)
 
 version: 1
-updated: "2026-12-04"
+updated: "2026-12-08"
 recommended_order: [1, 9, 13, 2, 3, 15, 10, 12, 14]
 
 items:
@@ -146,6 +146,7 @@ items:
       - {date: 2026-10-23, status: queued, note: "em-model-card v1; hard frist Q4-slutt 15. des"}
       - {date: 2026-11-25, status: in_progress, note: "Utkast MODEL_CARD.md (em-model-card v1, disclosure=minimal). Ikke publisert i portalen.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/5"}
       - {date: 2026-11-25, status: partial, note: "Utkast merget i #5. Prize-eligibility krever manuell publisering i portalen. Kortet er ikke publisert.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/5"}
+      - {date: 2026-12-08, status: partial, note: "Models-etikett satt til GPT-6.x (deploy er gpt-6-luna; taxonomy open vocabulary, WARN ok). validate_card.py ok. Manuell portal-publisering gjenstår før 15. des."}
 
   - id: 10
     title: "Identitets-ablation (ticker-only arm)"
@@ -200,6 +201,7 @@ items:
       - {date: 2026-11-20, status: queued, note: "Zhang/Foley: tell trials, paret bootstrap, skriv cutoff-antagelse"}
       - {date: 2026-11-25, status: in_progress, note: "Frosset plan, tre trials og paret bootstrap. Ingen arkivkjøring. Cutoff ukjent.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/9"}
       - {date: 2026-12-04, status: in_progress, note: "Engelberg 2612.05165: 12–36 % er øvre grense for daglig nyhetssentiment og skal ikke importeres til kvartalsvis car1 med frontier-modell. Brini på avkastning står. Cutoff-antagelsen står."}
+      - {date: 2026-12-08, status: in_progress, note: "FROZEN_TRIALS utvidet med 13A og 13B før arkivkjøring. Fem trials totalt. Cutoff fortsatt ukjent."}
 
   - id: 13
     title: "Surprise-konveksitet betinget på verdsettelsesusikkerhet"
@@ -214,6 +216,7 @@ items:
     history:
       - {date: 2026-11-13, status: queued, note: "Graeber et al.: heterogen λ; arkiv-ablasjon først (kø 12-format)"}
       - {date: 2026-11-25, status: partial, note: "Trial 13A frosset: monoton surprise-transform gitt opsjons-u. Prompt urørt til paret kjøring er positiv. Ingen arkivkjøring. Cutoff ukjent."}
+      - {date: 2026-12-08, status: partial, note: "13B registrert før kjøring (u = tverrsnittsrang av implied vol). Q3-arkiv n=2275: 13A ΔΔR²=+0.0029 [0.0002, 0.0086]; 13B ΔΔR²=+0.0015 [0.0000, 0.0069]. Begge positive. Prompt urørt til Q1. Cutoff ukjent."}
 
   - id: 14
     title: "Referanseklasse i prompten (ICL)"
