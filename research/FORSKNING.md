@@ -9,6 +9,24 @@
 
 ## Ukentlige funn
 
+### Uke 2026-W50 (11. des 2026)
+
+Collect OK: 13 nye arXiv-papers, 0 feilede søk. 0 beholdt, 13 forkastet.
+`state.json` ligger ikke i klonen (gitignorert). Dedup ble seedet fra de 60
+arXiv-ID-ene som allerede står i denne fila. Vinduet er de siste 21 dagene
+etter det settet. De tretten er publisert 30. nov–10. des. 2612.00074 er
+datert 30. nov og sto ikke i fila, så den var ikke seedet; den vurderes her.
+
+Ingen av de tretten er en ny signalkilde for car1 utover surprise, og ingen
+gir et tall som korrigerer hvordan arkiv-ΔR² skal leses. Treffene kommer fra
+det brede llm-finans-søket eller fra ordstrengen «earnings call». **Ingen nye
+«Bruk (kø N)» og ingen statusflytt.** `queue.yaml` er gjennomgått og ikke
+mutert; anbefalt rekkefølge står. Web-sjekk: blogg, hjemmeside, contest rules
+og GitHub-org uendret (se «Plattform-endringer» 2026-12-11). Live-vinduet og
+model-card-fristen (kø 9) har 4 dager igjen.
+
+(Forkastet: 2612.16401 «From Monolithic Optimization to Deterministic Governance» — agentisk GraphRAG på et skatteregulativ. Lett og tungt lag treffer 95 % og 96 % på vanskelige skattespørsmål. Deterministiske regler i notater løfter pilotens konklusjonslag fra 90,9 % med kjøring-til-kjøring-spredning til 100 %. Utfallet er svar-treff på skatt, ikke en car1-persentil. Spredningen kø 15 logger er sd i predicted_percentile etter submit, og dette paperet gir ikke det tallet. 2612.14463 «FINCH 2.0» — samtale-tekst-til-SQL over 16 finansdatabaser, 13 024 samtaler og 176 860 turer. Åpne modeller avslår ubesvarbare spørsmål med recall 89,5–95,3 %, men spør om avklaring på bare 34,9–57,7 % av turene som trenger det, og alle ligger under 94,0 % action accuracy for strategien som alltid svarer. SQL-kvalitet faller fra 0,53–0,57 på lette spørringer til 0,28–0,33 på harde. Utfallet er SQL, ikke ΔR². 2612.14246 «BadCarrier» — prompt-injeksjon mot GraphRAG. Markøren kommer inn i 52,1–92,9 % av svarene fra GPT-4o-mini på HotpotQA og 2WikiMultiHopQA, 3,8–45,8 prosentpoeng over sterkeste baseline. Sikkerhet, ikke rangeringsinformasjon om avkastning. 2612.14213 «TESS» — spekulativ sampling som bruker faste mal-felt som utkast-tokens. 1,1–4,6 ganger raskere på Llama-3.1, DeepSeek R1 og Qwen3, om lag 50 % på en generell benchmark, og saktere enn EAGLE-3 når lite av svaret er fast. Inferenskost, ikke car1. Vi kaller ett API og måler ikke tokens per sekund. 2612.12661 «cbias» — verktøy for kontekst-bias i talegjenkjenning, sju metoder på Whisper-large-v3 og Parakeet, målt på LibriSpeech og Contextual Earnings-22. LM shallow fusion senker både total og biaset ordfeilrate på begge modeller. Vi får ferdige call-sammendrag fra plattformen og transkriberer ikke. Ordfeilrate er ikke ΔR². 2612.11042 «TAIL» — utvalg av finjusteringsdata via token-nivå oppmerksomhet. 7,16 ganger raskere utvalg og 51,45 % lavere toppminne i ett oppsett. Vi finjusterer ikke. 2612.10291 «AI Token Economics» — analytisk kostnadsmodell for LLM-inferens. Treffer DeepSeek-V3/R1 sin produksjonskost per token innen om lag 7 %. Kost per token er ikke rangeringsinformasjon om announcement-avkastning. 2612.10349 «Bounds on Trading Exposure in Event Contracts» — posisjonsgrenser på binære ordkontrakter. I ett president-tale-marked var slutt-pålydende på YES over 86 000 dollar mens alle YES-kjøp kostet om lag 952 dollar. I et første utvalg på 520 earnings-call-ordkontrakter utelukket rapporterte kjøp det vanlige ansvarstaket på 25 000 dollar per strike under anskaffelseskost-tolkningen. Et andre utvalg på 174 kontrakter lot én YES-side stå åpen i den forhåndsregistrerte testen; en etterhåndsgrense lukket den også. Eierforhold og talerens effekt på oppgjørssannsynligheten er uobservert. Utfallet er om et ord blir sagt og hvor stor posisjon reglene tillater, ikke en car1-persentil utover surprise. Samme klasse som mention-kontraktene forkastet i W49, uten et nytt avkastningstall. 2612.09314 «Do AI Agent Teams Earn Their Keep?» — Recursive Collective Intelligence på 45 471 kode-episoder fra 463 utviklere. Delegerte episoder får om lag en femtedel færre feilrapporter enn sammenlignbare solo-episoder, og en agent som blir spurt på nytt løser flere oppgaver til kostnaden av ett delegert forsøk. Utfallet er programvarearbeid, ikke car1. 2612.08834 «QuantCrew» — tre roller som replikerer publiserte kvantitative studier og holder tilbake dommen når utvalg, protokoll eller datarom spriker. QPaperBench er fem studier: online porteføljevalg, faktor-prising og aksjebevegelse med alternative data. Tidslekkasje er nevnt som en feilkilde, men paperet rapporterer ingen car1-ΔR² og ingen prosent som flytter cutoff-antagelsen i kø 12 eller Brinis resultat på avkastning. Rolleseparasjon er et replikeringsverktøy, ikke en live-endring, og planen for arkivkjøring er allerede frosset. 2612.08550 «FinAuditor» — agent som vurderer investeringsrapporter med søk i earnings-call-transkript, en kode-tolk for historiske priser og websøk. På Earnings2Insights gir den høyere Spearman-korrelasjon med benchmarkens lag-rangering enn en dommer uten verktøy, for alle fem ryggmargsmodeller. Estimatene hviler på 12 lag, og 95 %-konfidensintervallet for hver korrelasjon inneholder null. Rangeringen er rapportkvalitet, ikke en car1-persentil, og intervallet gjennom null er ikke en ny målekorreksjon. 2612.07863 «LLMs for Reliable and Robust Emotion Annotations in Financial Corpora» — GPT-4o merker følelser i ytringer fra earnings calls, ti oppsett, med og uten akustiske trekk og med ulik temperatur. Lav temperatur gir stabile, forankrede merker, og forklaringskonsistens samvarierer svakt med merke-enighet. En preferansestudie blant fagstudenter viser en liten, rekkefølge-konfundert preferanse for lav temperatur og ingen pålitelig preferanse for akustiske trekk. Målet er merke-pålitelighet uten fasit, ikke avkastning. Tone er allerede utenfor signalveien, og en ny tekstfeature uten inkrementell test mot offentlig info er allerede avvist av kø 5. 2612.00074 «Polaris-Mist» — inline personvernport som bytter ut personopplysninger, hemmeligheter og flertrinns data før tekst sendes til en sky-modell. Ingen avkastning og ingen ΔR². Datert 30. nov, innenfor 21-dagersvinduet, ikke i det seedede settet.)
+
 ### Uke 2026-W49 (4. des 2026)
 
 Collect OK: 10 nye arXiv-papers, 0 feilede søk. 1 beholdt, 9 forkastet.
@@ -671,6 +689,8 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 > **W49 (2026-12-04):** 1 beholdt paper, en målekorreksjon av arkiv-ΔR².
 > Ingen ny kø. Kø 10 og 12 får et tolkningsforbehold i `queue.yaml`;
 > status og rekkefølge står.
+> **W50 (2026-12-11):** 0 beholdte papers av 13 nye. Ingen ny kø og ingen
+> statusflytt. `queue.yaml` er ikke mutert. Rekkefølgen står.
 
 1. **Parser-robusthet i 2c (blokkerende)**: `item.content` må akseptere vilkårlig
    JSON-type — option-implied-stats er et objekt, og examples-repoet hadde selv
@@ -868,6 +888,29 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    hvis spredningen viser seg ustabil. (Wang 2611.19530, 20. nov.)
 
 ## Plattform-endringer
+
+- 2026-12-11 — ukentlig web-sjekk (bloggside, hjemmeside og contest rules lest
+  i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS svarer):
+  - **Blogg: ingen nye poster.** Fortsatt kun «New data for Q4 2026» (29. sep)
+    — nå ti og en halv uke gammel. Live-vinduet (12. okt–15. des) har 4 dager
+    igjen. Hjemmesiden gjentar «Q4 scoring runs October 12 through December
+    15». Bloggposten gjengir samme R²-tabell som før: surprise 0,099, call
+    facts 0,208–0,231, preview løfter alle GPT-6-modellene, og Astra
+    forklarer mer enn 30 %.
+    **Ingen nye modell-benchmarks → OPENAI_MODEL=gpt-6-astra står.**
+  - **Contest rules:** sist oppdatert 29. sep 2026. Scorer-pinnen er fortsatt
+    `501bd31`. Model card kreves for premie, og en submission uten kort kan
+    fortsatt stå på leaderboarden.
+  - **GitHub-org: uendret, 6 repos, ingen nye commits.** `examples` topp er
+    fortsatt 450204f (10. okt, PR #7 options-market-data). `starter-modal`
+    12434cd og `starter-railway` b8f708b (30. sep), `baseline-earnings-summary`
+    a118c46 (30. sep), `model-card-skill` 2361c76 (21. sep, v1.0.0), `.github`
+    3f8be96 (6. jul). Ingen SDK- eller materials-endring som berører 2c/3c.
+  - **Substack:** RSS svarer 200. Kanalen har ingen poster.
+  - **Ingen platform-endring å handle på.** Tidskritisk gjenstående er kø 9
+    (model card, frist 15. des) — 4 dager. Utkastet ligger i repoet;
+    publisering i portalen er fortsatt det reglene krever, og køen har den
+    ikke registrert som gjort.
 
 - 2026-12-04 — ukentlig web-sjekk (bloggside, hjemmeside og contest rules lest
   i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS svarer):
@@ -1113,5 +1156,5 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 - explainingmarkets.ai/blog (via ukentlig web-sjekk i agent-turnen)
 - explainingmarkets.substack.com (arrangørens nyhetsbrev — kunngjøringer og
   kvartalsresultater; RSS svarer, kanalen har hatt null poster gjennom
-  2026-11-27) og X @explainingmrkts
+  2026-12-11) og X @explainingmrkts
 - github.com/explaining-markets/* (SDK/starter-endringer)
