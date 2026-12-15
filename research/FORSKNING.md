@@ -956,6 +956,23 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    preview-teksten, uten ekstern datakilde. Ranger, winsoriser (kø 18).
    Manglende verdier settes til midten med en indikator. Dekningen er bare
    events med preview. (Jansen kap. 4; Bali m.fl. kap. 11.)
+   *Tillegg 2026-12-15 (kjørt, Q3, n = 2275):* Planen ble frosset og committet
+   før kjøringen. Fritekst om kursutvikling hittil i år (YTD) finnes bare i 268
+   av 1365 previews. Momentum måles derfor som posisjon i 52-ukersintervallet
+   (George og Hwang). Dekning: markedsverdi 1151, posisjon 926.
+   - **23A (1 − størrelsesrang):** ΔR² = 0,0053, F-test p = 0,0003, Holm
+     0,0013. Fortegnet er motsatt av hypotesen: store selskaper fikk høyere
+     car1-rang. β er dessuten ustabil (samme ukefortegn i 44 %, positiv 2 av 8
+     store rapportdager), og PBO er 0,40.
+     Forklaring: car1 = r_i − r_m er bare markedsjustert, så rangen bærer
+     dagens forskjell mellom små og store selskaper. Den kan ikke kjennes på
+     forhånd.
+   - **23B (52-ukersposisjon):** riktig fortegn (t +2,19, 6 av 8 dager), men
+     Holm 0,086. Den feiler.
+
+   Begge er parkert. En snudd 23A er et nytt trial, og må sjekkes ut-av-utvalg
+   på Q4 før den tolkes. Fem kjørte trials gjør at 13A nå feiler den
+   deflaterte terskelen (0,910).
 24. **Implied move-skalering (3b, Pri 2)**: 24A er
    (s − 0,5) · rang(implied abs move), en ikke-lineær interaksjon som den
    lineære benchmarken ikke har. Kursutslaget opsjonsmarkedet priser inn,

@@ -222,6 +222,7 @@ items:
       - {date: 2026-11-25, status: partial, note: "Trial 13A frosset: monoton surprise-transform gitt opsjons-u. Prompt urørt til paret kjøring er positiv. Ingen arkivkjøring. Cutoff ukjent."}
       - {date: 2026-12-08, status: partial, note: "13B registrert før kjøring (u = tverrsnittsrang av implied vol). Q3-arkiv n=2275: 13A ΔΔR²=+0.0029 [0.0002, 0.0086]; 13B ΔΔR²=+0.0015 [0.0000, 0.0069]. Begge positive. Prompt urørt til Q1. Cutoff ukjent."}
       - {date: 2026-12-15, status: partial, note: "Kø 17/19 på samme kjøring: 13A F-test p=0,0074, Holm 0,015, deflatert 0,985, PBO 0,20, men FM-β₁ < 0 i 8/9 uker (snitt −1,42, NW t −3,5): retning MOTSATT av hypotesen. vol/move ≈ √(π/2) (sd 0,001), så 13A ≈ «har opsjonsstats» × kurvatur (korr 0,99999). 13B feiler porten (Holm 0,056, deflatert 0,92). Ingen prompt-instruks i hypotesens retning. En snudd variant er nytt trial og må testes ut-av-utvalg på Q4-arkivet."}
+      - {date: 2026-12-15, status: partial, note: "Etter 24A, 23A og 23B (fem kjørte trials) feiler 13A porten: deflatert 0,910 < 0,95 (Holm 0,030). Ingen live-endring."}
 
   - id: 14
     title: "Referanseklasse i prompten (ICL)"
@@ -353,7 +354,7 @@ items:
   - id: 23
     title: "Størrelse og momentum hentet fra preview"
     area: 3b
-    status: queued
+    status: parked
     rank: 21
     risk: offline_analysis
     automation: auto_pr
@@ -363,6 +364,7 @@ items:
       - {kind: book, ref: "Bali, Engle & Murray (2016) Empirical Asset Pricing, kap. 11"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 2. Deterministisk uttrekk av markedsverdi og YTD/3m/12m fra preview; ingen ekstern datakilde (vedtak 2026-12-15). Winsoriseres (kø 18)."}
+      - {date: 2026-12-15, status: parked, note: "23A (1−rang markedsverdi) og 23B (rang 52-ukersposisjon) frosset og committet før kjøring (9e650c5); YTD for tynt (268/1365). Q3: 23A ΔR²=0,0053, F p=0,0003, Holm 0,0013, men β<0 (store selskaper høyere car1-rang), PBO 0,40, samme ukefortegn 44 % → feiler. car1 = r_i − r_m er ikke størrelsesjustert; effekten svinger med dagens småselskapsavkastning. 23B riktig fortegn (t +2,19) men Holm 0,086 → feiler. Parkert; en snudd 23A er nytt trial for Q4."}
 
   - id: 24
     title: "Implied move-skalering: surprise × implied move-rang"
