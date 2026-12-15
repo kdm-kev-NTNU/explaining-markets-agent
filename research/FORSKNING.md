@@ -973,6 +973,23 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    Begge er parkert. En snudd 23A er et nytt trial, og må sjekkes ut-av-utvalg
    på Q4 før den tolkes. Fem kjørte trials gjør at 13A nå feiler den
    deflaterte terskelen (0,910).
+   *Tillegg 2026-12-16 (ut-av-utvalg på Q4):* Arkivet har fem kvartaler,
+   2025Q4–2026Q4. Bare Q3 og Q4 har preview og opsjonsstats, og Q4-previewene
+   er point-in-time. `oos_q4_plan.md` ble frosset og committet før kjøringen.
+   Q4 har n = 2828 og er ikke forseglet.
+   - **23A er bekreftet:** ΔR² = 0,0117, z = 6,0, Holm ≈ 0, PBO 0,16, samme
+     ukefortegn 89 %. Fortegnet er det samme som på Q3: store selskaper får
+     høyere car1-rang.
+   - **Effekten er stabil på tvers av kvartaler:** minste tredjedel har
+     snittrang 0,456 (Q3: 0,455) og median 0,40. Største tredjedel har 0,529
+     (Q3: 0,530).
+   - **LLM-ene tar mesteparten:** utover hver av arrangørens LLM-baselines
+     tilfører størrelse ≈ 0 på Q3 og 0,001–0,003 på Q4.
+   - **Resten er ikke bekreftet:** 13A (Holm 0,41), 13B (0,60), 24A (1,0) og
+     23B (1,0).
+
+   Live-veien er kø 31: en liten deterministisk tilt etter LLM-snittet, først i
+   Q1 2027, og bare med brukerens godkjenning og oppdatert modellkort.
 24. **Implied move-skalering (3b, Pri 2)**: 24A er
    (s − 0,5) · rang(implied abs move), en ikke-lineær interaksjon som den
    lineære benchmarken ikke har. Kursutslaget opsjonsmarkedet priser inn,

@@ -5,7 +5,7 @@
 
 version: 1
 updated: "2026-12-15"
-recommended_order: [9, 17, 16, 19, 18, 13, 24, 23, 20, 21, 25, 22, 26, 27, 29, 30, 28, 15, 10, 12, 14, 2, 3]
+recommended_order: [31, 17, 16, 19, 18, 20, 21, 25, 22, 26, 27, 29, 30, 28, 15, 10, 12, 14, 13, 23, 24]
 
 items:
   - id: 1
@@ -210,7 +210,7 @@ items:
   - id: 13
     title: "Surprise-konveksitet betinget på verdsettelsesusikkerhet"
     area: 3c
-    status: partial
+    status: parked
     rank: 3
     risk: live_prompt
     automation: manual
@@ -223,6 +223,7 @@ items:
       - {date: 2026-12-08, status: partial, note: "13B registrert før kjøring (u = tverrsnittsrang av implied vol). Q3-arkiv n=2275: 13A ΔΔR²=+0.0029 [0.0002, 0.0086]; 13B ΔΔR²=+0.0015 [0.0000, 0.0069]. Begge positive. Prompt urørt til Q1. Cutoff ukjent."}
       - {date: 2026-12-15, status: partial, note: "Kø 17/19 på samme kjøring: 13A F-test p=0,0074, Holm 0,015, deflatert 0,985, PBO 0,20, men FM-β₁ < 0 i 8/9 uker (snitt −1,42, NW t −3,5): retning MOTSATT av hypotesen. vol/move ≈ √(π/2) (sd 0,001), så 13A ≈ «har opsjonsstats» × kurvatur (korr 0,99999). 13B feiler porten (Holm 0,056, deflatert 0,92). Ingen prompt-instruks i hypotesens retning. En snudd variant er nytt trial og må testes ut-av-utvalg på Q4-arkivet."}
       - {date: 2026-12-15, status: partial, note: "Etter 24A, 23A og 23B (fem kjørte trials) feiler 13A porten: deflatert 0,910 < 0,95 (Holm 0,030). Ingen live-endring."}
+      - {date: 2026-12-16, status: parked, note: "Ut-av-utvalg Q4 (oos_q4_plan.md frosset før kjøring, n=2828, arkiv ikke forseglet): 13A ΔR²=0,0009, Holm 0,41; 13B 0,0005, Holm 0,60. Ikke bekreftet. Parkert."}
 
   - id: 14
     title: "Referanseklasse i prompten (ICL)"
@@ -354,7 +355,7 @@ items:
   - id: 23
     title: "Størrelse og momentum hentet fra preview"
     area: 3b
-    status: parked
+    status: partial
     rank: 21
     risk: offline_analysis
     automation: auto_pr
@@ -365,6 +366,7 @@ items:
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 2. Deterministisk uttrekk av markedsverdi og YTD/3m/12m fra preview; ingen ekstern datakilde (vedtak 2026-12-15). Winsoriseres (kø 18)."}
       - {date: 2026-12-15, status: parked, note: "23A (1−rang markedsverdi) og 23B (rang 52-ukersposisjon) frosset og committet før kjøring (9e650c5); YTD for tynt (268/1365). Q3: 23A ΔR²=0,0053, F p=0,0003, Holm 0,0013, men β<0 (store selskaper høyere car1-rang), PBO 0,40, samme ukefortegn 44 % → feiler. car1 = r_i − r_m er ikke størrelsesjustert; effekten svinger med dagens småselskapsavkastning. 23B riktig fortegn (t +2,19) men Holm 0,086 → feiler. Parkert; en snudd 23A er nytt trial for Q4."}
+      - {date: 2026-12-16, status: partial, note: "Ut-av-utvalg Q4 (frosset plan, point-in-time previews, n=2828): 23A ΔR²=0,0117, z=6,0, Holm≈0, PBO 0,16, samme ukefortegn 89 %, samme fortegn som Q3 (store > små) → BEKREFTET. Snittrang minste/største tredjedel 0,456/0,529 (Q3: 0,455/0,530). Utover arrangørens LLM-baselines: Q3 ≈0, Q4 0,001–0,003 (t −1,9 til −3,2). 23B ikke bekreftet (Holm 1,0). Live-vei: kø 31."}
 
   - id: 24
     title: "Implied move-skalering: surprise × implied move-rang"
@@ -379,6 +381,7 @@ items:
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 2. 24A = (s − 0,5)·rang(implied move). Vol og move er samme feature (move ≈ vol·√(2/π)). Fortsetter kø 2/13; live bare via nytt manuelt kø-punkt."}
       - {date: 2026-12-15, status: parked, note: "24A frosset (implied_move_plan.md) og registrert før kjøring; FROZEN_TRIALS = 6. Q3 n=2275: ΔR²=0,00014 (under støygulv 0,00044), F-test p=0,56, PBO 0,40 over 4 armer, FM-β₁ > 0 i 6/9 uker. Feiler porten. Nullresultat; parkert til flere kvartaler finnes."}
+      - {date: 2026-12-16, status: parked, note: "Q4 ut-av-utvalg: ΔR²=0,000004, p=0,92. Fortsatt null."}
 
   - id: 25
     title: "Narrativ endring: facts bryter, endrer eller bekrefter preview-tesen"
@@ -457,3 +460,17 @@ items:
       - {kind: book, ref: "Pedersen (2015) Efficiently Inefficient, kap. 6 og 10"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 4. Ukentlig FM (kø 19) over kvartaler + leaderboard-CSV + egne prediksjoner. Krever logg event_id → prediksjon."}
+
+  - id: 31
+    title: "Størrelses-tilt i 3c (fra bekreftet 23A)"
+    area: 3c
+    status: queued
+    rank: 31
+    risk: live_infra
+    automation: manual
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 4"}
+      - {kind: book, ref: "Bali, Engle & Murray (2016) Empirical Asset Pricing, kap. 11"}
+    history:
+      - {date: 2026-12-16, status: queued, note: "23A bekreftet ut-av-utvalg på Q4. Forslag: deterministisk markedsverdi-uttrekk fra preview i predict.py og en liten tilt p + w·(størrelsesrang − 0,5) etter LLM-snittet. Forventet gevinst utover en LLM er liten (0–0,003). Krav: w frosset fra Q3-baselines og validert på forseglet Q4, rangering mot kvartalets fordeling uten fremtidsdata, MODEL_CARD-oppdatering, brukerens godkjenning. Tidligst Q1 2027."}

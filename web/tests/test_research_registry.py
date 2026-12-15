@@ -132,7 +132,7 @@ def test_real_queue_yaml_validates() -> None:
     if not QUEUE_PATH.exists():
         pytest.skip("queue.yaml mangler")
     reg = load_queue_yaml(QUEUE_PATH)
-    assert len(reg.items) == 30
+    assert len(reg.items) == 31
     books = {ref for it in reg.items for ref in it.book_refs}
     assert any("López de Prado" in ref for ref in books)
     nxt = reg.next_auto_pr()
