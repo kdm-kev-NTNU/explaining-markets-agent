@@ -107,6 +107,34 @@ def test_ledger_is_append_only_and_refuses_unregistered_trials(tmp_path: Path) -
         )
 
 
+def test_same_trial_on_another_archive_is_kept_and_adjusted_separately(tmp_path: Path) -> None:
+    path = tmp_path / "trials.jsonl"
+    ledger.append(_entry("13A", p=0.01, z=2.6), path)
+    ledger.append(_entry("13B", p=0.04, z=2.0), path)
+    oos = ledger.make_entry(
+        _result(p=0.02, z=2.3),
+        trial_id="13A",
+        family="13",
+        seed=0,
+        plan="plan.md",
+        archive="Q4.jsonl.gz",
+        archive_sha256="def",
+        commit="c",
+    )
+    ledger.append(oos, path)
+    latest = ledger.latest_by_trial(ledger.read_ledger(path))
+    assert [(e.trial_id, e.archive) for e in latest] == [
+        ("13A", "Q3.jsonl.gz"),
+        ("13B", "Q3.jsonl.gz"),
+        ("13A", "Q4.jsonl.gz"),
+    ]
+    rows = ledger.report_rows(ledger.read_ledger(path))
+    q4 = [r for r in rows if r.entry.archive == "Q4.jsonl.gz"]
+    assert len(q4) == 1 and q4[0].holm_p == pytest.approx(0.02)  # one test on Q4
+    q3 = {r.entry.trial_id: r.holm_p for r in rows if r.entry.archive == "Q3.jsonl.gz"}
+    assert q3 == pytest.approx({"13A": 0.02, "13B": 0.04})
+
+
 def test_report_and_gate(tmp_path: Path) -> None:
     path = tmp_path / "trials.jsonl"
     strong = ledger.make_entry(

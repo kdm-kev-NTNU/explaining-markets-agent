@@ -168,10 +168,14 @@ def read_ledger(path: str | Path = LEDGER_PATH) -> list[LedgerEntry]:
 
 
 def latest_by_trial(entries: Sequence[LedgerEntry]) -> list[LedgerEntry]:
-    """Latest run per trial id, in first-run order. Seeds are not new trials."""
-    latest: dict[str, LedgerEntry] = {}
+    """Latest run per (trial id, archive), in first-run order.
+
+    Seeds are not new trials. The same frozen trial on another archive is an
+    out-of-sample check of that trial, not a new trial, and keeps its own row.
+    """
+    latest: dict[tuple[str, str], LedgerEntry] = {}
     for entry in entries:
-        latest[entry.trial_id] = entry
+        latest[(entry.trial_id, entry.archive)] = entry
     return list(latest.values())
 
 
@@ -332,7 +336,17 @@ class ReportRow:
 
 
 def report_rows(entries: Sequence[LedgerEntry]) -> list[ReportRow]:
-    latest = latest_by_trial(entries)
+    """Adjusted rows, with Holm and deflation computed inside each archive."""
+    by_archive: dict[str, list[LedgerEntry]] = {}
+    for entry in latest_by_trial(entries):
+        by_archive.setdefault(entry.archive, []).append(entry)
+    rows: list[ReportRow] = []
+    for group in by_archive.values():
+        rows.extend(_report_group(group))
+    return rows
+
+
+def _report_group(latest: Sequence[LedgerEntry]) -> list[ReportRow]:
     if not latest:
         return []
     p_values = [entry.p_value for entry in latest]
@@ -408,9 +422,14 @@ def main(argv: list[str] | None = None) -> int:
     if not args.report:
         return 0
     rows = report_rows(entries)
-    print(f"trials_run={len(rows)}")
+    print(f"trial_rows={len(rows)}")
+    current_archive = None
     for row in rows:
         e = row.entry
+        if e.archive != current_archive:
+            current_archive = e.archive
+            count = sum(1 for r in rows if r.entry.archive == current_archive)
+            print(f"archive={current_archive} trials_run={count}")
         pbo = e.diagnostics.get("pbo")
         same = e.diagnostics.get("fm_week_same_sign")
         beta = e.diagnostics.get("fm_week_mean_beta")
