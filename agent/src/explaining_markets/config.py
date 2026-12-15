@@ -17,6 +17,9 @@ Optional:
                      GPT-6 request. Unset means the parameter is omitted.
   PREDICTION_SAMPLES independent LLM calls per asset, run in parallel and
                      averaged (default 2, range 1..5; invalid values use 2)
+  SIZE_TILT_WEIGHT   weight of the size tilt after the LLM average (default
+                     0.06, range 0..0.2; 0 turns it off; invalid values use
+                     the default)
 """
 
 from __future__ import annotations
@@ -28,6 +31,8 @@ DEFAULT_API_BASE_URL = "https://api.explainingmarkets.ai/v1"
 DEFAULT_OPENAI_MODEL = "gpt-5.4-nano"
 DEFAULT_PREDICTION_SAMPLES = 2
 MAX_PREDICTION_SAMPLES = 5
+DEFAULT_SIZE_TILT_WEIGHT = 0.06
+MAX_SIZE_TILT_WEIGHT = 0.2
 
 
 @dataclass(frozen=True)
@@ -74,3 +79,15 @@ def prediction_samples() -> int:
     except ValueError:
         return DEFAULT_PREDICTION_SAMPLES
     return value if 1 <= value <= MAX_PREDICTION_SAMPLES else DEFAULT_PREDICTION_SAMPLES
+
+
+def size_tilt_weight() -> float:
+    """Size-tilt weight. Out-of-range or non-numeric values use the default."""
+    raw = os.environ.get("SIZE_TILT_WEIGHT", "").strip()
+    if not raw:
+        return DEFAULT_SIZE_TILT_WEIGHT
+    try:
+        value = float(raw)
+    except ValueError:
+        return DEFAULT_SIZE_TILT_WEIGHT
+    return value if 0.0 <= value <= MAX_SIZE_TILT_WEIGHT else DEFAULT_SIZE_TILT_WEIGHT

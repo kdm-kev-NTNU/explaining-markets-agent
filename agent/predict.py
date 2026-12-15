@@ -27,7 +27,13 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 from openai import BadRequestError, OpenAI
 
-from explaining_markets.config import openai_model, openai_reasoning_effort, prediction_samples
+from explaining_markets import size_tilt
+from explaining_markets.config import (
+    openai_model,
+    openai_reasoning_effort,
+    prediction_samples,
+    size_tilt_weight,
+)
 
 _client: OpenAI | None = None  # lazy: importing this file must not require a key
 
@@ -631,12 +637,22 @@ def _sample_llm(*, ticker: str, event_type: str, materials: str, option_signal: 
     return p
 
 
+def _size_tilt(p: float, bundle: dict | None, ticker: str) -> float:
+    """Small tilt toward larger companies after the LLM average (research queue 31)."""
+    tilted, note = size_tilt.apply(p, bundle or {}, size_tilt_weight())
+    if note:
+        print(f"[SIZE_TILT] {ticker}: {note}")
+    return tilted
+
+
 def _predict_one(*, ticker: str, event_type: str, materials: str, option_signal: str,
                  bundle: dict | None = None) -> float:
     if event_type == "TEST":
         return 0.5  # portal test deliveries: neutral, never scored
 
     p = _sample_llm(ticker=ticker, event_type=event_type, materials=materials, option_signal=option_signal)
+    if p is not None:
+        p = _size_tilt(p, bundle, ticker)
 
     if p is None:
         p = _option_fallback(bundle or {})
