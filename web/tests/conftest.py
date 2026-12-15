@@ -44,6 +44,14 @@ def write_timed_archive(path: Path, n: int = 64, seed: int = 4) -> Path:
                 "disclosure": {
                     "items": [
                         {
+                            "id": "earnings-preview",
+                            "kind": "text",
+                            "content": (
+                                f"# T{i} preview\n**Last price:** ${20 + i}.00 · "
+                                f"Market cap ≈ ${1 + i}.5B · 52-wk range $10.00–${60 + i}.00\n"
+                            ),
+                        },
+                        {
                             "id": "option-implied-stats",
                             "kind": "stats",
                             "content": {

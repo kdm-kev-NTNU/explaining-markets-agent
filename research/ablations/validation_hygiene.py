@@ -51,6 +51,16 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
         "implied_move_scaled_surprise",
         "0.5 + (s - 0.5) * m, m = cross-sectional rank of implied abs move, missing -> 0.5",
     ),
+    Trial(
+        "23A",
+        "preview_size",
+        "1 - rank(market cap from the preview), missing -> 0.5",
+    ),
+    Trial(
+        "23B",
+        "preview_52w_momentum",
+        "rank((price - 52w low) / (52w high - 52w low)) from the preview, missing -> 0.5",
+    ),
 )
 
 
