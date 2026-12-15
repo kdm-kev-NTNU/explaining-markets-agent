@@ -67,6 +67,10 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
         "facts_guidance_tone",
         "rank(net tone of facts that mention guidance or outlook), missing -> 0.5",
     ),
+    Trial("21B", "lda8_ridge", "walk-forward LDA(8) topic shares -> ridge on the surprise-residual target"),
+    Trial("26A", "lgbm_stacker", "walk-forward LightGBM on text, option, size and LDA features"),
+    Trial("29A", "bayes_ridge_t", "walk-forward Bayesian ridge, rank(mean / predictive sd)"),
+    Trial("29B", "gp_t", "walk-forward Gaussian process on <=1500 rows, rank(mean / sd)"),
 )
 
 
