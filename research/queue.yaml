@@ -4,8 +4,8 @@
 # (kjør fra web/ med PYTHONPATH=. og stien relativ til repo-rot)
 
 version: 1
-updated: "2026-12-08"
-recommended_order: [1, 9, 13, 2, 3, 15, 10, 12, 14]
+updated: "2026-12-15"
+recommended_order: [9, 17, 16, 19, 18, 13, 24, 23, 20, 21, 25, 22, 26, 27, 29, 30, 28, 15, 10, 12, 14, 2, 3]
 
 items:
   - id: 1
@@ -83,10 +83,12 @@ items:
       - {kind: arxiv, ref: "2610.24268"}
       - {kind: arxiv, ref: "2610.29294"}
       - {kind: arxiv, ref: "2611.01123"}
+      - {kind: book, ref: "Damodaran (2017) Narrative and Numbers, kap. 5–7"}
     history:
       - {date: 2026-10-09, status: queued, note: "purpose-neutral extraction → percentile mapping"}
       - {date: 2026-10-23, status: partial, note: "avviksfelt ikke nivåer; gain/loss-kanonisering"}
       - {date: 2026-11-06, status: partial, note: "Efe: offentlig-info-baseline før nye tekstfeatures"}
+      - {date: 2026-12-15, status: partial, note: "Bok-batch: «fra historie til tall» (Damodaran kap. 5–7). Vekst-, margin- og risikofelt fra steg 1 blir features i kø 26; narrativ endring er kø 25."}
 
   - id: 6
     title: "Missing-data-grener"
@@ -134,7 +136,7 @@ items:
   - id: 9
     title: "Model card — prize-eligibility"
     area: F4
-    status: partial
+    status: done
     rank: 2
     risk: docs
     automation: auto_pr
@@ -147,6 +149,7 @@ items:
       - {date: 2026-11-25, status: in_progress, note: "Utkast MODEL_CARD.md (em-model-card v1, disclosure=minimal). Ikke publisert i portalen.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/5"}
       - {date: 2026-11-25, status: partial, note: "Utkast merget i #5. Prize-eligibility krever manuell publisering i portalen. Kortet er ikke publisert.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/5"}
       - {date: 2026-12-08, status: partial, note: "Models-etikett satt til GPT-6.x (deploy er gpt-6-luna; taxonomy open vocabulary, WARN ok). validate_card.py ok. Manuell portal-publisering gjenstår før 15. des."}
+      - {date: 2026-12-15, status: done, note: "Publisert i portalen (Public Profile → Model card). Kopiert som UTF-8; PowerShell 5.1 uten -Encoding UTF8 gjør → om til â†’. Kortet må oppdateres ved materielle metodeendringer (Official Rules §3)."}
 
   - id: 10
     title: "Identitets-ablation (ticker-only arm)"
@@ -202,6 +205,7 @@ items:
       - {date: 2026-11-25, status: in_progress, note: "Frosset plan, tre trials og paret bootstrap. Ingen arkivkjøring. Cutoff ukjent.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/9"}
       - {date: 2026-12-04, status: in_progress, note: "Engelberg 2612.05165: 12–36 % er øvre grense for daglig nyhetssentiment og skal ikke importeres til kvartalsvis car1 med frontier-modell. Brini på avkastning står. Cutoff-antagelsen står."}
       - {date: 2026-12-08, status: in_progress, note: "FROZEN_TRIALS utvidet med 13A og 13B før arkivkjøring. Fem trials totalt. Cutoff fortsatt ukjent."}
+      - {date: 2026-12-15, status: in_progress, note: "Videreført i kø 16 (purged CV) og kø 17 (logg + multiplisitet). Korreksjon: når arm B er surprise er ΔR²(B)=0, og paret bootstrap-KI kan ikke krysse 0; p kommer nå fra partiell F-test. Støygulv 1/(n−3) ≈ 0,00044 ved n=2275."}
 
   - id: 13
     title: "Surprise-konveksitet betinget på verdsettelsesusikkerhet"
@@ -217,6 +221,7 @@ items:
       - {date: 2026-11-13, status: queued, note: "Graeber et al.: heterogen λ; arkiv-ablasjon først (kø 12-format)"}
       - {date: 2026-11-25, status: partial, note: "Trial 13A frosset: monoton surprise-transform gitt opsjons-u. Prompt urørt til paret kjøring er positiv. Ingen arkivkjøring. Cutoff ukjent."}
       - {date: 2026-12-08, status: partial, note: "13B registrert før kjøring (u = tverrsnittsrang av implied vol). Q3-arkiv n=2275: 13A ΔΔR²=+0.0029 [0.0002, 0.0086]; 13B ΔΔR²=+0.0015 [0.0000, 0.0069]. Begge positive. Prompt urørt til Q1. Cutoff ukjent."}
+      - {date: 2026-12-15, status: partial, note: "Kø 17/19 på samme kjøring: 13A F-test p=0,0074, Holm 0,015, deflatert 0,985, PBO 0,20, men FM-β₁ < 0 i 8/9 uker (snitt −1,42, NW t −3,5): retning MOTSATT av hypotesen. vol/move ≈ √(π/2) (sd 0,001), så 13A ≈ «har opsjonsstats» × kurvatur (korr 0,99999). 13B feiler porten (Holm 0,056, deflatert 0,92). Ingen prompt-instruks i hypotesens retning. En snudd variant er nytt trial og må testes ut-av-utvalg på Q4-arkivet."}
 
   - id: 14
     title: "Referanseklasse i prompten (ICL)"
@@ -246,3 +251,207 @@ items:
       - {date: 2026-11-25, status: in_progress, note: "Passiv spredningslogg etter akseptert submit (sd, midtbånd, hale). Ingen terskel, ingen multi-run.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/6"}
       - {date: 2026-11-25, status: partial, note: "Spredningslogg merget i #6. Multi-run og kalibrert terskel gjenstår og er utenfor auto_pr.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/6"}
       - {date: 2026-11-25, status: partial, note: "Multi-run: PREDICTION_SAMPLES (standard 2) parallelle kall, snitt. Kalibrert spredningsterskel trenger en kvartal med logg."}
+
+  # --- Bok-batch 2026-12-15 (Pri 1–4). Prosa i FORSKNING.md kø 16–30, ---
+  # --- frosne skjeletter i research/ablations/book_roadmap_plan.md.     ---
+
+  - id: 16
+    title: "Purged k-fold + embargo for 3b"
+    area: 3b
+    status: in_progress
+    rank: 17
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "López de Prado (2018) Advances in Financial Machine Learning, kap. 7"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 1. Grunnmur for alle armer som tilpasses på arkivet (kø 21, 26, 29)."}
+      - {date: 2026-12-15, status: in_progress, note: "purged_cv.py + purged_cv_plan.md: 5 tidsfolder, gruppe event_id, h=4d, embargo 2d etter etikettspennet, treningsmål fra treningsfold. Tester grønne. Gren feature/book-research-pri1, ikke merget."}
+
+  - id: 17
+    title: "Trial-logg + multiplisitet (Holm, deflatert ΔΔR², PBO)"
+    area: 3b
+    status: in_progress
+    rank: 16
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "López de Prado (2018) Advances in Financial Machine Learning, kap. 11"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 1. Bygger på kø 12: logg alle kjøringer, juster for antall trials før et resultat brukes."}
+      - {date: 2026-12-15, status: in_progress, note: "trial_ledger.py + trial_ledger_plan.md: append-only results/trials.jsonl, F-test når arm B er surprise (bootstrap-KI kan ikke krysse 0 der), Holm, Bonferroni, deflatert sannsynlighet, PBO/CSCV, felles port. Gren feature/book-research-pri1, ikke merget."}
+
+  - id: 18
+    title: "Winsorisering av features og rå car1"
+    area: 3b
+    status: in_progress
+    rank: 19
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Bali, Engle & Murray (2016) Empirical Asset Pricing, kap. 1"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 1. Skåringsmålet er rang av rå car1 og winsoriseres aldri; gjelder features og rå car1 som treningsmål."}
+      - {date: 2026-12-15, status: in_progress, note: "winsorize.py + winsor_plan.md: p1/p99 tilpasset på trening, per kvartal. Funn: vol/abs_move ∈ [1,247; 1,260] ≈ √(π/2), implied move = vol·√(2/π). Gren feature/book-research-pri1, ikke merget."}
+
+  - id: 19
+    title: "Fama-MacBeth: ΔR² og β₁ per periode"
+    area: 3b
+    status: in_progress
+    rank: 18
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Bali, Engle & Murray (2016) Empirical Asset Pricing, kap. 6"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 1. Stabilitet og fortegn per uke/måned/kvartal i samme ånd som konkurransemålet."}
+      - {date: 2026-12-15, status: in_progress, note: "fama_macbeth.py + fama_macbeth_plan.md: OLS per ISO-uke (n≥30, små uker slås sammen), FM- og Newey-West-SE, andel samme fortegn. Gren feature/book-research-pri1, ikke merget."}
+
+  - id: 20
+    title: "Sentiment-baseline på call facts (negativ kontroll)"
+    area: 3b
+    status: queued
+    rank: 22
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 14"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 2. Loughran–McDonald netto-tone på facts, uten tilpasning. Forventet svak (kø 4); rapporteres uansett."}
+
+  - id: 21
+    title: "Topic-features: seedede temaer og LDA (guidance, marginer, etterspørsel)"
+    area: 3b
+    status: queued
+    rank: 23
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 15"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 2. 21A seedede ordandeler; 21B LDA tilpasset i purged treningsfold (kø 16). Krever eget research-miljø med scikit-learn."}
+
+  - id: 22
+    title: "Embeddings: facts mot preview og mot forrige kvartal (SEC parkert)"
+    area: 3b
+    status: queued
+    rank: 25
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 16"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 2. 22A facts↔preview i samme event; 22B mot forrige kvartal krever ≥2 arkivkvartaler. Vintage-begrenset modell (kø 12). SEC-rapporter parkert: bare leverte materials."}
+
+  - id: 23
+    title: "Størrelse og momentum hentet fra preview"
+    area: 3b
+    status: queued
+    rank: 21
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 4"}
+      - {kind: book, ref: "Bali, Engle & Murray (2016) Empirical Asset Pricing, kap. 11"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 2. Deterministisk uttrekk av markedsverdi og YTD/3m/12m fra preview; ingen ekstern datakilde (vedtak 2026-12-15). Winsoriseres (kø 18)."}
+
+  - id: 24
+    title: "Implied move-skalering: surprise × implied move-rang"
+    area: 3b
+    status: parked
+    rank: 20
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Natenberg (2015) Option Volatility and Pricing, kap. 7 og 19"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 2. 24A = (s − 0,5)·rang(implied move). Vol og move er samme feature (move ≈ vol·√(2/π)). Fortsetter kø 2/13; live bare via nytt manuelt kø-punkt."}
+      - {date: 2026-12-15, status: parked, note: "24A frosset (implied_move_plan.md) og registrert før kjøring; FROZEN_TRIALS = 6. Q3 n=2275: ΔR²=0,00014 (under støygulv 0,00044), F-test p=0,56, PBO 0,40 over 4 armer, FM-β₁ > 0 i 6/9 uker. Feiler porten. Nullresultat; parkert til flere kvartaler finnes."}
+
+  - id: 25
+    title: "Narrativ endring: facts bryter, endrer eller bekrefter preview-tesen"
+    area: 3b
+    status: queued
+    rank: 24
+    risk: offline_analysis
+    automation: manual
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Damodaran (2017) Narrative and Numbers, kap. 8–9"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 3. LLM-klassifisering offline på events med preview; manual pga. LLM-kostnad og ukjent cutoff. Live som strukturert felt i eksisterende prompt, ikke ekstra kall."}
+
+  - id: 26
+    title: "LightGBM-stacker på residualmål"
+    area: 3b
+    status: queued
+    rank: 26
+    risk: offline_analysis
+    automation: manual
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 12"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 3. Mål = winsorisert car1 residualisert mot surprise i treningsfold; nøstet purged CV. Live krever nytt live_infra-punkt og MODEL_CARD-oppdatering."}
+
+  - id: 27
+    title: "Feature importance: MDA/SFI på purged OOF, SHAP"
+    area: 3b
+    status: queued
+    rank: 27
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "López de Prado (2018) Advances in Financial Machine Learning, kap. 8"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 3. Klynget MDA mot substitusjon; features med MDA ≤ 0 i flertallet av foldene fjernes før neste trial."}
+
+  - id: 28
+    title: "Forklaring per prediksjon (SHAP topp-k + LLM-reason)"
+    area: F4
+    status: queued
+    rank: 30
+    risk: observability
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Dixon, Halperin & Bilokon (2020) Machine Learning in Finance, kap. 5"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 3. Logg topp-3 bidrag + reason per event ved siden av spredningsloggen (kø 15). Påvirker ikke prediksjonen."}
+
+  - id: 29
+    title: "Usikkerhet: bayesiansk regresjon/GP → krymping per event"
+    area: 3b
+    status: queued
+    rank: 28
+    risk: offline_analysis
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Dixon, Halperin & Bilokon (2020) Machine Learning in Finance, kap. 3"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 4. Intervaller teller ikke i ΔR²; heteroskedastisk krymping mot 0,5 gjør. Sammenlign med 0,30-regelen i combine_samples."}
+
+  - id: 30
+    title: "Edge-decay-monitor (rullerende FM-ΔR², bruddtest)"
+    area: F4
+    status: queued
+    rank: 29
+    risk: observability
+    automation: auto_pr
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Pedersen (2015) Efficiently Inefficient, kap. 6 og 10"}
+    history:
+      - {date: 2026-12-15, status: queued, note: "Pri 4. Ukentlig FM (kø 19) over kvartaler + leaderboard-CSV + egne prediksjoner. Krever logg event_id → prediksjon."}

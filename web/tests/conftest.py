@@ -18,3 +18,49 @@ def admin_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADMIN_USERNAME", "ADMIN")
     monkeypatch.setenv("ADMIN_PASSWORD", "FUTURE")
     monkeypatch.setenv("SESSION_SECRET", "test-session-secret-not-for-prod")
+
+
+def write_timed_archive(path: Path, n: int = 64, seed: int = 4) -> Path:
+    """Synthetic gzip-JSONL archive with timestamps and option stats for 3b CLIs."""
+    import gzip
+    import json
+    import random
+    from datetime import datetime, timedelta, timezone
+
+    rng = random.Random(seed)
+    start = datetime(2026, 7, 6, 20, 0, tzinfo=timezone.utc)
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        for i in range(n):
+            ticker = f"T{i}"
+            vol = 0.04 + 0.08 * rng.random()
+            record = {
+                "event_id": f"ea_{i}",
+                "event_datetime": (start + timedelta(days=i // 2, hours=i % 2)).isoformat(),
+                "focal_assets": [{"identifier_value": ticker}],
+                "event_returns": {ticker: {"car1": rng.gauss(0.0, 0.05)}},
+                "metrics": {
+                    "earnings_surprise": {"surprise": rng.gauss(0.0, 0.01), "surprise_status": "ok"}
+                },
+                "disclosure": {
+                    "items": [
+                        {
+                            "id": "option-implied-stats",
+                            "kind": "stats",
+                            "content": {
+                                "implied_earnings_volatility": {"value": vol, "status": "ok"},
+                                "implied_absolute_earnings_move": {
+                                    "value": vol / (1.0 + rng.random()),
+                                    "status": "ok",
+                                },
+                            },
+                        }
+                    ]
+                },
+            }
+            handle.write(json.dumps(record) + "\n")
+    return path
+
+
+@pytest.fixture
+def timed_archive(tmp_path: Path) -> Path:
+    return write_timed_archive(tmp_path / "timed.jsonl.gz")
