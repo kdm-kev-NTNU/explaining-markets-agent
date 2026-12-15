@@ -26,8 +26,11 @@ import validation_hygiene as hygiene
 CURVATURE_K = 2.0
 TRIAL_13A = "13A"
 TRIAL_13B = "13B"
+TRIALS = (TRIAL_13A, TRIAL_13B)
 TRIAL_ID = TRIAL_13A  # kept for older tests that import the primary trial id
 CUTOFF_ASSUMPTION = "unknown"
+FAMILY = "13"
+PLAN = "research/ablations/surprise_convexity_plan.md"
 
 
 def uncertainty(implied_vol: float | None, implied_abs_move: float | None) -> float:
@@ -104,6 +107,19 @@ def _predictions_13b(
     ]
 
 
+def predictions(
+    trial_id: str,
+    surprise_pct: Sequence[float],
+    rows: Sequence[archive_mod.ArchiveRow],
+) -> list[float]:
+    """The frozen prediction vector of one trial."""
+    if trial_id == TRIAL_13A:
+        return _predictions_13a(surprise_pct, rows)
+    if trial_id == TRIAL_13B:
+        return _predictions_13b(surprise_pct, rows)
+    raise ValueError(f"unknown trial {trial_id!r}")
+
+
 def run_trial(
     trial_id: str,
     y: Sequence[float],
@@ -114,12 +130,7 @@ def run_trial(
     seed: int = 0,
 ) -> hygiene.PairedDelta:
     """Paired ΔR² of the trial prediction against linear surprise on the same events."""
-    if trial_id == TRIAL_13A:
-        pred = _predictions_13a(surprise_pct, rows)
-    elif trial_id == TRIAL_13B:
-        pred = _predictions_13b(surprise_pct, rows)
-    else:
-        raise ValueError(f"unknown trial {trial_id!r}")
+    pred = predictions(trial_id, surprise_pct, rows)
     return hygiene.paired_delta_delta(
         list(y),
         list(surprise_pct),
@@ -127,6 +138,31 @@ def run_trial(
         list(surprise_pct),
         n_boot=n_boot,
         seed=seed,
+    )
+
+
+def family_diagnostics(
+    y: Sequence[float],
+    surprise_pct: Sequence[float],
+    rows: Sequence[archive_mod.ArchiveRow],
+) -> dict[str, dict[str, float]]:
+    """PBO across {surprise-only, 13A, 13B} and weekly Fama-MacBeth per trial.
+
+    Needs event_datetime on every row. Returns {trial_id: diagnostics}.
+    """
+    import trial_ledger as ledger
+
+    times = [archive_mod.parse_datetime(row.event_datetime) for row in rows]
+    arms: dict[str, list[float]] = {"surprise_only": list(surprise_pct)}
+    for trial_id in TRIALS:
+        arms[trial_id] = predictions(trial_id, surprise_pct, rows)
+    return ledger.family_diagnostics(
+        y,
+        surprise_pct,
+        times,  # type: ignore[arg-type]
+        [row.event_id for row in rows],
+        arms,
+        TRIALS,
     )
 
 
@@ -141,6 +177,9 @@ def _print_result(trial_id: str, result: hygiene.PairedDelta) -> None:
     print(f"n_boot={result.n_boot}")
     print(f"trials={result.trials}")
     print(f"cutoff_assumption={result.cutoff_assumption}")
+    print(f"p_value={result.p_value:.6f}")
+    print(f"p_method={result.p_method}")
+    print(f"z_stat={result.z_stat:.4f}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -150,7 +189,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive", type=Path, help="Path to a gzip-JSONL archive file")
     parser.add_argument("--n-boot", type=int, default=hygiene.DEFAULT_BOOTSTRAP)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--record",
+        action="store_true",
+        help="Append both runs to the queue 17 trial ledger with PBO and weekly FM",
+    )
+    parser.add_argument("--ledger", type=Path, help="Ledger path (default results/trials.jsonl)")
     args = parser.parse_args(argv)
+    if args.record and not args.run:
+        print("refusing: --record requires --run", file=sys.stderr)
+        return 2
     if args.run:
         if args.archive is None:
             print("refusing: --run requires --archive PATH", file=sys.stderr)
@@ -163,11 +211,34 @@ def main(argv: list[str] | None = None) -> int:
         print(f"archive={args.archive}")
         print(f"k={CURVATURE_K}")
         print(f"prompt=unchanged")
-        for trial_id in (TRIAL_13A, TRIAL_13B):
+        results = {}
+        for trial_id in TRIALS:
             result = run_trial(
                 trial_id, y, surprise_pct, rows, n_boot=args.n_boot, seed=args.seed
             )
+            results[trial_id] = result
             _print_result(trial_id, result)
+        if args.record:
+            import trial_ledger as ledger
+
+            diagnostics = family_diagnostics(y, surprise_pct, rows)
+            sha = ledger.file_sha256(args.archive)
+            commit = ledger.git_commit()
+            for trial_id in TRIALS:
+                entry = ledger.make_entry(
+                    results[trial_id],
+                    trial_id=trial_id,
+                    family=FAMILY,
+                    seed=args.seed,
+                    plan=PLAN,
+                    archive=Path(args.archive).name,
+                    archive_sha256=sha,
+                    commit=commit,
+                    diagnostics=diagnostics[trial_id],
+                )
+                ledger.append(entry, args.ledger or ledger.LEDGER_PATH)
+                extra = " ".join(f"{k}={v:.6f}" for k, v in diagnostics[trial_id].items())
+                print(f"recorded={trial_id} {extra}")
         return 0
     print(f"trial={TRIAL_13A},{TRIAL_13B}")
     print(f"k={CURVATURE_K}")

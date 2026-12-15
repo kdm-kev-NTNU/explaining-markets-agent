@@ -15,6 +15,8 @@ import sys
 from collections.abc import Mapping
 from typing import Any
 
+import archive as archive_mod
+
 ARM_IDS = ("A_full", "B_ticker_date", "C_materials_only")
 TRIAL_IDS = ("10A", "10B", "10C")
 
@@ -33,32 +35,11 @@ CUTOFF_ASSUMPTION = "unknown"
 
 def quarter_key(event: Mapping[str, Any]) -> str | None:
     """Calendar quarter of event_datetime, or None when the timestamp is missing."""
-    raw = event.get("event_datetime")
-    if not isinstance(raw, str) or len(raw) < 7 or raw[4] != "-":
-        return None
-    try:
-        year = int(raw[0:4])
-        month = int(raw[5:7])
-    except ValueError:
-        return None
-    if not 1 <= month <= 12:
-        return None
-    return f"{year}Q{(month - 1) // 3 + 1}"
+    return archive_mod.quarter_of(event.get("event_datetime"))
 
 
 def event_date(event: Mapping[str, Any]) -> str | None:
-    raw = event.get("event_datetime")
-    if not isinstance(raw, str) or len(raw) < 10 or raw[4] != "-" or raw[7] != "-":
-        return None
-    try:
-        year = int(raw[0:4])
-        month = int(raw[5:7])
-        day = int(raw[8:10])
-    except ValueError:
-        return None
-    if not 1 <= month <= 12 or not 1 <= day <= 31:
-        return None
-    return f"{year:04d}-{month:02d}-{day:02d}"
+    return archive_mod.date_of(event.get("event_datetime"))
 
 
 def tickers(event: Mapping[str, Any]) -> list[str]:

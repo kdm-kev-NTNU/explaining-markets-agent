@@ -173,6 +173,8 @@ def test_forskning_renders_parsed_weeks_and_queue(admin_env: None) -> None:
         assert "Forkastet" in r.text
         assert "Nope" in r.text
         assert "#10" in r.text or "Identitets-ablation" in r.text
+        assert "Purged k-fold" in r.text
+        assert "López de Prado (2018)" in r.text
 
 
 def test_forskning_filters_and_queue_unavailable(admin_env: None) -> None:
