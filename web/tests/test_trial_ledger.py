@@ -143,7 +143,7 @@ def test_report_and_gate(tmp_path: Path) -> None:
         family="13",
         seed=0,
         plan="p",
-        archive="a",
+        archive="Q3.jsonl.gz",  # same archive as `weak`, so one Holm family
         archive_sha256="s",
         commit="c",
         diagnostics={"pbo": 0.1, "pbo_arms": 3.0, "fm_week_same_sign": 0.8},
