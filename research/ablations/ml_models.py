@@ -28,6 +28,7 @@ SHAP) and 28 per-event explanations for 26A.
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import math
 from collections.abc import Sequence
@@ -300,11 +301,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive-dir", type=Path, required=False)
     parser.add_argument("--test", action="append", choices=QUARTERS[1:], help="Test quarter(s)")
     parser.add_argument("--record", action="store_true")
+    parser.add_argument(
+        "--diagnostics-only",
+        action="store_true",
+        help="Refit (seeded, identical) and write queue 27/28 outputs; no scoring, no ledger",
+    )
     parser.add_argument("--n-boot", type=int, default=hygiene.DEFAULT_BOOTSTRAP)
     parser.add_argument("--ledger", type=Path, default=ledger.LEDGER_PATH)
     parser.add_argument("--cache-dir", type=Path, default=ledger.PREDICTIONS_DIR)
     parser.add_argument("--report-dir", type=Path, default=Path(__file__).resolve().parent / "results")
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
     if args.archive_dir is None:
         print(f"trials={','.join(TRIALS)} lda_topics={LDA_TOPICS} lgbm={json.dumps(LGBM_PARAMS)}")
         return 0
@@ -320,6 +328,10 @@ def main(argv: list[str] | None = None) -> int:
         test = data[quarter]
         print(f"test={quarter} train={','.join(q.quarter for q in train)} n_test={len(test.rows)}")
         fold = walk_forward_fold(train, test)
+        if args.diagnostics_only:
+            if quarter == QUARTERS[-1]:
+                _write_diagnostics(test, fold, args.report_dir)
+            continue
         ledger.run_and_record(
             archive_path=test.path,
             event_ids=[r.event_id for r in test.rows],
@@ -335,20 +347,23 @@ def main(argv: list[str] | None = None) -> int:
             ledger_path=args.ledger,
             cache_dir=args.cache_dir,
         )
-        if quarter == QUARTERS[-1]:
-            lines = importance(test, fold)
-            print("\n".join(lines))
-            if args.record:
-                report = args.report_dir / f"feature_importance_{quarter}.md"
-                report.write_text("# Kø 27 — feature importance (26A)\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
-                explained = explanations(test, fold)
-                folder = args.report_dir / "explanations"
-                folder.mkdir(parents=True, exist_ok=True)
-                with (folder / f"26A_{quarter}.jsonl").open("w", encoding="utf-8") as handle:
-                    for item in explained:
-                        handle.write(json.dumps(item) + "\n")
-                print(f"explanations={len(explained)} report={report.name}")
+        if quarter == QUARTERS[-1] and args.record:
+            _write_diagnostics(test, fold, args.report_dir)
     return 0
+
+
+def _write_diagnostics(test: QuarterData, fold: FoldOutput, report_dir: Path) -> None:
+    lines = importance(test, fold)
+    print("\n".join(lines))
+    report = report_dir / f"feature_importance_{test.quarter}.md"
+    report.write_text("# Kø 27 — feature importance (26A)\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    explained = explanations(test, fold)
+    folder = report_dir / "explanations"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / f"26A_{test.quarter}.jsonl").open("w", encoding="utf-8") as handle:
+        for item in explained:
+            handle.write(json.dumps(item) + "\n")
+    print(f"explanations={len(explained)} report={report.name}")
 
 
 if __name__ == "__main__":

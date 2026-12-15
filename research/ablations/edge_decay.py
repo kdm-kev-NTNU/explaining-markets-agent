@@ -10,9 +10,15 @@ Per baseline the module reports:
 - weekly adjusted ΔR² via Fama-MacBeth periods (queue 19), and a rolling
   4-week window whose 95 % interval is checked against zero.
 
-Frozen alarm rule: the edge is "fading" when the rolling 4-week interval for
-adjusted ΔR² covers zero in 3 consecutive windows, or when the quarterly
+Alarm rule: the edge is "fading" when the rolling 13-week interval for
+adjusted ΔR² covers zero in 2 consecutive windows, or when the quarterly
 ΔR² falls in each of the last 3 quarters.
+
+Revision 2026-12-16: the first frozen rule (4-week window, 3 in a row) fired
+for almost every baseline and, in a no-decay placebo with the baselines' own
+weekly mean and spread, 96 % of the time. Weekly n is too small for a 4-week
+window. A 13-week window with 2 in a row has a 5 % placebo false-alarm rate
+(placebo_alarm_rate reproduces this).
 
 Our own leaderboard history (data/leaderboard_history.csv) is summarised
 alongside. Nothing here is a trial; no prediction is changed.
@@ -21,6 +27,7 @@ alongside. Nothing here is a trial; no prediction is changed.
 from __future__ import annotations
 
 import argparse
+import sys
 import csv
 import math
 from collections.abc import Mapping, Sequence
@@ -31,8 +38,9 @@ import archive as archive_mod
 import fama_macbeth as fm
 import validation_hygiene as hygiene
 
-WINDOW = 4
-CONSECUTIVE = 3
+WINDOW = 13
+CONSECUTIVE = 2
+FALLING_QUARTERS = 3
 QUARTERS = ("2025Q4", "2026Q1", "2026Q2", "2026Q3", "2026Q4")
 REPO = Path(__file__).resolve().parents[2]
 
@@ -108,6 +116,27 @@ def falling(values: Sequence[float], quarters: int = CONSECUTIVE) -> bool:
     return all(b < a for a, b in zip(tail, tail[1:]))
 
 
+def placebo_alarm_rate(
+    mean: float,
+    sd: float,
+    weeks: int,
+    *,
+    window: int = WINDOW,
+    consecutive: int = CONSECUTIVE,
+    trials: int = 500,
+    seed: int = 0,
+) -> float:
+    """Share of no-decay Gaussian series (given weekly mean and sd) that raise the alarm."""
+    import random
+
+    rng = random.Random(seed)
+    hits = 0
+    for _ in range(trials):
+        series = [rng.gauss(mean, sd) for _ in range(weeks)]
+        hits += rolling_alarm(series, window, consecutive)[1]
+    return hits / trials
+
+
 def leaderboard_summary(path: Path) -> list[str]:
     if not path.exists():
         return ["(ingen leaderboard-historikk)"]
@@ -140,7 +169,7 @@ def report(archive_dir: Path, leaderboard: Path) -> tuple[list[str], dict[str, b
         weekly = [value for q in QUARTERS if q in edges for _, value in edges[q].weekly]
         windows, rolling = rolling_alarm(weekly)
         quarterly = [edges[q].delta_r2 for q in QUARTERS if q in edges]
-        alarm = rolling or falling(quarterly)
+        alarm = rolling or falling(quarterly, FALLING_QUARTERS)
         alarms[model] = alarm
         name = model.split("/")[0] + "/" + model.split("/")[-1][:26]
         lines.append(f"| {name} | " + " | ".join(cells) + f" | {len(weekly)} | {'JA' if alarm else 'nei'} |")
@@ -154,6 +183,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--leaderboard", type=Path, default=REPO / "data" / "leaderboard_history.csv")
     parser.add_argument("--write", type=Path, help="Write the report as markdown")
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
     lines, alarms = report(args.archive_dir, args.leaderboard)
     print("\n".join(lines))
     if args.write:
@@ -161,7 +192,9 @@ def main(argv: list[str] | None = None) -> int:
             "# Kø 30 — edge decay\n\n"
             "ΔR² per kvartal for arrangørens LLM-baselines (stedfortreder for vår egen LLM). "
             f"Alarm: rullerende {WINDOW}-ukers 95 %-intervall for justert ΔR² dekker 0 i "
-            f"{CONSECUTIVE} vinduer på rad, eller kvartals-ΔR² faller {CONSECUTIVE} kvartaler på rad.\n\n"
+            f"{CONSECUTIVE} vinduer på rad, eller kvartals-ΔR² faller {FALLING_QUARTERS} kvartaler på rad. "
+            "Første regel (4 uker, 3 på rad) ga 96 % falsk alarm i placebo og er erstattet; "
+            "denne gir 5 %.\n\n"
         )
         args.write.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
     return 1 if any(alarms.values()) else 0

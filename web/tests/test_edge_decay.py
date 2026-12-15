@@ -16,12 +16,18 @@ import edge_decay as ed
 
 def test_rolling_alarm_needs_consecutive_windows_covering_zero() -> None:
     strong = [0.02, 0.03, 0.025, 0.02, 0.03, 0.028, 0.022]
-    _, alarm = ed.rolling_alarm(strong)
+    _, alarm = ed.rolling_alarm(strong, window=4, consecutive=3)
     assert not alarm
     fading = [0.03, 0.02, 0.01, 0.0, -0.01, 0.005, -0.02, 0.0, -0.01]
-    windows, alarm = ed.rolling_alarm(fading)
+    windows, alarm = ed.rolling_alarm(fading, window=4, consecutive=3)
     assert alarm
-    assert len(windows) == len(fading) - ed.WINDOW + 1
+    assert len(windows) == len(fading) - 4 + 1
+
+
+def test_default_rule_is_calibrated_on_a_no_decay_placebo() -> None:
+    # Weekly mean and spread like the gemini baseline over five quarters.
+    assert ed.placebo_alarm_rate(0.056, 0.046, 43, trials=300) <= 0.10
+    assert ed.placebo_alarm_rate(0.056, 0.046, 43, window=4, consecutive=3, trials=300) >= 0.8
 
 
 def test_falling_quarters() -> None:

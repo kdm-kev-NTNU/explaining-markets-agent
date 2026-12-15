@@ -5,7 +5,7 @@
 
 version: 1
 updated: "2026-12-15"
-recommended_order: [31, 17, 16, 19, 18, 20, 21, 25, 22, 26, 27, 29, 30, 28, 15, 10, 12, 14, 13, 23, 24]
+recommended_order: [32, 31, 17, 16, 19, 18, 26, 29, 28, 30, 25, 22, 15, 10, 12, 14, 20, 21, 27, 13, 23, 24]
 
 items:
   - id: 1
@@ -316,7 +316,7 @@ items:
   - id: 20
     title: "Sentiment-baseline på call facts (negativ kontroll)"
     area: 3b
-    status: queued
+    status: partial
     rank: 22
     risk: offline_analysis
     automation: auto_pr
@@ -325,11 +325,12 @@ items:
       - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 14"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 2. Loughran–McDonald netto-tone på facts, uten tilpasning. Forventet svak (kø 4); rapporteres uansett."}
+      - {date: 2026-12-16, status: partial, note: "Egen ordliste (ikke LM, lisens). 20A frosset og committet før kjøring; facts finnes i alle fem kvartaler. IKKE svak: ΔR² 0,011–0,032, z 4,8–9,2, β>0 og samme ukefortegn 80–100 % i 2025Q4–2026Q4 → bekreftet 5/5. Men utover arrangørens LLM-baselines bare 0–0,004 (≈0 mot sterkeste): LLM-ene leser tonen. Live-verdi ≈ liten; kandidat som feature i 26A."}
 
   - id: 21
     title: "Topic-features: seedede temaer og LDA (guidance, marginer, etterspørsel)"
     area: 3b
-    status: queued
+    status: partial
     rank: 23
     risk: offline_analysis
     automation: auto_pr
@@ -338,6 +339,8 @@ items:
       - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 15"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 2. 21A seedede ordandeler; 21B LDA tilpasset i purged treningsfold (kø 16). Krever eget research-miljø med scikit-learn."}
+      - {date: 2026-12-16, status: in_progress, note: "21A (tone i guidance-setninger) bekreftet 5/5 kvartaler: ΔR² 0,006–0,030, z 3,6–9,6. Ikke sterkere enn 20A unntatt Q4. 21B (LDA→ridge) walk-forward i research/.venv (ml_models.py)."}
+      - {date: 2026-12-16, status: partial, note: "21B walk-forward (ml_models_plan.md frosset før kjøring): ΔR² Q1 0,002, Q2 0,002, Q3 0,007, Q4 0,013 → feiler porten (deflatert 0,12 på Q4). LDA-temaene bærer likevel +0,016 klynget MDA i 26A."}
 
   - id: 22
     title: "Embeddings: facts mot preview og mot forrige kvartal (SEC parkert)"
@@ -399,7 +402,7 @@ items:
   - id: 26
     title: "LightGBM-stacker på residualmål"
     area: 3b
-    status: queued
+    status: partial
     rank: 26
     risk: offline_analysis
     automation: manual
@@ -408,11 +411,12 @@ items:
       - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 12"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 3. Mål = winsorisert car1 residualisert mot surprise i treningsfold; nøstet purged CV. Live krever nytt live_infra-punkt og MODEL_CARD-oppdatering."}
+      - {date: 2026-12-16, status: partial, note: "26A walk-forward, frosset før kjøring. Mål = kvartalsrang minus surprise-fit (avgrenset, ingen winsorisering). ΔR² Q1 0,005, Q2 0,009, Q3 0,018, Q4 0,041 (z 11,5); Q4 består porten, Holm<0,05 i Q1–Q3 → BEKREFTET. Utover hver LLM-baseline på Q4: +0,0065–0,0124 (t 4,8–6,4), også mot sterkeste (0,118). Live-vei: kø 32."}
 
   - id: 27
     title: "Feature importance: MDA/SFI på purged OOF, SHAP"
     area: 3b
-    status: queued
+    status: done
     rank: 27
     risk: offline_analysis
     automation: auto_pr
@@ -421,11 +425,12 @@ items:
       - {kind: book, ref: "López de Prado (2018) Advances in Financial Machine Learning, kap. 8"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 3. Klynget MDA mot substitusjon; features med MDA ≤ 0 i flertallet av foldene fjernes før neste trial."}
+      - {date: 2026-12-16, status: done, note: "26A på Q4 (results/feature_importance_2026Q4.md): klynget MDA tone +0,037, LDA +0,016, størrelse/momentum +0,014, opsjoner +0,004, surprise +0,004, temaandeler −0,000. Kandidater til fjerning: guidance/demand_share, n_facts, skew, lda_5. SFI ikke kjørt (SHAP + MDA dekker spørsmålet)."}
 
   - id: 28
     title: "Forklaring per prediksjon (SHAP topp-k + LLM-reason)"
     area: F4
-    status: queued
+    status: partial
     rank: 30
     risk: observability
     automation: auto_pr
@@ -434,11 +439,12 @@ items:
       - {kind: book, ref: "Dixon, Halperin & Bilokon (2020) Machine Learning in Finance, kap. 5"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 3. Logg topp-3 bidrag + reason per event ved siden av spredningsloggen (kø 15). Påvirker ikke prediksjonen."}
+      - {date: 2026-12-16, status: partial, note: "Offline: SHAP topp-3 per event for 26A på Q4 (2828 events, results/explanations/, gitignorert). Live-logging venter på kø 32."}
 
   - id: 29
     title: "Usikkerhet: bayesiansk regresjon/GP → krymping per event"
     area: 3b
-    status: queued
+    status: partial
     rank: 28
     risk: offline_analysis
     automation: auto_pr
@@ -447,11 +453,12 @@ items:
       - {kind: book, ref: "Dixon, Halperin & Bilokon (2020) Machine Learning in Finance, kap. 3"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 4. Intervaller teller ikke i ΔR²; heteroskedastisk krymping mot 0,5 gjør. Sammenlign med 0,30-regelen i combine_samples."}
+      - {date: 2026-12-16, status: partial, note: "29A (bayesiansk ridge, rang(snitt/sd)) BEKREFTET: Q1 0,013, Q2 0,010, Q3 0,036, Q4 0,039 (z 11,2); utover LLM-baselines +0,004–0,009. Men sd er nær konstant (cv 0,001), så snitt/sd = snitt (diagnose, ΔΔR² 0,0000): verdien er den lineære modellen, ikke usikkerheten. 29B (GP) kollapset til konstant (kjernen gikk til ren støy) → ΔR² 0. Heteroskedastisk usikkerhet krever en varians-/kvantilmodell = nytt trial."}
 
   - id: 30
     title: "Edge-decay-monitor (rullerende FM-ΔR², bruddtest)"
     area: F4
-    status: queued
+    status: partial
     rank: 29
     risk: observability
     automation: auto_pr
@@ -460,11 +467,12 @@ items:
       - {kind: book, ref: "Pedersen (2015) Efficiently Inefficient, kap. 6 og 10"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 4. Ukentlig FM (kø 19) over kvartaler + leaderboard-CSV + egne prediksjoner. Krever logg event_id → prediksjon."}
+      - {date: 2026-12-16, status: partial, note: "edge_decay.py over arrangørens LLM-baselines (gemini/openai i alle fem kvartaler). Første frosne regel (4 uker, 3 på rad) ga 96 % falsk alarm i placebo → erstattet med 13 uker, 2 på rad (5 %). Ingen alarm; LLM-ΔR² stabil/økende (gemini 0,048→0,071, openai 0,023→0,051). Rapport: results/edge_decay.md. Egen agent krever egne prediksjoner koblet til utfall (Modal-token mangler lokalt)."}
 
   - id: 31
     title: "Størrelses-tilt i 3c (fra bekreftet 23A)"
     area: 3c
-    status: queued
+    status: in_progress
     rank: 31
     risk: live_infra
     automation: manual
@@ -474,3 +482,18 @@ items:
       - {kind: book, ref: "Bali, Engle & Murray (2016) Empirical Asset Pricing, kap. 11"}
     history:
       - {date: 2026-12-16, status: queued, note: "23A bekreftet ut-av-utvalg på Q4. Forslag: deterministisk markedsverdi-uttrekk fra preview i predict.py og en liten tilt p + w·(størrelsesrang − 0,5) etter LLM-snittet. Forventet gevinst utover en LLM er liten (0–0,003). Krav: w frosset fra Q3-baselines og validert på forseglet Q4, rangering mot kvartalets fordeling uten fremtidsdata, MODEL_CARD-oppdatering, brukerens godkjenning. Tidligst Q1 2027."}
+      - {date: 2026-12-16, status: in_progress, note: "Frosset prosedyre (size_tilt_plan.md) valgte w=0,06 på Q3-baselines (+0,0002); Q4 ut-av-utvalg +0,0013. Implementert i agent/ med SIZE_TILT_WEIGHT, MODEL_CARD oppdatert (validate_card.py 0 feil). Ikke merget: merge deployer.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/14"}
+
+  - id: 32
+    title: "Stacker oppå LLM i 3c (fra bekreftet 26A/29A)"
+    area: 3c
+    status: queued
+    rank: 32
+    risk: live_infra
+    automation: manual
+    added: 2026-W51
+    sources:
+      - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 12"}
+      - {kind: book, ref: "López de Prado (2018) Advances in Financial Machine Learning, kap. 7"}
+    history:
+      - {date: 2026-12-16, status: queued, note: "26A tilfører +0,007–0,012 ΔR² utover hver LLM-baseline på Q4 (12–24 % av egen ΔR² 0,052). Live krever: modellartefakt (LightGBM + LDA + ordlister) i Modal-imaget, features beregnet i 5-min-vinduet uten surprise-rang (ikke i live-bundlen; MDA +0,003), blandevekt LLM/stacker valgt etter frosset prosedyre på Q3-baselines og validert på Q4, ny MODEL_CARD-klassifisering (historically trained ML; weighted / learned ensemble). Erstatter kø 31 hvis den deployes."}

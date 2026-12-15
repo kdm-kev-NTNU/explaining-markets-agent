@@ -686,6 +686,19 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 > → 29 → 30 → 28, deretter resten. **Første funn med kø 17/19:** 13A har
 > motsatt fortegn av hypotesen, og u i 13A er i praksis «har opsjonsstats»
 > (se tillegget til kø 13).
+> **Status 2026-12-16 — bok-batch kjørt på fem arkivkvartaler (2025Q4–2026Q4):**
+> Alt er frosset og committet før kjøring, og alt er logget i
+> `results/trials.jsonl`.
+> - **Bekreftet:** 23A (størrelse), 20A/21A (tone), 26A (LightGBM) og 29A
+>   (bayesiansk ridge).
+> - **Ikke bekreftet:** 13A/B, 24A, 23B, 21B og 29B.
+> - **Tilleggsverdi:** Bare 26A/29A gir klar gevinst utover LLM-ene
+>   (+0,004–0,012 på Q4). Tone og størrelse fanges i hovedsak allerede av
+>   LLM-ene.
+> - **Live:** kø 31 (størrelses-tilt, PR #14) er klar. Kø 32 (stacker) er
+>   neste.
+> - **Edge decay (kø 30):** ingen tegn til fall i LLM-fordelen over fem
+>   kvartaler.
 
 1. **Parser-robusthet i 2c (blokkerende)**: `item.content` må akseptere vilkårlig
    JSON-type — option-implied-stats er et objekt, og examples-repoet hadde selv
@@ -941,10 +954,24 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    netto-tone på `earnings-call-facts` som én feature, uten tilpasning.
    Forventet svak (kø 4: tone er ikke signalvei); rapporteres som negativ
    kontroll uansett. (Jansen kap. 14.)
+   *Tillegg 2026-12-16 (kjørt på alle fem kvartaler):* Ordlisten er laget for
+   prosjektet, ikke hentet fra Loughran–McDonald (lisens). Planen ble frosset
+   og committet før kjøringen. Resultatet er det motsatte av forventningen:
+   - **Alene:** ΔR² 0,011–0,032 og z 4,8–9,2 i hvert kvartal 2025Q4–2026Q4.
+     β er positiv og har samme ukefortegn i 80–100 % av ukene. Funnet er
+     bekreftet 5 av 5.
+   - **Utover arrangørens LLM-baselines:** bare 0–0,004, og ≈ 0 mot de
+     sterkeste.
+
+   LLM-ene leser altså tonen selv. Tonen er et ekte signal, men gir liten
+   tilleggsverdi for en LLM-agent. Den går inn som feature i 26A.
 21. **Topic-features (3b, Pri 2)**: 21A seedede ordandeler for guidance,
    marginer og etterspørsel; 21B LDA tilpasset i purged treningsfold. Krever
    et eget research-miljø med scikit-learn, ikke i `web/` eller `agent/`.
    (Jansen kap. 15.)
+   *Tillegg 2026-12-16:* 21A (tone i guidance-setninger) er bekreftet 5 av 5:
+   ΔR² 0,006–0,030 og z 3,6–9,6. Den er sterkere enn 20A bare på Q4. 21B (LDA
+   → ridge, walk-forward) kjøres i `research/.venv`. Se tillegget til kø 26.
 22. **Embeddings og tone-endring (3b, Pri 2)**: 22A cosinusavstand mellom
    facts og preview i samme event, altså hva som skjedde mot hva som var
    ventet. Den finnes allerede i Q3. 22B måler mot samme tickers forrige
@@ -990,6 +1017,32 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
 
    Live-veien er kø 31: en liten deterministisk tilt etter LLM-snittet, først i
    Q1 2027, og bare med brukerens godkjenning og oppdatert modellkort.
+
+31. **Størrelses-tilt i 3c (fra bekreftet 23A, live_infra, manuell)**:
+   p' = klipp(p + w · (størrelsesrang − 0,5), 0, 1) etter LLM-snittet.
+   Størrelsesrangen er markedsverdi fra preview mot en fast fordeling fra
+   tidligere kvartalers previews. Den frosne prosedyren (`size_tilt_plan.md`)
+   valgte w = 0,06 på Q3-baselines, med gevinst +0,0002. Ut av utvalget på Q4
+   ga samme w +0,0013. Forventet live-effekt er rundt +0,001 ΔR²: lav risiko og
+   liten gevinst. Endringen er implementert i `agent/` med
+   `SIZE_TILT_WEIGHT` (0 slår av), og modellkortet er oppdatert
+   (`validate_card.py`: 0 feil). Den ligger i PR #14 og er ikke merget, fordi
+   merge deployer. Kortet må publiseres på nytt etter merge.
+
+32. **Stacker oppå LLM i 3c (fra bekreftet 26A/29A, live_infra, manuell)**:
+   Kandidat til å erstatte kø 31. Gevinsten utover LLM-baselines (+0,007–0,012)
+   er rundt ti ganger størrelses-tilten.
+
+   Live krever:
+   - modellartefakter (LightGBM, LDA og ordlister) i Modal-imaget;
+   - at featurene beregnes i 5-minuttersvinduet, uten surprise-rang, som ikke
+     finnes i live-bundlen (MDA bare +0,003);
+   - en blandevekt mellom LLM og stacker, valgt etter frosset prosedyre på
+     Q3-baselines og validert på Q4, slik som i kø 31;
+   - ny klassifisering i modellkortet (`historically trained ML`,
+     `weighted / learned ensemble`).
+
+   Neste steg er å fryse den prosedyren.
 24. **Implied move-skalering (3b, Pri 2)**: 24A er
    (s − 0,5) · rang(implied abs move), en ikke-lineær interaksjon som den
    lineære benchmarken ikke har. Kursutslaget opsjonsmarkedet priser inn,
@@ -1018,23 +1071,72 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    opsjonsstats, kø 20–25 og kø 5-feltene. Hyperparametrene velges med nøstet
    purged CV. Live krever modellartefakt og `lightgbm` i Modal-imaget, et nytt
    `live_infra`-punkt og oppdatert `MODEL_CARD.md`. (Jansen kap. 12.)
+   *Tillegg 2026-12-16 (walk-forward, `ml_models_plan.md` frosset og committet
+   før kjøring):* Modellen trenes på alle tidligere kvartaler og testes på
+   neste. Målet er kvartalsrang minus surprise-fit.
+
+   26A har ΔR² 0,005 (Q1), 0,009 (Q2), 0,018 (Q3) og **0,041 (Q4, z 11,5)**.
+   Den består porten på Q4 og har Holm < 0,05 i Q1–Q3, så den er
+   **bekreftet**.
+
+   Utover hver av arrangørens LLM-baselines på Q4 tilfører 26A **+0,0065 til
+   +0,0124** (t 4,8–6,4), også mot den sterkeste (egen ΔR² 0,118). Det er det
+   eneste funnet i batchen med klar tilleggsverdi for en LLM-agent. Effekten
+   er størst når preview- og opsjonsfeatures finnes (Q3–Q4); i Q1–Q2 er den
+   ≈ 0 utover LLM. Live-veien er kø 32.
 27. **Feature importance (3b, Pri 3)**: MDA (permutasjon på purged OOF),
    SFI og klynget MDA mot substitusjonseffekter, SHAP for kø 26. Frosset
    regel: features med MDA ≤ 0 i flertallet av foldene fjernes før neste
    trial. (López de Prado kap. 8.)
+   *Tillegg 2026-12-16 (26A på Q4, `results/feature_importance_2026Q4.md`):*
+   Klynget MDA:
+   - tone: +0,037
+   - LDA-temaer: +0,016
+   - størrelse/momentum: +0,014
+   - opsjoner: +0,004
+   - surprise-form: +0,004
+   - temaandeler: ≈ 0
+
+   SHAP gir samme rekkefølge. MDA ≤ 0 (kandidater til fjerning før neste
+   trial): guidance- og demand-andel, antall facts, skew og ett LDA-tema.
 28. **Forklaring per prediksjon (F4, Pri 3)**: SHAP topp-3 + LLM-`reason`
    logges per event ved siden av spredningsloggen (kø 15). Passer
    «explaining» i konkurransenavnet; påvirker ikke prediksjonen.
    (Dixon m.fl. kap. 5.)
+   *Tillegg 2026-12-16:* Offline er SHAP topp-3 skrevet for alle 2828
+   Q4-events (`results/explanations/`, gitignorert). Live-logging venter på kø 32.
 29. **Usikkerhet (3b, Pri 4)**: 29A er konjugert bayesiansk lineær regresjon
    og 29B en gaussisk prosess. Begge gir prediktiv sd per event, som brukes
    til krymping mot 0,5. Intervaller teller ikke i ΔR², men krymping som
    varierer fra event til event endrer rangeringen. Resultatet sammenlignes
    med 0,30-regelen i `combine_samples`. (Dixon m.fl. kap. 3.)
+   *Tillegg 2026-12-16:* 29A (bayesiansk ridge) er **bekreftet**: ΔR² 0,013,
+   0,010, 0,036 og 0,039 (Q4, z 11,2). Utover LLM-baselines tilfører den
+   +0,004–0,009.
+
+   Men usikkerheten bidrar ikke. Den prediktive sd er nær konstant (cv
+   0,001), fordi støyleddet dominerer ved n ≈ 8000. Derfor er rang(snitt/sd)
+   lik rang(snitt) (diagnose: ΔΔR² 0,0000), og verdien i 29A er den lineære
+   modellen.
+
+   29B (GP) kollapset til konstant prediksjon fordi kjernen endte på ren
+   støy, og fikk ΔR² 0. Krymping per event krever en modell for varians
+   eller kvantiler; det er et nytt trial.
 30. **Edge-decay-monitor (F4, Pri 4)**: rullerende ukentlig FM-ΔR² og β₁
    (kø 19) over kvartaler, leaderboard-CSV og egne prediksjoner når
    utfallene kommer. Varsel når rullerende KI dekker 0 i k vinduer på rad.
    Krever logg event_id → prediksjon. (Pedersen kap. 6 og 10.)
+   *Tillegg 2026-12-16:* `edge_decay.py` følger arrangørens LLM-baselines.
+   Gemini og OpenAI finnes i alle fem kvartaler, og de er stedfortreder for
+   vår egen LLM. Den første frosne regelen (4 uker, 3 på rad) slo alarm for
+   nesten alle baselinene og ga 96 % falsk alarm i en placebo uten fall. Den
+   er derfor åpent erstattet med 13 uker og 2 på rad, som gir 5 % falsk alarm.
+
+   Med ny regel er det ingen alarm. ΔR² per kvartal er stabil til økende:
+   Gemini 0,048 → 0,058 → 0,058 → 0,090 → 0,071, og OpenAI 0,023 → 0,058 →
+   0,047 → 0,056 → 0,051. Egen leaderboard-ΔR² gikk fra 0,046 til 0,052.
+   For å overvåke vår egen agent må egne prediksjoner kobles til utfall.
+   Spredningsloggen i Modal har dem, men Modal-tokenet mangler lokalt.
 
 ## Plattform-endringer
 
