@@ -105,4 +105,4 @@ def test_zero_uncertainty_transform_scores_zero_delta_r2() -> None:
     result = convexity.run_trial("13A", y, surprise_pct, rows, n_boot=20, seed=0)
     assert abs(result.delta_r2_a) < 1e-9
     assert abs(result.delta_delta) < 1e-9
-    assert result.trials == hygiene.trial_count() == 8
+    assert result.trials == hygiene.trial_count() == 10

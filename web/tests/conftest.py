@@ -28,6 +28,7 @@ def write_timed_archive(path: Path, n: int = 64, seed: int = 4) -> Path:
     from datetime import datetime, timedelta, timezone
 
     rng = random.Random(seed)
+    facts_rng = random.Random(seed + 1)  # separate stream: other fields stay as before
     start = datetime(2026, 7, 6, 20, 0, tzinfo=timezone.utc)
     with gzip.open(path, "wt", encoding="utf-8") as handle:
         for i in range(n):
@@ -43,6 +44,18 @@ def write_timed_archive(path: Path, n: int = 64, seed: int = 4) -> Path:
                 },
                 "disclosure": {
                     "items": [
+                        {
+                            "id": "earnings-call-facts",
+                            "kind": "facts",
+                            "content": [
+                                "Revenue grew and beat estimates."
+                                if facts_rng.random() > 0.5
+                                else "Revenue declined on weak demand.",
+                                "The company raised guidance."
+                                if facts_rng.random() > 0.5
+                                else "The company lowered guidance.",
+                            ],
+                        },
                         {
                             "id": "earnings-preview",
                             "kind": "text",

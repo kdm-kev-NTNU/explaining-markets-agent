@@ -31,6 +31,9 @@ from statistics import NormalDist
 import validation_hygiene as hygiene
 
 LEDGER_PATH = Path(__file__).resolve().parent / "results" / "trials.jsonl"
+# Per-archive prediction cache, so PBO can rank every arm tried on that archive,
+# including fitted ones, without re-running them. Derived data: gitignored.
+PREDICTIONS_DIR = Path(__file__).resolve().parent / "results" / "predictions"
 EULER_GAMMA = 0.5772156649015329
 _NORMAL = NormalDist()
 
@@ -282,6 +285,52 @@ def block_matrix(
     return names, matrix
 
 
+def _archive_stem(archive: str) -> str:
+    name = Path(archive).name
+    for suffix in (".gz", ".jsonl"):
+        if name.endswith(suffix):
+            name = name[: -len(suffix)]
+    return name
+
+
+def save_arm(
+    archive: str,
+    trial_id: str,
+    keys: Sequence[str],
+    predictions: Sequence[float],
+    directory: str | Path = PREDICTIONS_DIR,
+) -> Path:
+    """Cache one arm's predictions on one archive, keyed by 'event_id:ticker'."""
+    _frozen_arm(trial_id)
+    if len(keys) != len(predictions):
+        raise ValueError("keys and predictions must align")
+    target = Path(directory) / _archive_stem(archive) / f"{trial_id}.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = {key: float(value) for key, value in zip(keys, predictions, strict=True)}
+    target.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+    return target
+
+
+def load_arms(
+    archive: str,
+    keys: Sequence[str],
+    directory: str | Path = PREDICTIONS_DIR,
+) -> dict[str, list[float]]:
+    """Every cached arm for this archive, aligned to keys. Unknown keys get 0.5."""
+    folder = Path(directory) / _archive_stem(archive)
+    arms: dict[str, list[float]] = {}
+    if not folder.exists():
+        return arms
+    for path in sorted(folder.glob("*.json")):
+        cached = json.loads(path.read_text(encoding="utf-8"))
+        arms[path.stem] = [float(cached.get(key, 0.5)) for key in keys]
+    return arms
+
+
+def row_keys(event_ids: Sequence[str], tickers: Sequence[str]) -> list[str]:
+    return [f"{event_id}:{ticker}" for event_id, ticker in zip(event_ids, tickers, strict=True)]
+
+
 def family_diagnostics(
     y: Sequence[float],
     surprise: Sequence[float],
@@ -323,6 +372,70 @@ def family_diagnostics(
             "delta_adj": hygiene.delta_adj_r_squared(list(y), list(surprise), prediction),
         }
     return out
+
+
+def run_and_record(
+    *,
+    archive_path: str | Path,
+    event_ids: Sequence[str],
+    tickers: Sequence[str],
+    times: Sequence[datetime],
+    y: Sequence[float],
+    surprise: Sequence[float],
+    predictions_by_trial: Mapping[str, Sequence[float]],
+    family: str,
+    plan: str,
+    seed: int = 0,
+    n_boot: int = hygiene.DEFAULT_BOOTSTRAP,
+    record: bool = False,
+    ledger_path: str | Path = LEDGER_PATH,
+    cache_dir: str | Path = PREDICTIONS_DIR,
+    log: Callable[[str], None] = print,
+) -> dict[str, hygiene.PairedDelta]:
+    """Score each trial against surprise; with record=True, cache, diagnose and log.
+
+    PBO uses every arm cached for this archive plus a surprise-only arm, so it
+    reflects selection among everything tried on these events.
+    """
+    results: dict[str, hygiene.PairedDelta] = {}
+    for trial_id, prediction in predictions_by_trial.items():
+        _frozen_arm(trial_id)
+        result = hygiene.paired_delta_delta(
+            list(y), list(surprise), list(prediction), list(surprise), n_boot=n_boot, seed=seed
+        )
+        results[trial_id] = result
+        log(
+            f"trial={trial_id} delta_r2={result.delta_r2_a:.6f} "
+            f"ci=[{result.ci_low:.6f}, {result.ci_high:.6f}] p={result.p_value:.6f} "
+            f"({result.p_method}) z={result.z_stat:.3f} n={result.n}"
+        )
+    if not record:
+        return results
+    archive = Path(archive_path).name
+    keys = row_keys(event_ids, tickers)
+    for trial_id, prediction in predictions_by_trial.items():
+        save_arm(archive, trial_id, keys, prediction, cache_dir)
+    arms: dict[str, Sequence[float]] = {"surprise_only": list(surprise)}
+    arms.update(load_arms(archive, keys, cache_dir))
+    diagnostics = family_diagnostics(y, surprise, times, event_ids, arms, list(predictions_by_trial))
+    sha = file_sha256(archive_path)
+    commit = git_commit()
+    for trial_id, result in results.items():
+        entry = make_entry(
+            result,
+            trial_id=trial_id,
+            family=family,
+            seed=seed,
+            plan=plan,
+            archive=archive,
+            archive_sha256=sha,
+            commit=commit,
+            diagnostics=diagnostics[trial_id],
+        )
+        append(entry, ledger_path)
+        extra = " ".join(f"{k}={v:.6f}" for k, v in diagnostics[trial_id].items())
+        log(f"recorded={trial_id} {extra}")
+    return results
 
 
 @dataclass(frozen=True)

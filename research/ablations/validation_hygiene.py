@@ -61,6 +61,12 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
         "preview_52w_momentum",
         "rank((price - 52w low) / (52w high - 52w low)) from the preview, missing -> 0.5",
     ),
+    Trial("20A", "facts_net_tone", "rank(net tone of all call facts, own word lists), missing -> 0.5"),
+    Trial(
+        "21A",
+        "facts_guidance_tone",
+        "rank(net tone of facts that mention guidance or outlook), missing -> 0.5",
+    ),
 )
 
 
