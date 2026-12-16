@@ -1,7 +1,7 @@
 [project]
-name = "explaining-markets-modal-starter"
-version = "0.1.0b1"
-description = "A minimal Modal starter for the Explaining Markets competition."
+name = "explaining-markets-agent"
+version = "1.0.0"
+description = "Explaining Markets agent: LLM samples blended with an archive-trained stacker, served on Modal."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -23,6 +23,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.17",
 ]
 
 # Mirror of the dev group for pip users (`pip install -e ".[dev]"`) — plain pip
@@ -30,6 +32,8 @@ dev = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.17",
 ]
 
 [tool.pytest.ini_options]
@@ -38,6 +42,14 @@ testpaths = ["tests"]
 # "." restores only the repo-root entry that the top-level entry scripts
 # (predict.py, modal_app.py) need — it does not re-expose the package from root.
 pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["explaining_markets", "predict", "modal_app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
 
 [build-system]
 requires = ["hatchling"]
