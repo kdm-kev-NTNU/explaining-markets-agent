@@ -999,6 +999,16 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    kvartal og trenger minst to arkivkvartaler. Embedding-modellen må være
    vintage-begrenset (Brini, kø 12). SEC-rapporter er parkert, og bare
    leverte materials brukes. (Jansen kap. 16.)
+   *Tillegg 2026-12-16 (kjørt, `stacker_live_plan.md` frosset før første
+   embedding):* Modellen er `text-embedding-3-small`, og hele arkivet kostet
+   rundt 16M tokens (under $1).
+   - **Alene er begge svake:** 22A (facts mot preview) gir ΔR² ≤ 0,002, og
+     22B (facts mot forrige kvartal) ≤ 0,002.
+   - **26B** (26A + embeddings) er bedre i Q1–Q3, men ikke på Q4: ΔΔR² −0,001
+     (p 0,59), og gevinsten utover LLM-baselinene er 0,0087 mot 0,0098.
+
+   Etter den frosne regelen brukes embeddings **ikke** live. Det betyr ingen
+   ekstra API-avhengighet i 5-minuttersvinduet.
 23. **Størrelse og momentum fra preview (3b, Pri 2)**: deterministisk
    uttrekk av markedsverdi og kursutvikling (YTD, 3 og 12 mnd) fra
    preview-teksten, uten ekstern datakilde. Ranger, winsoriser (kø 18).
@@ -1064,6 +1074,19 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
      `weighted / learned ensemble`).
 
    Neste steg er å fryse den prosedyren.
+   *Tillegg 2026-12-16:* Prosedyren er frosset og kjørt.
+   - **26L** (live-features uten surprise-rang) har ΔR² 0,005 / 0,007 / 0,014
+     / 0,039 på Q1–Q4.
+   - **Blandevekten** er w = 0,1, valgt på Q3-baselines (+0,0004). Ut av
+     utvalget på Q4 gir den +0,0050, omtrent 10 % av egen ΔR².
+   - **Modellen** er trent på alle fem kvartaler (n = 11 255). Agentens
+     features er identiske med forskningskoden (0 avvik på 2828 events), og
+     scoren avviker med høyst 5e-9.
+   - **Modellkortet** er oppdatert (`Hybrid`, `boosted trees`,
+     `historically trained ML`) og gir 0 feil i validatoren.
+
+   Endringen ligger i PR #16. Den erstatter kø 31 (PR #14), så bare én av
+   dem skal merges. Merge deployer.
 24. **Implied move-skalering (3b, Pri 2)**: 24A er
    (s − 0,5) · rang(implied abs move), en ikke-lineær interaksjon som den
    lineære benchmarken ikke har. Kursutslaget opsjonsmarkedet priser inn,

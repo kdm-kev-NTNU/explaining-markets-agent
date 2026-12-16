@@ -345,7 +345,7 @@ items:
   - id: 22
     title: "Embeddings: facts mot preview og mot forrige kvartal (SEC parkert)"
     area: 3b
-    status: queued
+    status: done
     rank: 25
     risk: offline_analysis
     automation: auto_pr
@@ -354,6 +354,7 @@ items:
       - {kind: book, ref: "Jansen (2020) Machine Learning for Algorithmic Trading, kap. 16"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 2. 22A facts↔preview i samme event; 22B mot forrige kvartal krever ≥2 arkivkvartaler. Vintage-begrenset modell (kø 12). SEC-rapporter parkert: bare leverte materials."}
+      - {date: 2026-12-16, status: done, note: "text-embedding-3-small, ~16M tokens (<$1), cache i data/embeddings/. stacker_live_plan.md frosset før kjøring. 22A (facts↔preview) Q3 0,0004, Q4 0,0017; 22B (mot forrige kvartal) Q1 0,0008, Q2 0, Q3 0,0000, Q4 0,0020 → svake. 26B (26A + embeddings) bedre i Q1–Q3, men på Q4 ΔΔR² −0,001 (p 0,59) og gevinst utover LLM 0,0087 < 0,0098 → frosset regel: ikke live."}
 
   - id: 23
     title: "Størrelse og momentum hentet fra preview"
@@ -412,6 +413,7 @@ items:
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 3. Mål = winsorisert car1 residualisert mot surprise i treningsfold; nøstet purged CV. Live krever nytt live_infra-punkt og MODEL_CARD-oppdatering."}
       - {date: 2026-12-16, status: partial, note: "26A walk-forward, frosset før kjøring. Mål = kvartalsrang minus surprise-fit (avgrenset, ingen winsorisering). ΔR² Q1 0,005, Q2 0,009, Q3 0,018, Q4 0,041 (z 11,5); Q4 består porten, Holm<0,05 i Q1–Q3 → BEKREFTET. Utover hver LLM-baseline på Q4: +0,0065–0,0124 (t 4,8–6,4), også mot sterkeste (0,118). Live-vei: kø 32."}
+      - {date: 2026-12-16, status: partial, note: "26L (live-features, uten surprise-rang) walk-forward: 0,005 / 0,007 / 0,014 / 0,039 (Q1–Q4, z 3,5–11,1). 26B med embeddings ikke valgt (kø 22)."}
 
   - id: 27
     title: "Feature importance: MDA/SFI på purged OOF, SHAP"
@@ -487,7 +489,7 @@ items:
   - id: 32
     title: "Stacker oppå LLM i 3c (fra bekreftet 26A/29A)"
     area: 3c
-    status: queued
+    status: in_progress
     rank: 32
     risk: live_infra
     automation: manual
@@ -497,3 +499,4 @@ items:
       - {kind: book, ref: "López de Prado (2018) Advances in Financial Machine Learning, kap. 7"}
     history:
       - {date: 2026-12-16, status: queued, note: "26A tilfører +0,007–0,012 ΔR² utover hver LLM-baseline på Q4 (12–24 % av egen ΔR² 0,052). Live krever: modellartefakt (LightGBM + LDA + ordlister) i Modal-imaget, features beregnet i 5-min-vinduet uten surprise-rang (ikke i live-bundlen; MDA +0,003), blandevekt LLM/stacker valgt etter frosset prosedyre på Q3-baselines og validert på Q4, ny MODEL_CARD-klassifisering (historically trained ML; weighted / learned ensemble). Erstatter kø 31 hvis den deployes."}
+      - {date: 2026-12-16, status: in_progress, note: "Frosset prosedyre: w=0,1 valgt på Q3-baselines (+0,0004), Q4 ut-av-utvalg +0,0050 (~10 % av egen ΔR²). Modell trent på alle fem kvartaler (n=11255, 18 features), paritet agent↔research: 0 avvik på 2828 events, score ≤5e-9. MODEL_CARD: Hybrid; boosted trees; historically trained ML; ensemble; weighted / learned ensemble (validate_card 0 feil). Merge enten #16 eller #14. Ikke merget: merge deployer.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/16"}
