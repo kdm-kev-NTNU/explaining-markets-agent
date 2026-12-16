@@ -22,12 +22,12 @@ REQUIRED_SECTIONS = (
 )
 
 CLASSIFICATION_ROWS = (
-    "| Approach | LLM / GenAI |",
-    "| Models | GPT-6.x |",
+    "| Approach | Hybrid |",
+    "| Models | GPT-6.x; boosted trees |",
     "| Information set | competition facts; earnings / fundamentals; estimates; prices / returns; historical company information |",
-    "| Learning / adaptation | zero-shot / prompted |",
-    "| Agent architecture | single-pass; self-consistency / committee |",
-    "| Prediction construction | direct LLM score |",
+    "| Learning / adaptation | zero-shot / prompted; historically trained ML |",
+    "| Agent architecture | single-pass; self-consistency / committee; ensemble |",
+    "| Prediction construction | direct LLM score; weighted / learned ensemble |",
 )
 
 
