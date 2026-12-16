@@ -671,6 +671,34 @@ forkastet denne uken — utenfor earnings/abnormal-return/LLM-finans-kjernen.)
 21). Ingen nye bloggposter; web-sjekken fant nye plattform-detaljer — notert
 under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 
+## Konkurranselandskap Q4 2026 (2026-12-16)
+
+Kilde: arrangørens offentlige leaderboard-JSON for 2026Q4 (`python -m em_research.competitors`,
+rapport i `research/results/competitors_2026Q4.md`). Arrangørens 29 baselines er rangert blant
+363 deltakere, og navnene deres (`<modell> (<effort>) — <input>`) gjør dem til et kontrollert
+eksperiment på modell, innsats og input, alle på ~2 820 events.
+
+- **Fordeling:** nr. 1 har ΔR² 0,209, nr. 10 0,173, nr. 30 0,156, median 0,027. Vi har 0,056
+  (plass 135), nesten helt fra den tidlige agenten; replay av dagens agent ligger på nivå med
+  Luna-baselinen med preview (se kø 30).
+- **Modell betyr mest.** Med «Summary + Preview»: Gemini 4 Argon (high) 0,143, GPT-6 Astra
+  (xhigh) 0,140, GPT-6.1 Sol (max) 0,139, mot GPT-6 Luna (xhigh) 0,113. Astra over Luna er
+  +0,027, samme størrelse som i Q3-lift-eksperimentet (+0,024 på 546 events, da innenfor 1 SE),
+  nå på fem ganger så mange events.
+- **Innsats betyr lite.** Luna med «Summary + Preview»: none 0,111, medium 0,113, xhigh 0,113,
+  max 0,118.
+- **Preview er verdt mest per krone.** Luna uten preview 0,061–0,065; med preview 0,111–0,118.
+- **Full transkripsjon hjelper** (Luna xhigh: 0,134 med transkripsjon og preview mot 0,113 med
+  sammendrag og preview), men arkivet og bundlene våre har bare call facts, preview og
+  opsjonsstats. Om deltakere kan få transkripsjonen, er et spørsmål til arrangøren.
+- **Toppen er langt over alle baselines.** Topp 30 ligger 0,156–0,209, mot beste baseline 0,143.
+  26 av topp 30 har offentlige modellkort. Kortene vises bare i nettleseren (leaderboardet
+  tegnes med JavaScript) og er ikke lest ennå; `competitors.py --cards <csv>` oppsummerer dem
+  per plassering når de er lagt inn (kø 35).
+
+Hypoteser lagt i køen: kø 33 (større modell), kø 34 (hel preview), kø 35 (les modellkortene).
+Alle live-endringer testes parvis med replay-runneren før noe merges.
+
 ## Implementeringskø (prioritert idébank)
 
 > **Status 2026-11-20 — anbefalt rekkefølge for live-vinduet (til 15. des):**
@@ -1188,6 +1216,27 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    For å overvåke vår egen agent må egne prediksjoner kobles til utfall.
    Spredningsloggen i Modal har dem, men Modal-tokenet mangler lokalt.
 
+33. **Større modell: GPT-6 Astra i stedet for Luna (3c, live_infra, manuell)**:
+   Arrangørens baselines på 2026Q4 viser Astra (xhigh) 0,140 mot Luna (xhigh) 0,113 med
+   samme input (+0,027), og Gemini 4 Argon (high) 0,143. Test: replay-armen
+   `research/replay_arms/astra-xhigh.json` mot `live.json` på de samme 200 Q4-eventene, parvis
+   med `em_research.replay_score`. Kravet er å slå dagens agent med klart mer enn støygulvet
+   (~0,014). **Kostnad:** Astra xhigh kostet $126,93 per 1 000 events i Q3-lift-eksperimentet
+   (Luna max $2,57), altså rundt $50 for replay-testen med to samples, og rundt $380–760 per
+   kvartal live (ett eller to samples). Krever brukerens godkjenning før testen kjøres, og
+   MODEL_CARD-oppdatering før deploy. Gemini 4 Argon krever eget endepunkt og egen nøkkel og
+   testes bare hvis Astra ikke holder.
+34. **Hel preview uten komprimering (3c, live_prompt, manuell)**: Arrangørens baselines sender
+   previewen ordrett; vi komprimerer den til 8 000 tegn med seksjonsbudsjetter. Test:
+   `research/replay_arms/full-preview.json` (`preview_max_chars` 200 000) mot `live.json`.
+   Forventet effekt er liten, og testen er billig (~$2), så den kjøres sammen med kø 33.
+35. **Les de offentlige modellkortene til topp 30 (3b, offline_analysis, manuell)**: 26 av
+   topp 30 har publisert modellkort. De vises bare i nettleseren, så de må leses manuelt eller
+   med nettleser og legges i en CSV (rang + taksonomifelt: approach, models, learning,
+   architecture, prediction). `python -m em_research.competitors --cards <csv>` gir
+   fordelingen per plassering (topp 10, 11–30, 31–100, 101+). Ingen personnavn eller
+   personlenker lagres.
+
 ## Plattform-endringer
 
 - 2026-12-11 — ukentlig web-sjekk (bloggside, hjemmeside og contest rules lest
@@ -1454,6 +1503,11 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
 
 - arXiv: earnings announcement/return, earnings calls, option-implied,
   PEAD, LLM-finans, abnormal return prediction (6 søk, 21-dagers vindu)
+- OpenAlex (fra 2026-12-16, i `collect.py`): ledende finans- og regnskapstidsskrifter
+  (JF, JFE, RFS, JFQA, Management Science, JAR, TAR, RAST), SSRN og NBER, og nye
+  arbeider som siterer nøkkelartiklene i `research/seeds.json`
+- Arrangørens offentlige leaderboard (`em_research.competitors`): fordeling, baselines
+  og offentlige modellkort
 - explainingmarkets.ai/blog (via ukentlig web-sjekk i agent-turnen)
 - explainingmarkets.substack.com (arrangørens nyhetsbrev — kunngjøringer og
   kvartalsresultater; RSS svarer, kanalen har hatt null poster gjennom
