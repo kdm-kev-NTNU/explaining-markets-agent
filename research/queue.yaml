@@ -254,6 +254,7 @@ items:
       - {date: 2026-11-25, status: in_progress, note: "Passiv spredningslogg etter akseptert submit (sd, midtbånd, hale). Ingen terskel, ingen multi-run.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/6"}
       - {date: 2026-11-25, status: partial, note: "Spredningslogg merget i #6. Multi-run og kalibrert terskel gjenstår og er utenfor auto_pr.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/6"}
       - {date: 2026-11-25, status: partial, note: "Multi-run: PREDICTION_SAMPLES (standard 2) parallelle kall, snitt. Kalibrert spredningsterskel trenger en kvartal med logg."}
+      - {date: 2026-12-16, status: partial, note: "Varig prediksjonslogg (Modal Volume em-prediction-log, én JSON per aksje: samples, p_llm, stacker, p_final, modell/effort/prompt_sha) erstatter Dict-loggen som kilde; Dict-verdier utløper etter 7 dager uten aktivitet. Q4-spredningen (144 punkter) reddet til data/own_predictions/. Kalibrert terskel kan settes når Q1 har logg."}
 
   # --- Bok-batch 2026-12-15 (Pri 1–4). Prosa i FORSKNING.md kø 16–30, ---
   # --- frosne skjeletter i research/ablations/book_roadmap_plan.md.     ---
@@ -477,6 +478,7 @@ items:
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 4. Ukentlig FM (kø 19) over kvartaler + leaderboard-CSV + egne prediksjoner. Krever logg event_id → prediksjon."}
       - {date: 2026-12-16, status: partial, note: "edge_decay.py over arrangørens LLM-baselines (gemini/openai i alle fem kvartaler). Første frosne regel (4 uker, 3 på rad) ga 96 % falsk alarm i placebo → erstattet med 13 uker, 2 på rad (5 %). Ingen alarm; LLM-ΔR² stabil/økende (gemini 0,048→0,071, openai 0,023→0,051). Rapport: results/edge_decay.md. Egen agent krever egne prediksjoner koblet til utfall (Modal-token mangler lokalt)."}
+      - {date: 2026-12-16, status: partial, note: "own_predictions.py (--pull/--score) og edge_decay.py --own kobler egne prediksjoner til utfall. Første egen-måling på 128 reddede Q4-events (30.11–11.12): ΔR² 0,257, likt arrangørens Luna+preview-baseline på samme events (0,254; diff +0,003 [−0,040, +0,045]) og over de øvrige (+0,12–0,18). Lite utvalg; tyder på at leaderboard-gapet (0,056) stammer fra tidligere i kvartalet. Full måling fra første Q1-event."}
 
   - id: 31
     title: "Størrelses-tilt i 3c (fra bekreftet 23A)"

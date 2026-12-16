@@ -80,6 +80,13 @@ seen_webhooks = modal.Dict.from_name("em-webhook-dedupe", create_if_missing=True
 # never changes the number that was submitted. A failed write is ignored.
 spread_observations = modal.Dict.from_name("em-prediction-spread", create_if_missing=True)
 
+# Durable per-asset prediction log (research queue 15/30): one JSON file per
+# scored asset with the LLM samples, the stacker's part and the submitted
+# number. A Volume, not a Dict: Dict entries expire after 7 idle days. Written
+# only after the API has accepted the prediction; a failed write is ignored.
+prediction_log = modal.Volume.from_name("em-prediction-log", create_if_missing=True)
+PREDICTION_LOG_ROOT = "/pred_log"
+
 # Credentials are read from your local .env at deploy time (see .env.example).
 # Prefer Modal's secret store instead? See docs/advanced.md.
 secrets = [modal.Secret.from_dotenv(__file__)]
@@ -119,7 +126,8 @@ def _release(webhook_id, submitted):
         seen_webhooks.pop(webhook_id, None)
 
 
-@app.function(image=image, secrets=secrets, timeout=600, retries=0)
+@app.function(image=image, secrets=secrets, timeout=600, retries=0,
+              volumes={PREDICTION_LOG_ROOT: prediction_log})
 def predict_and_submit(event: dict, webhook_id: str | None = None):
     """Run the model and submit the prediction, off the request path.
 
@@ -135,12 +143,16 @@ def predict_and_submit(event: dict, webhook_id: str | None = None):
     from explaining_markets.client import submit_predictions
     from explaining_markets.config import Config
     from explaining_markets.event_utils import is_test, neutral_predictions
-    from predict import predict
+    from predict import predict_with_trace
 
     submitted = False
     predictions = None
+    traces: list[dict] = []
     try:
-        predictions = neutral_predictions(event) if is_test(event) else predict(event)
+        if is_test(event):
+            predictions = neutral_predictions(event)
+        else:
+            predictions, traces = predict_with_trace(event)
         submit_predictions(
             event_id=event["event_id"],
             predictions=predictions,
@@ -153,8 +165,34 @@ def predict_and_submit(event: dict, webhook_id: str | None = None):
     else:
         # After acceptance. A logging failure must not look like a missed submit.
         _record_spread(event, predictions)
+        _record_predictions(event, traces)
     finally:
         _release(webhook_id, submitted)
+
+
+def _record_predictions(event, traces):
+    """Write one durable record per scored asset. Never raises."""
+    if not traces or event.get("event_type") == "TEST":
+        return
+    try:
+        from datetime import datetime, timezone
+        from pathlib import Path
+
+        from explaining_markets import prediction_log as plog
+        from predict import SYSTEM_PROMPT
+
+        context = plog.run_context(SYSTEM_PROMPT)
+        accepted_at = datetime.now(timezone.utc).isoformat()
+        root = Path(PREDICTION_LOG_ROOT)
+        for trace in traces:
+            record = plog.build_record(event, trace, accepted_at=accepted_at, context=context)
+            print(plog.log_line(record))
+            if root.is_dir():  # the Volume mount; absent outside Modal
+                plog.write_record(root, record)
+        if root.is_dir():
+            prediction_log.commit()
+    except Exception as exc:
+        print(f"[WARN] prediction log failed for event {event.get('event_id')}: {exc}")
 
 
 def _record_spread(event, predictions):

@@ -298,21 +298,45 @@ def default_weight() -> float:
         return 0.0
 
 
-def blend(p: float, bundle: object, weight: float) -> tuple[float, str | None]:
-    """Blended percentile and a log note. Unchanged when weight is 0 or anything fails."""
+def blend_details(p: float, bundle: object, weight: float) -> tuple[float, dict | None]:
+    """Blended percentile and what went into it. Unchanged when weight is 0 or anything fails.
+
+    ``info`` is None when the stacker does not apply (weight 0, no call facts);
+    otherwise it holds ``percentile``, ``raw``, ``weight`` and ``top`` (logging
+    only), or ``skipped`` with the reason the model could not score the event.
+    """
     if weight <= 0:
         return p, None
     if not any(fact.strip() for fact in facts_list(_items(bundle).get(FACTS_ID))):
         return p, None  # every training event had call facts; do not extrapolate
     try:
         values = features(bundle)
-        s = percentile(score(values))
+        raw = score(values)
+        s = percentile(raw)
     except Exception as exc:  # never let the stacker cost an event
-        return p, f"skipped ({type(exc).__name__}: {exc})"
+        return p, {"skipped": f"{type(exc).__name__}: {exc}", "weight": weight}
     blended = min(1.0, max(0.0, (1.0 - weight) * p + weight * s))
-    note = f"stacker={s:.3f} w={weight:.2f} {p:.3f}→{blended:.3f}"
+    info: dict = {"percentile": s, "raw": raw, "weight": weight, "top": None}
     try:
-        note += " top=" + ",".join(f"{name}{value:+.3f}" for name, value in contributions(values))
+        info["top"] = [[name, value] for name, value in contributions(values)]
     except Exception:  # explanation is logging only
         pass
-    return blended, note
+    return blended, info
+
+
+def note_of(p: float, blended: float, info: dict | None) -> str | None:
+    """The [STACKER] log note for one blend_details result."""
+    if info is None:
+        return None
+    if "skipped" in info:
+        return f"skipped ({info['skipped']})"
+    note = f"stacker={info['percentile']:.3f} w={info['weight']:.2f} {p:.3f}→{blended:.3f}"
+    if info["top"]:
+        note += " top=" + ",".join(f"{name}{value:+.3f}" for name, value in info["top"])
+    return note
+
+
+def blend(p: float, bundle: object, weight: float) -> tuple[float, str | None]:
+    """Blended percentile and a log note. Unchanged when weight is 0 or anything fails."""
+    blended, info = blend_details(p, bundle, weight)
+    return blended, note_of(p, blended, info)

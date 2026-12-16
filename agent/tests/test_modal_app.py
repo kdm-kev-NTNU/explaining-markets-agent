@@ -227,7 +227,7 @@ def test_worker_logs_spread_after_accepted_submit(monkeypatch) -> None:
     import predict as predict_module
 
     prediction = [{"identifier_value": "AAPL", "predicted_percentile": 0.25}]
-    monkeypatch.setattr(predict_module, "predict", lambda event: prediction)
+    monkeypatch.setattr(predict_module, "predict_with_trace", lambda event: (prediction, []))
 
     import explaining_markets.client as client_mod
 
@@ -260,8 +260,8 @@ def test_spread_log_failure_still_marks_submitted(monkeypatch) -> None:
 
     monkeypatch.setattr(
         predict_module,
-        "predict",
-        lambda event: [{"identifier_value": "AAPL", "predicted_percentile": 0.4}],
+        "predict_with_trace",
+        lambda event: ([{"identifier_value": "AAPL", "predicted_percentile": 0.4}], []),
     )
 
     import explaining_markets.client as client_mod

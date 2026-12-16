@@ -70,12 +70,15 @@ def baseline_predictions(path: Path) -> dict[str, dict[tuple[str, str], float]]:
     return out
 
 
-def quarter_edge(path: Path, quarter: str) -> dict[str, QuarterEdge]:
+def quarter_edge(
+    path: Path, quarter: str, extra: Mapping[str, Mapping[tuple[str, str], float]] | None = None
+) -> dict[str, QuarterEdge]:
+    """Per-model quarter edge; `extra` adds our own logged predictions (own_predictions.load_own)."""
     rows = archive_mod.load_rows(path)
     y, surprise, rows = archive_mod.with_percentiles(rows)
     times = [archive_mod.parse_datetime(r.event_datetime) for r in rows]
     out: dict[str, QuarterEdge] = {}
-    for model, preds in baseline_predictions(path).items():
+    for model, preds in {**baseline_predictions(path), **(extra or {})}.items():
         idx = [i for i, r in enumerate(rows) if (r.event_id, r.ticker) in preds]
         if len(idx) < 100:
             continue
@@ -153,13 +156,20 @@ def leaderboard_summary(path: Path) -> list[str]:
     ]
 
 
-def report(archive_dir: Path, leaderboard: Path) -> tuple[list[str], dict[str, bool]]:
+def report(
+    archive_dir: Path, leaderboard: Path, own: Path | None = None
+) -> tuple[list[str], dict[str, bool]]:
     by_model: dict[str, list[QuarterEdge]] = {}
+    extra = None
+    if own is not None:
+        import own_predictions
+
+        extra = own_predictions.load_own(own)
     for quarter in QUARTERS:
         path = archive_dir / f"EARNINGS_RELEASE_{quarter}.jsonl.gz"
         if not path.exists():
             continue
-        for model, edge in quarter_edge(path, quarter).items():
+        for model, edge in quarter_edge(path, quarter, extra).items():
             by_model.setdefault(model, []).append(edge)
     lines = ["| Baseline | " + " | ".join(QUARTERS) + " | Uker | Alarm |", "|---|" + "---|" * (len(QUARTERS) + 2)]
     alarms: dict[str, bool] = {}
@@ -182,10 +192,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive-dir", type=Path, default=REPO / "data" / "archive")
     parser.add_argument("--leaderboard", type=Path, default=REPO / "data" / "leaderboard_history.csv")
     parser.add_argument("--write", type=Path, help="Write the report as markdown")
+    parser.add_argument("--own", type=Path, help="Also report our own logged predictions (data/own_predictions)")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
-    lines, alarms = report(args.archive_dir, args.leaderboard)
+    lines, alarms = report(args.archive_dir, args.leaderboard, args.own)
     print("\n".join(lines))
     if args.write:
         header = (
