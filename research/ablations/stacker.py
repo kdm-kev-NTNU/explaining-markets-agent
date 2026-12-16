@@ -21,12 +21,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-import numpy as np
-
-import archive as archive_mod
 import edge_decay
 import embeddings as emb
 import ml_models as ml
+import numpy as np
 import trial_ledger as ledger
 import validation_hygiene as hygiene
 

@@ -24,7 +24,7 @@ import math
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from statistics import NormalDist
 
@@ -143,7 +143,7 @@ def make_entry(
         archive=archive,
         archive_sha256=archive_sha256,
         commit=commit,
-        recorded_at=recorded_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        recorded_at=recorded_at or datetime.now(UTC).isoformat(timespec="seconds"),
         diagnostics={key: float(value) for key, value in (diagnostics or {}).items()},
     )
 

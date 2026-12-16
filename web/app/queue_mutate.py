@@ -27,7 +27,6 @@ from .research_registry import (
     Risk,
     Status,
     load_queue_yaml,
-    parse_queue_yaml,
 )
 
 

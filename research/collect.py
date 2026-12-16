@@ -129,7 +129,7 @@ def main() -> int:
     if failed:
         print("FEILET-temaer: " + ", ".join(failed) + " (kompensér med web-søk)")
     print()
-    for pid, p in sorted(new_papers.items(), key=lambda kv: kv[1]["published"], reverse=True):
+    for _pid, p in sorted(new_papers.items(), key=lambda kv: kv[1]["published"], reverse=True):
         print(f"[{p['published']}] {p['title']}")
         print(f"  Forfattere: {p['authors'][:150]}")
         print(f"  Tema: {'+'.join(p['temaer'])} | Kat: {p['cats']}")

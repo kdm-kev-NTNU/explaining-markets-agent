@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-
 REPO = "kdm-kev-NTNU/explaining-markets-agent"
 REPO_URL = f"https://github.com/{REPO}"
 FORSKNING_RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/research/FORSKNING.md"

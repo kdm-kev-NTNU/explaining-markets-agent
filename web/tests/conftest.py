@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import UTC
 from pathlib import Path
 
 import pytest
@@ -25,11 +26,11 @@ def write_timed_archive(path: Path, n: int = 64, seed: int = 4) -> Path:
     import gzip
     import json
     import random
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     rng = random.Random(seed)
     facts_rng = random.Random(seed + 1)  # separate stream: other fields stay as before
-    start = datetime(2026, 7, 6, 20, 0, tzinfo=timezone.utc)
+    start = datetime(2026, 7, 6, 20, 0, tzinfo=UTC)
     with gzip.open(path, "wt", encoding="utf-8") as handle:
         for i in range(n):
             ticker = f"T{i}"

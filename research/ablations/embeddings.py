@@ -18,9 +18,8 @@ import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-import numpy as np
-
 import archive as archive_mod
+import numpy as np
 import preview_factors
 import text_features
 import trial_ledger as ledger

@@ -7,9 +7,9 @@ import math
 from pathlib import Path
 
 import numpy as np
+import predict as predict_module
 import pytest
 
-import predict as predict_module
 from explaining_markets import stacker
 from explaining_markets.config import stacker_weight
 

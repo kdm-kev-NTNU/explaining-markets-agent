@@ -8,7 +8,6 @@ from pydantic import ValidationError
 
 from app.research_parser import parse_forskning
 from app.research_registry import (
-    QueueRegistry,
     check_cross_file_links,
     load_queue_yaml,
     parse_queue_yaml,

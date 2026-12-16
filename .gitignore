@@ -35,3 +35,8 @@ research/ablations/results/explanations/
 data/embeddings/
 data/own_predictions/
 data/replay/
+
+# Test coverage data
+.coverage
+.coverage.*
+htmlcov/

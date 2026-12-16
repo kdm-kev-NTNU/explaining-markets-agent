@@ -27,9 +27,9 @@ alongside. Nothing here is a trial; no prediction is changed.
 from __future__ import annotations
 
 import argparse
-import sys
 import csv
 import math
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path

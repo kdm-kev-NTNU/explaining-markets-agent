@@ -1,0 +1,22 @@
+# Shared lint settings for agent/, web/, research/ and scripts/.
+line-length = 120
+target-version = "py311"
+extend-exclude = ["**/.venv", "**/__pycache__", "data"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+  "E501",  # long strings in prompts, notes and test fixtures; the formatter handles code
+  "B905",  # zip() without strict=: lengths are checked explicitly where they matter
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["B011", "B017"]
+# sys.path set-up before imports; goes away when research becomes a package.
+"web/tests/**" = ["E402"]
+"research/tests/**" = ["E402"]
+# Tools add agent/ and agent/src to sys.path before importing the app.
+"agent/tools/**" = ["E402"]
+
+[lint.isort]
+known-first-party = ["explaining_markets", "em_research", "app"]

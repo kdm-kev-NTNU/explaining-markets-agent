@@ -27,9 +27,9 @@ recorded, so the series can be rebuilt from logs. Re-recording the same
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 MID_LOW = 0.3
 MID_HIGH = 0.7

@@ -37,8 +37,8 @@ sys.path.insert(0, str(AGENT))
 sys.path.insert(0, str(AGENT / "src"))
 
 import modal  # noqa: E402
-
 import modal_app  # noqa: E402
+
 from explaining_markets import readiness  # noqa: E402
 
 ENV_KNOBS = ("OPENAI_MODEL", "OPENAI_REASONING_EFFORT", "PREDICTION_SAMPLES", "STACKER_WEIGHT")
@@ -53,8 +53,9 @@ def replay(record: dict, arm: dict) -> dict:
     import os
     import time
 
-    import explaining_markets.client as client
     import predict as predict_module
+
+    import explaining_markets.client as client
 
     # Live defaults, captured once per container, restored before every call.
     defaults = getattr(predict_module, "_replay_defaults", None)
