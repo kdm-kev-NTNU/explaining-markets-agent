@@ -67,3 +67,46 @@ def test_edge_decay_includes_own_predictions(tmp_path: Path) -> None:
     edges = ed.quarter_edge(archive_path, "2026Q3", own.load_own(tmp_path / "logs"))
     assert {"own/final", "own/llm"} <= set(edges)
     assert edges["own/llm"].delta_r2 > 0
+
+
+def _ops_record(i: int, day: str, **overrides) -> dict:
+    record = {"event_id": f"e{i}", "ticker": f"T{i}", "source": "llm", "samples": [0.6, 0.62], "p_llm": 0.61,
+              "p_final": 0.6, "stacker_weight": 0.1, "stacker": {"percentile": 0.5, "weight": 0.1},
+              "accepted_at": f"{day}T21:00:00+00:00", "model": "gpt-6-luna", "reasoning_effort": "xhigh",
+              "prompt_sha": "abc", "stacker_sha": "def"}
+    record.update(overrides)
+    return record
+
+
+def _write_ops(folder: Path, records: list[dict]) -> None:
+    (folder / "2027Q1").mkdir(parents=True, exist_ok=True)
+    for record in records:
+        (folder / "2027Q1" / f"{record['event_id']}__{record['ticker']}.json").write_text(json.dumps(record))
+
+
+def test_ops_report_is_clean_for_a_healthy_day(tmp_path: Path) -> None:
+    _write_ops(tmp_path, [_ops_record(i, "2027-01-06") for i in range(40)])
+    lines, flags = own.ops_report(own.load_records(tmp_path))
+    assert flags == []
+    assert any(line.startswith("| 2027-01-06 | 40 | 40 | 0 | 0 | 40/40 | 0 | 1 |") for line in lines)
+    assert own.main(["--dir", str(tmp_path), "--ops"]) == 0
+
+
+def test_ops_report_flags_fallbacks_skipped_stacker_and_config_drift(tmp_path: Path) -> None:
+    day = "2027-01-07"
+    records = [_ops_record(i, day) for i in range(20)]
+    records += [_ops_record(20, day, source="neutral", samples=[], p_llm=None, stacker=None),
+                _ops_record(21, day, source="option_fallback", samples=[], p_llm=None, stacker=None)]
+    records += [_ops_record(22, day, stacker={"skipped": "FileNotFoundError", "weight": 0.1}),
+                _ops_record(23, day, stacker={"skipped": "FileNotFoundError", "weight": 0.1})]
+    records += [_ops_record(24, day, prompt_sha="new", samples=[0.2, 0.8])]
+    records += [_ops_record(25, "2027-01-05", source="test")]  # test deliveries never count
+    _write_ops(tmp_path, records)
+    lines, flags = own.ops_report(own.load_records(tmp_path))
+    text = "\n".join(flags)
+    assert "fallback/nøytral 2/25" in text
+    assert "stacker ikke brukt 2/23" in text
+    assert "2 konfigurasjoner" in text
+    assert not any("2027-01-05" in line for line in lines)
+    assert own.main(["--dir", str(tmp_path), "--ops"]) == 1
+    assert own.load_records(tmp_path, since="2027-01-08") == []

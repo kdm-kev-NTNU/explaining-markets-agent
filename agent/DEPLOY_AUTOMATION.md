@@ -50,3 +50,36 @@ HARD STOP:
 1. Deaktiver Hermes `explaining-markets-deploy`.
 2. Push en tom/no-op commit til `main` (eller **Run now**) for å verifisere.
 3. Behold Hermes deploy **ikke** parallelt — dobbel deploy er rot.
+
+## Før og under Q1
+
+**Beredskapssjekk** (før vinduet åpner, og etter hver agentendring). Den spiller ~20 arkiverte
+Q4-events gjennom det live imaget med ekte modellkall. Ingenting sendes inn, og
+produksjonsloggen røres ikke. Den koster ~$0,10–0,50.
+
+```bash
+cd agent
+uv run modal run tools/readiness_check.py --archive ../data/archive/EARNINGS_RELEASE_2026Q4.jsonl.gz --n 20
+```
+
+`VERDICT: OK` krever at hvert event:
+
+- går gjennom LLM-en og får alle samples;
+- får stackeren brukt;
+- blir ferdig på under 240 s, uten `[WARN]` eller `[ERROR]`.
+
+Resultatet lagres i `data/own_predictions/readiness/` (gitignorert).
+
+**Daglig ops-rapport** over prediksjonsloggen (Modal Volume `em-prediction-log`):
+
+```bash
+python research/ablations/own_predictions.py --pull --ops --since 2027-01-01
+```
+
+Rapporten flagger, og avslutter med exit 1, når:
+
+- fallback eller nøytral 0,5 står for mer enn 5 % av en dag;
+- stackeren ikke er brukt på mer enn 5 %;
+- det finnes mer enn én konfigurasjon (modell / effort / prompt / stacker) samme dag.
+
+Å automatisere den daglig i GitHub Actions krever Modal-token som repo-secret.

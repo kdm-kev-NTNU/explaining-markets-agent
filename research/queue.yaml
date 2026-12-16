@@ -255,6 +255,7 @@ items:
       - {date: 2026-11-25, status: partial, note: "Spredningslogg merget i #6. Multi-run og kalibrert terskel gjenstår og er utenfor auto_pr.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/6"}
       - {date: 2026-11-25, status: partial, note: "Multi-run: PREDICTION_SAMPLES (standard 2) parallelle kall, snitt. Kalibrert spredningsterskel trenger en kvartal med logg."}
       - {date: 2026-12-16, status: partial, note: "Varig prediksjonslogg (Modal Volume em-prediction-log, én JSON per aksje: samples, p_llm, stacker, p_final, modell/effort/prompt_sha) erstatter Dict-loggen som kilde; Dict-verdier utløper etter 7 dager uten aktivitet. Q4-spredningen (144 punkter) reddet til data/own_predictions/. Kalibrert terskel kan settes når Q1 har logg."}
+      - {date: 2026-12-16, status: partial, note: "Beredskapssjekk (agent/tools/readiness_check.py): 20 Q4-events gjennom live-imaget med ekte Luna-kall, uten innsending. 19/20 rene (maks 29 s, median 14 s, korrelasjon 0,93 med Luna+preview-baseline); 1 av 40 kall avkuttet ved LLM_MAX_TOKENS=3000 (reasoning-tokens teller), så ett sample tapt. Ops-rapport: own_predictions.py --pull --ops (fallback-andel, stacker brukt, sprik, konfigurasjonsdrift)."}
 
   # --- Bok-batch 2026-12-15 (Pri 1–4). Prosa i FORSKNING.md kø 16–30, ---
   # --- frosne skjeletter i research/ablations/book_roadmap_plan.md.     ---
