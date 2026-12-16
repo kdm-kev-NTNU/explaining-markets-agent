@@ -82,4 +82,8 @@ Rapporten flagger, og avslutter med exit 1, når:
 - stackeren ikke er brukt på mer enn 5 %;
 - det finnes mer enn én konfigurasjon (modell / effort / prompt / stacker) samme dag.
 
-Å automatisere den daglig i GitHub Actions krever Modal-token som repo-secret.
+Den kjører daglig i GitHub Actions (`.github/workflows/ops-report.yml`, 07:41 UTC, siste to døgn).
+Den trenger repo-secretene `MODAL_TOKEN_ID` og `MODAL_TOKEN_SECRET`. Lag et eget token med
+`modal token new`, så det kan trekkes tilbake. Uten secretene hopper den over.
+Når noe er flagget, feiler kjøringen, og GitHub sender e-post. Loggene er offentlige (repoet er
+offentlig), så rapporten skriver bare tellinger og konfigurasjon.

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 from collections.abc import Mapping
@@ -156,12 +157,18 @@ def score(archive_path: Path, own: Predictions, *, n_boot: int = 2000) -> list[s
     return lines
 
 
+def pull_command(folder: Path) -> list[str]:
+    """`modal volume get` with the Modal CLI on PATH (CI), else the agent's uv environment (local)."""
+    get = ["volume", "get", "--force", VOLUME, "/", str(folder)]
+    if shutil.which("modal"):
+        return ["modal", *get]
+    return ["uv", "run", "--project", str(REPO / "agent"), "modal", *get]
+
+
 def pull(folder: Path) -> int:
-    """Copy the Modal Volume to `folder` with the agent's Modal CLI (needs a Modal token)."""
+    """Copy the Modal Volume to `folder` (needs a Modal token)."""
     folder.mkdir(parents=True, exist_ok=True)
-    command = ["uv", "run", "--project", str(REPO / "agent"), "modal", "volume", "get", "--force",
-               VOLUME, "/", str(folder)]
-    return subprocess.call(command)
+    return subprocess.call(pull_command(folder))
 
 
 def main(argv: list[str] | None = None) -> int:
