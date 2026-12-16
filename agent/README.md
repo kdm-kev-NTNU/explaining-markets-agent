@@ -1,27 +1,66 @@
-# Explaining Markets — Modal starter
+# Explaining Markets agent (Modal)
 
 <p align="center">
-  <img src="docs/images/submission_flow.png" alt="Submission flow: the competition platform signs and delivers an event webhook to your endpoint, your predict() returns a percentile per asset, and the app submits it back to the API — all inside your 5-minute window." width="800">
+  <img src="docs/images/submission_flow.png" alt="Submission flow: the competition platform signs and delivers an event webhook to your endpoint, predict() returns a percentile per asset, and the app submits it back to the API, all inside the 5-minute window." width="800">
 </p>
 
-A minimal [Modal](https://modal.com) starter for the [Explaining Markets
-competition](https://explainingmarkets.ai/). Deploy a signed webhook receiver, verify events, and submit
-predictions from Python.
+The live agent: a signed webhook receiver on [Modal](https://modal.com) that predicts each earnings event's
+cross-sectional return percentile and submits it to the [Explaining Markets](https://explainingmarkets.ai/)
+API. Started from the organisers' Modal starter; the strategy has since grown into a package.
 
-**Edit `predict.py`. Everything else is plumbing.**
+When an event fires, the competition sends a **signed webhook**. The app verifies it, ACKs within the
+**20-second** limit, and predicts and submits in a separate worker within the **5-minute** window.
+
+## Layout
 
 ```
-predict.py                 ← your strategy lives here
-modal_app.py               ← FastAPI app + webhook handler (don't touch)
-src/explaining_markets/    ← config, verifier, API client, helpers (plumbing)
-tests/                     ← predict shape + webhook verification
+modal_app.py                 FastAPI webhook app, dedupe, worker, prediction log (Modal)
+predict.py                   entry point: re-exports predict / predict_with_trace / SYSTEM_PROMPT
+src/explaining_markets/
+  pipeline.py                fetch the event's materials, predict every focal asset
+  materials.py               format call facts, preview and option stats for the model
+  llm.py                     system prompt, parameter forms, model call and parsing
+  ensemble.py                parallel samples → average → stacker blend → fallbacks
+  stacker.py                 archive-trained LightGBM scored from the materials
+  stacker_model/             model, topic model, metadata, parity fixture
+  prediction_log.py          one durable JSON record per submitted asset
+  dispersion.py              quarter spread log of submitted percentiles
+  readiness.py               helpers for the pre-quarter replay check
+  config.py, client.py, event_utils.py, webhook_verification.py
+tools/
+  readiness_check.py         replay archived events on the live image, judge the run
+  replay_ab.py               paired replay of a prompt/config variant (offline A/B)
+tests/                       offline: no API key, no network
 ```
 
-When an event fires, the competition sends a **signed webhook** to your URL. This
-app verifies the signature and ACKs it immediately, then calls your
-`predict(event)` and POSTs the result back in the background. You have
-**20 seconds to ACK** and **5 minutes from that ACK** to submit — so slow work
-goes after the ACK, not before.
+## Configuration
+
+Read from the environment; Modal loads `.env` at deploy time (template: `.env.example`).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `EM_API_KEY` | required | API key, sent as `X-API-Key` |
+| `EM_WEBHOOK_SECRET` | required | verifies incoming webhooks (`whsec_...`) |
+| `OPENAI_API_KEY` | unset | without it the agent uses the option-skew fallback, then 0.5 |
+| `OPENAI_BASE_URL` | OpenAI | any OpenAI-compatible endpoint |
+| `OPENAI_MODEL` | `gpt-5.4-nano` | the live agent uses `gpt-6-luna` |
+| `OPENAI_REASONING_EFFORT` | unset | the live agent uses `xhigh` |
+| `PREDICTION_SAMPLES` | 2 | parallel model calls per asset (1–5) |
+| `STACKER_WEIGHT` | 0.1 (from the model) | blend weight of the stacker (0–0.8); `0` turns it off |
+| `EM_API_BASE_URL` | production | API base URL |
+
+## Tools
+
+Both run on the live image with the live secrets and never submit anything.
+
+```bash
+# Before a quarter, and after any change to the agent (~$0.2)
+uv run modal run tools/readiness_check.py --archive ../data/archive/EARNINGS_RELEASE_2026Q4.jsonl.gz --n 20
+
+# Offline A/B: replay a variant on archived events, then score pairs in research/
+uv run modal run tools/replay_ab.py --archive ../data/archive/EARNINGS_RELEASE_2026Q4.jsonl.gz \
+    --arm ../research/replay_arms/live.json --label run1 --n 200
+```
 
 ---
 
@@ -122,35 +161,23 @@ checklist confirms your endpoint responded and your prediction came back. If
 nothing appears right away, check the **Health** tab for rolling delivery
 counters.
 
-### 6. Edit `predict.py`
+### 6. Where the strategy lives
 
-This is the only file you edit. `predict(event)` is called once per event after
-verification; return one prediction per focal asset:
+`predict(event)` is called once per event after verification and returns one prediction per focal asset:
 
 ```python
-def predict(event: dict) -> list[dict]:
-    return [
-        {"identifier_value": "AAPL", "predicted_percentile": 0.92},
-    ]
+[{"identifier_value": "AAPL", "predicted_percentile": 0.92}]
 ```
 
-`predicted_percentile` is a float in `[0, 1]` — your prediction of how the
-asset's next-day abnormal (market-adjusted) return will rank across **all of the
-quarter's event outcomes**: 0 = the quarter's most negative reaction, 0.50 =
-median, 1 = its most positive. It's a cross-sectional rank across the quarter's
-events, *not* a percentile within the asset's own history. The default
-implementation asks an OpenAI model for a calibrated percentile; with no
-`OPENAI_API_KEY` set it returns `0.5` so the round-trip works before you plug in
-your real model.
+`predicted_percentile` is a float in `[0, 1]`: how the asset's next-day abnormal (market-adjusted) return will
+rank across **all of the quarter's event outcomes** (0 = most negative, 0.50 = median, 1 = most positive). It is
+a cross-sectional rank, not a percentile within the asset's own history.
 
-Re-deploy after editing:
+`predict.py` only re-exports the package. The strategy is in `src/explaining_markets/` (see *Layout*): change
+the prompt in `llm.py`, how materials are shown in `materials.py`, and sampling or blending in `ensemble.py`.
+Test a change offline with `tools/replay_ab.py` before deploying it.
 
-```bash
-uv run modal deploy modal_app.py
-```
-
-Only your first submission for an event is scored — re-POSTing the same event is
-accepted but won't overwrite it, so get it right the first time.
+Only the first submission for an event is scored; re-POSTing is accepted but does not overwrite it.
 
 ---
 
@@ -168,12 +195,14 @@ Full rules live in the [FAQ](https://explainingmarkets.ai/faq).
 ## Run the tests
 
 ```bash
-uv run pytest
+uv sync --group dev
+uv run pytest --cov
 ```
 
-Both suites run fully offline — no API key, no network. One checks that
-`predict()` returns the right shape; the other verifies the webhook verifier
-against the competition's frozen, published signing vectors.
+All tests run offline: no API key, no network. They cover the materials formatting, the model call's
+parameter forms and parsing, sampling and fallbacks, the stacker (including parity with the research export),
+the prediction log, the webhook app and the verifier against the competition's frozen signing vectors. CI
+requires 92 % coverage.
 
 ---
 

@@ -1,50 +1,50 @@
-# Presentasjonsside (FastAPI)
+# Presentation site (FastAPI)
 
-Kjør lokalt fra denne mappen:
+Public pages for the project (standings, approach) and an admin-only research board that renders
+`research/FORSKNING.md` and `research/queue.yaml` straight from GitHub (`main`, cached 10 minutes).
+
+## Run locally
 
 ```bash
-pip install -r requirements.txt
+cd web
+pip install -r requirements-dev.txt     # requirements.txt alone is the runtime set Railway installs
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Miljøvariabler (admin / Forskning)
+## Admin login (research board)
 
-Forskning-siden krever innlogging. Sett disse før start:
+The research page needs a login. Set all three variables; without them login is disabled (fail closed).
 
-| Variabel | Eksempel | Beskrivelse |
-|----------|----------|-------------|
-| `ADMIN_USERNAME` | `ADMIN` | Admin-brukernavn |
-| `ADMIN_PASSWORD` | `FUTURE` | Admin-passord |
-| `SESSION_SECRET` | tilfeldig streng | Signerer sesjonscookien |
+| Variable | Purpose |
+|---|---|
+| `ADMIN_USERNAME` | admin user name |
+| `ADMIN_PASSWORD` | admin password |
+| `SESSION_SECRET` | signs the session cookie (any long random string) |
 
-Uten alle tre er innlogging deaktivert (fail closed).
+On Railway, set the same variables under the service's Variables.
 
-Lokal PowerShell:
+## Standings
 
-```powershell
-$env:ADMIN_USERNAME = "ADMIN"
-$env:ADMIN_PASSWORD = "FUTURE"
-$env:SESSION_SECRET = "dev-secret-change-me"
-uvicorn app.main:app --reload --port 8000
-```
+The home page shows the project's place on the organisers' public leaderboard JSON (cached 10 minutes). The
+name defaults to the submission's public name and can be overridden with `LEADERBOARD_NAME`. If the fetch
+fails, the card is hidden. History is logged daily by `.github/workflows/leaderboard-snapshot.yml` to
+`data/leaderboard_history.csv` (run by hand: `python scripts/snapshot_leaderboard.py`).
 
-På Railway: sett de samme variablene under tjenestens Variables.
+## Research queue tools
 
-## Plassering i konkurransen
-
-Forsiden viser egen plassering, hentet fra arrangørens offentlige
-leaderboard-JSON (cachet 10 min). Navnet er `Tokenmaxxer` som standard,
-og kan overstyres med `LEADERBOARD_NAME`. Feiler hentingen, skjules kortet.
-
-Historikk logges daglig av `.github/workflows/leaderboard-snapshot.yml`
-til `data/leaderboard_history.csv` (kjør manuelt:
-`python scripts/snapshot_leaderboard.py`).
-
-Tester:
+The research cron uses these from `web/`:
 
 ```bash
-pytest tests -q
+python -m app.research_registry --check ../research/queue.yaml --forskning ../research/FORSKNING.md
+python -m app.queue_mutate set-status --id 15 --status partial --note "…"
 ```
 
-Deploy: Railway leser `railway.json` (root directory = `web/`).
-Healthcheck: `GET /healthz`.
+`--check` also runs in CI.
+
+## Tests and deploy
+
+```bash
+pytest --cov            # CI requires 89 %
+```
+
+Railway reads `railway.json` (root directory `web/`). Health check: `GET /healthz`.

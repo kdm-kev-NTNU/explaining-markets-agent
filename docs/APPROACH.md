@@ -1,6 +1,6 @@
 # Approach
 
-Short note on how this agent is scored and how the signal is built. Term definitions and primary sources: [`CONCEPTS.md`](CONCEPTS.md). Deploy steps: [`agent/README.md`](agent/README.md).
+Short note on how this agent is scored and how the signal is built. Term definitions and primary sources: [`CONCEPTS.md`](CONCEPTS.md). Deploy steps: [`agent/README.md`](../agent/README.md).
 
 ## Scoring identity
 

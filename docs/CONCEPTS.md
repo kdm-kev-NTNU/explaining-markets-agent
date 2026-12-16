@@ -1,6 +1,6 @@
 # Concepts & sources
 
-Glossary for terms used in [`README.md`](README.md) and [`APPROACH.md`](APPROACH.md). Definitions follow the competition’s public docs and scoring code; links are the primary sources.
+Glossary for terms used in [`README.md`](../README.md) and [`APPROACH.md`](APPROACH.md). Definitions follow the competition’s public docs and scoring code; links are the primary sources.
 
 ## Primary sources
 
@@ -107,7 +107,7 @@ Short-lived signed URL on the webhook payload; returns the materials JSON bundle
 
 **Webhook ACK (20 s)**  
 Time to verify the signature and return HTTP 200. Miss → retries; repeated failures can disable the webhook.  
-→ [Webhooks docs](https://explainingmarkets.ai/docs/webhooks), [`agent/docs/advanced.md`](agent/docs/advanced.md)
+→ [Webhooks docs](https://explainingmarkets.ai/docs/webhooks), [`agent/docs/advanced.md`](../agent/docs/advanced.md)
 
 **Prediction window (5 min)**  
 Starts when you ACK. Submit before `prediction_deadline` or the prediction is tagged late and dropped from scoring.  
