@@ -19,6 +19,13 @@
     {% endfor %}
   </div>
   {% endif %}
+  {% if card.item.book_refs %}
+  <div class="em-qcard-sources">
+    {% for ref in card.item.book_refs %}
+    <span class="em-qcard-src">{{ ref }}</span>{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
   {% if card.item.history %}
   <details class="em-qcard-hist">
     <summary>Historikk ({{ card.item.history|length }})</summary>

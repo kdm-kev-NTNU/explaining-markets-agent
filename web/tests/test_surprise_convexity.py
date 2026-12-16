@@ -60,6 +60,39 @@ def test_vol_rank_uncertainty_is_cross_sectional() -> None:
     assert ranks[2] == 1.0
 
 
+def test_record_appends_both_trials_with_family_diagnostics(
+    tmp_path: Path, timed_archive: Path
+) -> None:
+    import trial_ledger as ledger
+
+    archive_path = timed_archive
+    ledger_path = tmp_path / "trials.jsonl"
+    assert convexity.main(["--record"]) == 2
+    code = convexity.main(
+        [
+            "--run",
+            "--record",
+            "--archive",
+            str(archive_path),
+            "--n-boot",
+            "20",
+            "--ledger",
+            str(ledger_path),
+        ]
+    )
+    assert code == 0
+    entries = ledger.read_ledger(ledger_path)
+    assert [e.trial_id for e in entries] == ["13A", "13B"]
+    for entry in entries:
+        assert entry.family == "13"
+        assert entry.p_method == "f_test"
+        assert 0.0 <= entry.diagnostics["pbo"] <= 1.0
+        assert entry.diagnostics["pbo_arms"] == 3.0
+        assert entry.diagnostics["pbo_blocks"] == 8.0
+        assert "fm_week_same_sign" in entry.diagnostics
+        assert len(entry.archive_sha256) == 64
+
+
 def test_zero_uncertainty_transform_scores_zero_delta_r2() -> None:
     rows = [
         archive_mod.ArchiveRow("e1", "A", 0.01, 0.001, None, None),
@@ -72,4 +105,4 @@ def test_zero_uncertainty_transform_scores_zero_delta_r2() -> None:
     result = convexity.run_trial("13A", y, surprise_pct, rows, n_boot=20, seed=0)
     assert abs(result.delta_r2_a) < 1e-9
     assert abs(result.delta_delta) < 1e-9
-    assert result.trials == hygiene.trial_count() == 5
+    assert result.trials == hygiene.trial_count() == 14

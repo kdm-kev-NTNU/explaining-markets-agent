@@ -9,6 +9,24 @@
 
 ## Ukentlige funn
 
+### Uke 2026-W50 (11. des 2026)
+
+Collect OK: 13 nye arXiv-papers, 0 feilede søk. 0 beholdt, 13 forkastet.
+`state.json` ligger ikke i klonen (gitignorert). Dedup ble seedet fra de 60
+arXiv-ID-ene som allerede står i denne fila. Vinduet er de siste 21 dagene
+etter det settet. De tretten er publisert 30. nov–10. des. 2612.00074 er
+datert 30. nov og sto ikke i fila, så den var ikke seedet; den vurderes her.
+
+Ingen av de tretten er en ny signalkilde for car1 utover surprise, og ingen
+gir et tall som korrigerer hvordan arkiv-ΔR² skal leses. Treffene kommer fra
+det brede llm-finans-søket eller fra ordstrengen «earnings call». **Ingen nye
+«Bruk (kø N)» og ingen statusflytt.** `queue.yaml` er gjennomgått og ikke
+mutert; anbefalt rekkefølge står. Web-sjekk: blogg, hjemmeside, contest rules
+og GitHub-org uendret (se «Plattform-endringer» 2026-12-11). Live-vinduet og
+model-card-fristen (kø 9) har 4 dager igjen.
+
+(Forkastet: 2612.16401 «From Monolithic Optimization to Deterministic Governance» — agentisk GraphRAG på et skatteregulativ. Lett og tungt lag treffer 95 % og 96 % på vanskelige skattespørsmål. Deterministiske regler i notater løfter pilotens konklusjonslag fra 90,9 % med kjøring-til-kjøring-spredning til 100 %. Utfallet er svar-treff på skatt, ikke en car1-persentil. Spredningen kø 15 logger er sd i predicted_percentile etter submit, og dette paperet gir ikke det tallet. 2612.14463 «FINCH 2.0» — samtale-tekst-til-SQL over 16 finansdatabaser, 13 024 samtaler og 176 860 turer. Åpne modeller avslår ubesvarbare spørsmål med recall 89,5–95,3 %, men spør om avklaring på bare 34,9–57,7 % av turene som trenger det, og alle ligger under 94,0 % action accuracy for strategien som alltid svarer. SQL-kvalitet faller fra 0,53–0,57 på lette spørringer til 0,28–0,33 på harde. Utfallet er SQL, ikke ΔR². 2612.14246 «BadCarrier» — prompt-injeksjon mot GraphRAG. Markøren kommer inn i 52,1–92,9 % av svarene fra GPT-4o-mini på HotpotQA og 2WikiMultiHopQA, 3,8–45,8 prosentpoeng over sterkeste baseline. Sikkerhet, ikke rangeringsinformasjon om avkastning. 2612.14213 «TESS» — spekulativ sampling som bruker faste mal-felt som utkast-tokens. 1,1–4,6 ganger raskere på Llama-3.1, DeepSeek R1 og Qwen3, om lag 50 % på en generell benchmark, og saktere enn EAGLE-3 når lite av svaret er fast. Inferenskost, ikke car1. Vi kaller ett API og måler ikke tokens per sekund. 2612.12661 «cbias» — verktøy for kontekst-bias i talegjenkjenning, sju metoder på Whisper-large-v3 og Parakeet, målt på LibriSpeech og Contextual Earnings-22. LM shallow fusion senker både total og biaset ordfeilrate på begge modeller. Vi får ferdige call-sammendrag fra plattformen og transkriberer ikke. Ordfeilrate er ikke ΔR². 2612.11042 «TAIL» — utvalg av finjusteringsdata via token-nivå oppmerksomhet. 7,16 ganger raskere utvalg og 51,45 % lavere toppminne i ett oppsett. Vi finjusterer ikke. 2612.10291 «AI Token Economics» — analytisk kostnadsmodell for LLM-inferens. Treffer DeepSeek-V3/R1 sin produksjonskost per token innen om lag 7 %. Kost per token er ikke rangeringsinformasjon om announcement-avkastning. 2612.10349 «Bounds on Trading Exposure in Event Contracts» — posisjonsgrenser på binære ordkontrakter. I ett president-tale-marked var slutt-pålydende på YES over 86 000 dollar mens alle YES-kjøp kostet om lag 952 dollar. I et første utvalg på 520 earnings-call-ordkontrakter utelukket rapporterte kjøp det vanlige ansvarstaket på 25 000 dollar per strike under anskaffelseskost-tolkningen. Et andre utvalg på 174 kontrakter lot én YES-side stå åpen i den forhåndsregistrerte testen; en etterhåndsgrense lukket den også. Eierforhold og talerens effekt på oppgjørssannsynligheten er uobservert. Utfallet er om et ord blir sagt og hvor stor posisjon reglene tillater, ikke en car1-persentil utover surprise. Samme klasse som mention-kontraktene forkastet i W49, uten et nytt avkastningstall. 2612.09314 «Do AI Agent Teams Earn Their Keep?» — Recursive Collective Intelligence på 45 471 kode-episoder fra 463 utviklere. Delegerte episoder får om lag en femtedel færre feilrapporter enn sammenlignbare solo-episoder, og en agent som blir spurt på nytt løser flere oppgaver til kostnaden av ett delegert forsøk. Utfallet er programvarearbeid, ikke car1. 2612.08834 «QuantCrew» — tre roller som replikerer publiserte kvantitative studier og holder tilbake dommen når utvalg, protokoll eller datarom spriker. QPaperBench er fem studier: online porteføljevalg, faktor-prising og aksjebevegelse med alternative data. Tidslekkasje er nevnt som en feilkilde, men paperet rapporterer ingen car1-ΔR² og ingen prosent som flytter cutoff-antagelsen i kø 12 eller Brinis resultat på avkastning. Rolleseparasjon er et replikeringsverktøy, ikke en live-endring, og planen for arkivkjøring er allerede frosset. 2612.08550 «FinAuditor» — agent som vurderer investeringsrapporter med søk i earnings-call-transkript, en kode-tolk for historiske priser og websøk. På Earnings2Insights gir den høyere Spearman-korrelasjon med benchmarkens lag-rangering enn en dommer uten verktøy, for alle fem ryggmargsmodeller. Estimatene hviler på 12 lag, og 95 %-konfidensintervallet for hver korrelasjon inneholder null. Rangeringen er rapportkvalitet, ikke en car1-persentil, og intervallet gjennom null er ikke en ny målekorreksjon. 2612.07863 «LLMs for Reliable and Robust Emotion Annotations in Financial Corpora» — GPT-4o merker følelser i ytringer fra earnings calls, ti oppsett, med og uten akustiske trekk og med ulik temperatur. Lav temperatur gir stabile, forankrede merker, og forklaringskonsistens samvarierer svakt med merke-enighet. En preferansestudie blant fagstudenter viser en liten, rekkefølge-konfundert preferanse for lav temperatur og ingen pålitelig preferanse for akustiske trekk. Målet er merke-pålitelighet uten fasit, ikke avkastning. Tone er allerede utenfor signalveien, og en ny tekstfeature uten inkrementell test mot offentlig info er allerede avvist av kø 5. 2612.00074 «Polaris-Mist» — inline personvernport som bytter ut personopplysninger, hemmeligheter og flertrinns data før tekst sendes til en sky-modell. Ingen avkastning og ingen ΔR². Datert 30. nov, innenfor 21-dagersvinduet, ikke i det seedede settet.)
+
 ### Uke 2026-W49 (4. des 2026)
 
 Collect OK: 10 nye arXiv-papers, 0 feilede søk. 1 beholdt, 9 forkastet.
@@ -671,6 +689,37 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 > **W49 (2026-12-04):** 1 beholdt paper, en målekorreksjon av arkiv-ΔR².
 > Ingen ny kø. Kø 10 og 12 får et tolkningsforbehold i `queue.yaml`;
 > status og rekkefølge står.
+> **Status 2026-12-15 — bok-batch (kø 16–30):** Q4-vinduet er lukket, og
+> neste live-endring er Q1 2027. Seksten konsepter fra López de Prado, Bali
+> m.fl., Jansen, Natenberg, Damodaran, Dixon m.fl. og Pedersen er oversatt til
+> dette systemet: en zero-shot-LLM som rangerer car1, skåret med ΔR² utover
+> surprise. Pri 1 (kø 16–19) er grunnmuren og er bygget offline. Pri 2–4
+> (kø 20–30) står i kø med frosne skjeletter i
+> `research/ablations/book_roadmap_plan.md`. Tilpasninger: (a) skåringsmålet
+> er rang av rå car1 og winsoriseres aldri; (b) treningsmål i CV regnes fra
+> treningsfolden, ellers lekker kvartalsrangen; (c) prediksjonsintervaller
+> teller ikke i ΔR², bare krymping per event gjør; (d) størrelse og momentum
+> hentes bare fra preview-teksten, og SEC er parkert. Ny rekkefølge:
+> 9 → 17 → 16 → 19 → 18 → 13 (revurder) → 24 → 23 → 20 → 21 → 25 → 22 → 26 → 27
+> → 29 → 30 → 28, deretter resten. **Første funn med kø 17/19:** 13A har
+> motsatt fortegn av hypotesen, og u i 13A er i praksis «har opsjonsstats»
+> (se tillegget til kø 13).
+> **Status 2026-12-16 — bok-batch kjørt på fem arkivkvartaler (2025Q4–2026Q4):**
+> Alt er frosset og committet før kjøring, og alt er logget i
+> `results/trials.jsonl`.
+> - **Bekreftet:** 23A (størrelse), 20A/21A (tone), 26A (LightGBM) og 29A
+>   (bayesiansk ridge).
+> - **Ikke bekreftet:** 13A/B, 24A, 23B, 21B og 29B.
+> - **Tilleggsverdi:** Bare 26A/29A gir klar gevinst utover LLM-ene
+>   (+0,004–0,012 på Q4). Tone og størrelse fanges i hovedsak allerede av
+>   LLM-ene.
+> - **Live:** kø 31 (størrelses-tilt, PR #14) er klar. Kø 32 (stacker) er
+>   neste.
+> - **Edge decay (kø 30):** ingen tegn til fall i LLM-fordelen over fem
+>   kvartaler.
+
+> **W50 (2026-12-11):** 0 beholdte papers av 13 nye. Ingen ny kø og ingen
+> statusflytt. `queue.yaml` er ikke mutert. Rekkefølgen står.
 
 1. **Parser-robusthet i 2c (blokkerende)**: `item.content` må akseptere vilkårlig
    JSON-type — option-implied-stats er et objekt, og examples-repoet hadde selv
@@ -723,6 +772,10 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    rangeringsevne mot den, og masked-identity-sjekk. Call-tekst ga
    −0,05 til 0,11 AUROC utover offentlig info i restateringsutvalget,
    og LLM-en navnga ticker i 66 % av maskerte transkript.*
+   *Tillegg 2026-12-15 (bok, Damodaran kap. 5–7):* «fra historie til tall» er
+   dette punktet. Steg 1 skal oversette det ledelsen sier om vekst, marginer
+   og risiko til strukturerte felt. Feltene blir features i kø 26. Om
+   rapporten bryter eller bekrefter historien er kø 25.
 6. **Missing-data-grener**: eksplisitte fallback-regler når preview/opsjonsstats
    mangler (LLM-prior-advarsel fra Khetan & Balasubramanian, 8. okt).
 7. **Preview-håndtering etter arrangørens eget mønster** (plattform-funn
@@ -823,6 +876,11 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    skrives før armen tolkes. NoLBERT-Mentions 2611.41813, forkastet denne
    uken, kvalifiserer bare Foley på mention-Brier og endrer ikke dette
    kravet.
+   *Tillegg 2026-12-15 (bok, López de Prado kap. 7 og 11):* videreført i kø 16
+   og 17. Korreksjon av egen metode: når arm B er surprise selv, er ΔR²(B) = 0,
+   og ΔR²(A) i utvalget er aldri negativ. Da kan den parede bootstrapen ikke
+   krysse 0, og en KI over 0 er ikke bevis. p kommer nå fra partiell F-test
+   av armens kolonne, og støygulvet 1/(n − 3) ≈ 0,00044 rapporteres.
 13. **Surprise-konveksitet betinget på verdsettelsesusikkerhet (3c — høyest
    forventet ΔR² per innsats)**: benchmarken bruker surprise som én lineær β₂.
    Graeber et al. viser at reaksjonen går via en heterogen multiplikator λ
@@ -836,6 +894,20 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    surprise-nivået. Rekkefølge: (1) frosset arkiv-ablasjon etter kø 12-formatet,
    (2) bare hvis positiv: prompt-instruks i 3c. (Graeber/Roth/Sammon/Schesch
    2611.15747, 13. nov.)
+   *Tillegg 2026-12-15 (kø 17 + 19 på Q3-arkivet, n = 2275):* 13A passerer den
+   statistiske porten: F-test p = 0,0074, Holm 0,015, deflatert 0,985,
+   PBO 0,20, samme fortegn 8 av 9 uker. Men fortegnet er **feil**: FM-β₁ har
+   snitt −1,42 (Newey-West t −3,5). Selskaper med opsjonsstats reagerer altså
+   *slakere* nær medianen og *brattere* mot halene enn den felles lineære
+   surprise-relasjonen, ikke omvendt.
+   ΔR² er positiv bare fordi målet ignorerer fortegnet. I tillegg er
+   vol/abs_move ≈ √(π/2) med sd 0,001: implied move er vol · √(2/π), så u i
+   13A er ≈ 0,25 for alle med opsjonsstats og 0 ellers. 13A måler derfor «har
+   opsjonsstats» × kurvatur (korrelasjon 0,99999), ikke
+   verdsettelsesusikkerhet. 13B feiler porten (Holm 0,056, deflatert 0,92).
+   Konsekvens: ingen prompt-instruks i hypotesens retning. En snudd variant
+   er post hoc og et nytt trial, og den må testes ut-av-utvalg på
+   Q4-arkivet før den vurderes for live.
 14. **Referanseklasse i prompten (3c, ICL-prinsippet)**: gi prediksjonskallet
    5–15 historiske referanseeventer (surprise-pct, opsjonsstats, nøkkel-facts,
    realisert car1-pct) og instruer modellen til å *interpolere i referanseklassen*
@@ -867,7 +939,250 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
    eget. Rekkefølge: (b) først (passiv logging, null live-risiko), deretter (a)
    hvis spredningen viser seg ustabil. (Wang 2611.19530, 20. nov.)
 
+*Bok-batch 2026-12-15, kø 16–30. Felles port før live (kø 17,
+`trial_ledger_plan.md`): frosset plan og trial før kjøring, Holm-justert
+p < 0,05, deflatert sannsynlighet ≥ 0,95, PBO ≤ 0,2 når familien har minst 3
+armer, samme FM-fortegn i ≥ 60 % av ukene, cutoff skrevet for LLM-armer.
+Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
+
+16. **Purged k-fold + embargo (3b, Pri 1)**: kryssvalidering der
+   testfoldene er sammenhengende i tid, gruppert på `event_id`. Treningsrader
+   hvis car1-vindu (4 dager) overlapper testen fjernes, og en embargo på 2
+   dager etter testens etikettspenn fjernes også. Treningsmålet regnes fra
+   treningsfolden; kvartalsrangen bruker test-car1 og lekker. Gjelder alle
+   armer som tilpasses (21B, 26, 29). På Q3 fjerner purge 124–930 rader per
+   fold fordi rapportsesongen er tett; flere kvartaler hjelper.
+   (López de Prado, AFML kap. 7.) *Bygget: `purged_cv.py`.*
+17. **Trial-logg + multiplisitet (3b, Pri 1)**: hver kjøring av et frosset
+   trial skrives til `results/trials.jsonl`, uansett utfall. Rapporten
+   justerer med Holm (kjørte trials), Bonferroni (alle frosne), deflatert
+   sannsynlighet (forventet maks av N null-z) og PBO ved CSCV over 8
+   kronologiske blokker med justert ΔR². p fra F-test når arm B er surprise,
+   fordi bootstrapen ikke kan krysse 0 der (tillegg kø 12).
+   (López de Prado, AFML kap. 11.) *Bygget: `trial_ledger.py`.*
+18. **Winsorisering (3b, Pri 1)**: p1/p99 tilpasset på trening og brukt på
+   test, per kvartal. Bare på features og på rå car1 som treningsmål, aldri på
+   skåringsmålet (rang av rå car1; klipping gir bare bånd i halene). Funn:
+   vol/abs_move ∈ [1,247; 1,260], så implied move og implied vol er samme
+   feature. (Bali m.fl. kap. 1.) *Bygget: `winsorize.py`.*
+19. **Fama-MacBeth per periode (3b, Pri 1)**: OLS av y på surprise og
+   prediksjon per ISO-uke (n ≥ 30, små uker slås sammen), snitt over uker med
+   FM- og Newey-West-SE, andel uker med samme fortegn. Fortegnet på β₁ er
+   hypotesesjekken: konkurransen ignorerer fortegnet på hele prediksjonen,
+   ikke på en komponent oppå en annen. Input til kø 30. (Bali m.fl. kap. 6.)
+   *Bygget: `fama_macbeth.py`.*
+20. **Sentiment-baseline på call facts (3b, Pri 2)**: Loughran–McDonald
+   netto-tone på `earnings-call-facts` som én feature, uten tilpasning.
+   Forventet svak (kø 4: tone er ikke signalvei); rapporteres som negativ
+   kontroll uansett. (Jansen kap. 14.)
+   *Tillegg 2026-12-16 (kjørt på alle fem kvartaler):* Ordlisten er laget for
+   prosjektet, ikke hentet fra Loughran–McDonald (lisens). Planen ble frosset
+   og committet før kjøringen. Resultatet er det motsatte av forventningen:
+   - **Alene:** ΔR² 0,011–0,032 og z 4,8–9,2 i hvert kvartal 2025Q4–2026Q4.
+     β er positiv og har samme ukefortegn i 80–100 % av ukene. Funnet er
+     bekreftet 5 av 5.
+   - **Utover arrangørens LLM-baselines:** bare 0–0,004, og ≈ 0 mot de
+     sterkeste.
+
+   LLM-ene leser altså tonen selv. Tonen er et ekte signal, men gir liten
+   tilleggsverdi for en LLM-agent. Den går inn som feature i 26A.
+21. **Topic-features (3b, Pri 2)**: 21A seedede ordandeler for guidance,
+   marginer og etterspørsel; 21B LDA tilpasset i purged treningsfold. Krever
+   et eget research-miljø med scikit-learn, ikke i `web/` eller `agent/`.
+   (Jansen kap. 15.)
+   *Tillegg 2026-12-16:* 21A (tone i guidance-setninger) er bekreftet 5 av 5:
+   ΔR² 0,006–0,030 og z 3,6–9,6. Den er sterkere enn 20A bare på Q4. 21B (LDA
+   → ridge, walk-forward) kjøres i `research/.venv`. Se tillegget til kø 26.
+22. **Embeddings og tone-endring (3b, Pri 2)**: 22A cosinusavstand mellom
+   facts og preview i samme event, altså hva som skjedde mot hva som var
+   ventet. Den finnes allerede i Q3. 22B måler mot samme tickers forrige
+   kvartal og trenger minst to arkivkvartaler. Embedding-modellen må være
+   vintage-begrenset (Brini, kø 12). SEC-rapporter er parkert, og bare
+   leverte materials brukes. (Jansen kap. 16.)
+23. **Størrelse og momentum fra preview (3b, Pri 2)**: deterministisk
+   uttrekk av markedsverdi og kursutvikling (YTD, 3 og 12 mnd) fra
+   preview-teksten, uten ekstern datakilde. Ranger, winsoriser (kø 18).
+   Manglende verdier settes til midten med en indikator. Dekningen er bare
+   events med preview. (Jansen kap. 4; Bali m.fl. kap. 11.)
+   *Tillegg 2026-12-15 (kjørt, Q3, n = 2275):* Planen ble frosset og committet
+   før kjøringen. Fritekst om kursutvikling hittil i år (YTD) finnes bare i 268
+   av 1365 previews. Momentum måles derfor som posisjon i 52-ukersintervallet
+   (George og Hwang). Dekning: markedsverdi 1151, posisjon 926.
+   - **23A (1 − størrelsesrang):** ΔR² = 0,0053, F-test p = 0,0003, Holm
+     0,0013. Fortegnet er motsatt av hypotesen: store selskaper fikk høyere
+     car1-rang. β er dessuten ustabil (samme ukefortegn i 44 %, positiv 2 av 8
+     store rapportdager), og PBO er 0,40.
+     Forklaring: car1 = r_i − r_m er bare markedsjustert, så rangen bærer
+     dagens forskjell mellom små og store selskaper. Den kan ikke kjennes på
+     forhånd.
+   - **23B (52-ukersposisjon):** riktig fortegn (t +2,19, 6 av 8 dager), men
+     Holm 0,086. Den feiler.
+
+   Begge er parkert. En snudd 23A er et nytt trial, og må sjekkes ut-av-utvalg
+   på Q4 før den tolkes. Fem kjørte trials gjør at 13A nå feiler den
+   deflaterte terskelen (0,910).
+   *Tillegg 2026-12-16 (ut-av-utvalg på Q4):* Arkivet har fem kvartaler,
+   2025Q4–2026Q4. Bare Q3 og Q4 har preview og opsjonsstats, og Q4-previewene
+   er point-in-time. `oos_q4_plan.md` ble frosset og committet før kjøringen.
+   Q4 har n = 2828 og er ikke forseglet.
+   - **23A er bekreftet:** ΔR² = 0,0117, z = 6,0, Holm ≈ 0, PBO 0,16, samme
+     ukefortegn 89 %. Fortegnet er det samme som på Q3: store selskaper får
+     høyere car1-rang.
+   - **Effekten er stabil på tvers av kvartaler:** minste tredjedel har
+     snittrang 0,456 (Q3: 0,455) og median 0,40. Største tredjedel har 0,529
+     (Q3: 0,530).
+   - **LLM-ene tar mesteparten:** utover hver av arrangørens LLM-baselines
+     tilfører størrelse ≈ 0 på Q3 og 0,001–0,003 på Q4.
+   - **Resten er ikke bekreftet:** 13A (Holm 0,41), 13B (0,60), 24A (1,0) og
+     23B (1,0).
+
+   Live-veien er kø 31: en liten deterministisk tilt etter LLM-snittet, først i
+   Q1 2027, og bare med brukerens godkjenning og oppdatert modellkort.
+
+31. **Størrelses-tilt i 3c (fra bekreftet 23A, live_infra, manuell)**:
+   p' = klipp(p + w · (størrelsesrang − 0,5), 0, 1) etter LLM-snittet.
+   Størrelsesrangen er markedsverdi fra preview mot en fast fordeling fra
+   tidligere kvartalers previews. Den frosne prosedyren (`size_tilt_plan.md`)
+   valgte w = 0,06 på Q3-baselines, med gevinst +0,0002. Ut av utvalget på Q4
+   ga samme w +0,0013. Forventet live-effekt er rundt +0,001 ΔR²: lav risiko og
+   liten gevinst. Endringen er implementert i `agent/` med
+   `SIZE_TILT_WEIGHT` (0 slår av), og modellkortet er oppdatert
+   (`validate_card.py`: 0 feil). Den ligger i PR #14 og er ikke merget, fordi
+   merge deployer. Kortet må publiseres på nytt etter merge.
+
+32. **Stacker oppå LLM i 3c (fra bekreftet 26A/29A, live_infra, manuell)**:
+   Kandidat til å erstatte kø 31. Gevinsten utover LLM-baselines (+0,007–0,012)
+   er rundt ti ganger størrelses-tilten.
+
+   Live krever:
+   - modellartefakter (LightGBM, LDA og ordlister) i Modal-imaget;
+   - at featurene beregnes i 5-minuttersvinduet, uten surprise-rang, som ikke
+     finnes i live-bundlen (MDA bare +0,003);
+   - en blandevekt mellom LLM og stacker, valgt etter frosset prosedyre på
+     Q3-baselines og validert på Q4, slik som i kø 31;
+   - ny klassifisering i modellkortet (`historically trained ML`,
+     `weighted / learned ensemble`).
+
+   Neste steg er å fryse den prosedyren.
+24. **Implied move-skalering (3b, Pri 2)**: 24A er
+   (s − 0,5) · rang(implied abs move), en ikke-lineær interaksjon som den
+   lineære benchmarken ikke har. Kursutslaget opsjonsmarkedet priser inn,
+   avgjør hvor langt ut i halen en overraskelse havner. Vol og move er samme
+   feature. Dette fortsetter kø 2 og 13 og er billigst av Pri 2, fordi dataene
+   allerede ligger i arkivet. (Natenberg kap. 7 og 19.)
+   *Tillegg 2026-12-15 (kjørt, Q3, n = 2275):* 24A ble frosset og registrert
+   før kjøring, og `FROZEN_TRIALS` har nå 6 trials. Resultatet:
+   - ΔR² = 0,00014, som er under støygulvet på 0,00044.
+   - F-test p = 0,56.
+   - PBO 0,40 over fire armer.
+   - Riktig fortegn (FM-β₁ > 0) i 6 av 9 uker.
+
+   Det er et **nullresultat**, og 24A feiler porten. Punktet er parkert til
+   flere kvartaler finnes. Med tre kjørte trials har 13A Holm-p 0,022 og
+   består fortsatt statistisk, men fortegnet er fortsatt motsatt av
+   hypotesen.
+25. **Narrativ endring (3b, Pri 3)**: en LLM klassifiserer om facts bryter,
+   endrer eller bekrefter preview-tesen, og angir retning. Offline kjøres den
+   bare på events med preview, med en billig modell og et kostnadsestimat
+   først. Cutoff er ukjent, så antagelsen skrives før tolkning. Live blir den
+   et strukturert felt i eksisterende prompt, ikke et ekstra kall
+   (5-minuttersvinduet). (Damodaran kap. 8–9.)
+26. **LightGBM-stacker (3b, Pri 3)**: målet er winsorisert car1
+   residualisert mot surprise-rang, regnet i treningsfolden. Features er
+   opsjonsstats, kø 20–25 og kø 5-feltene. Hyperparametrene velges med nøstet
+   purged CV. Live krever modellartefakt og `lightgbm` i Modal-imaget, et nytt
+   `live_infra`-punkt og oppdatert `MODEL_CARD.md`. (Jansen kap. 12.)
+   *Tillegg 2026-12-16 (walk-forward, `ml_models_plan.md` frosset og committet
+   før kjøring):* Modellen trenes på alle tidligere kvartaler og testes på
+   neste. Målet er kvartalsrang minus surprise-fit.
+
+   26A har ΔR² 0,005 (Q1), 0,009 (Q2), 0,018 (Q3) og **0,041 (Q4, z 11,5)**.
+   Den består porten på Q4 og har Holm < 0,05 i Q1–Q3, så den er
+   **bekreftet**.
+
+   Utover hver av arrangørens LLM-baselines på Q4 tilfører 26A **+0,0065 til
+   +0,0124** (t 4,8–6,4), også mot den sterkeste (egen ΔR² 0,118). Det er det
+   eneste funnet i batchen med klar tilleggsverdi for en LLM-agent. Effekten
+   er størst når preview- og opsjonsfeatures finnes (Q3–Q4); i Q1–Q2 er den
+   ≈ 0 utover LLM. Live-veien er kø 32.
+27. **Feature importance (3b, Pri 3)**: MDA (permutasjon på purged OOF),
+   SFI og klynget MDA mot substitusjonseffekter, SHAP for kø 26. Frosset
+   regel: features med MDA ≤ 0 i flertallet av foldene fjernes før neste
+   trial. (López de Prado kap. 8.)
+   *Tillegg 2026-12-16 (26A på Q4, `results/feature_importance_2026Q4.md`):*
+   Klynget MDA:
+   - tone: +0,037
+   - LDA-temaer: +0,016
+   - størrelse/momentum: +0,014
+   - opsjoner: +0,004
+   - surprise-form: +0,004
+   - temaandeler: ≈ 0
+
+   SHAP gir samme rekkefølge. MDA ≤ 0 (kandidater til fjerning før neste
+   trial): guidance- og demand-andel, antall facts, skew og ett LDA-tema.
+28. **Forklaring per prediksjon (F4, Pri 3)**: SHAP topp-3 + LLM-`reason`
+   logges per event ved siden av spredningsloggen (kø 15). Passer
+   «explaining» i konkurransenavnet; påvirker ikke prediksjonen.
+   (Dixon m.fl. kap. 5.)
+   *Tillegg 2026-12-16:* Offline er SHAP topp-3 skrevet for alle 2828
+   Q4-events (`results/explanations/`, gitignorert). Live-logging venter på kø 32.
+29. **Usikkerhet (3b, Pri 4)**: 29A er konjugert bayesiansk lineær regresjon
+   og 29B en gaussisk prosess. Begge gir prediktiv sd per event, som brukes
+   til krymping mot 0,5. Intervaller teller ikke i ΔR², men krymping som
+   varierer fra event til event endrer rangeringen. Resultatet sammenlignes
+   med 0,30-regelen i `combine_samples`. (Dixon m.fl. kap. 3.)
+   *Tillegg 2026-12-16:* 29A (bayesiansk ridge) er **bekreftet**: ΔR² 0,013,
+   0,010, 0,036 og 0,039 (Q4, z 11,2). Utover LLM-baselines tilfører den
+   +0,004–0,009.
+
+   Men usikkerheten bidrar ikke. Den prediktive sd er nær konstant (cv
+   0,001), fordi støyleddet dominerer ved n ≈ 8000. Derfor er rang(snitt/sd)
+   lik rang(snitt) (diagnose: ΔΔR² 0,0000), og verdien i 29A er den lineære
+   modellen.
+
+   29B (GP) kollapset til konstant prediksjon fordi kjernen endte på ren
+   støy, og fikk ΔR² 0. Krymping per event krever en modell for varians
+   eller kvantiler; det er et nytt trial.
+30. **Edge-decay-monitor (F4, Pri 4)**: rullerende ukentlig FM-ΔR² og β₁
+   (kø 19) over kvartaler, leaderboard-CSV og egne prediksjoner når
+   utfallene kommer. Varsel når rullerende KI dekker 0 i k vinduer på rad.
+   Krever logg event_id → prediksjon. (Pedersen kap. 6 og 10.)
+   *Tillegg 2026-12-16:* `edge_decay.py` følger arrangørens LLM-baselines.
+   Gemini og OpenAI finnes i alle fem kvartaler, og de er stedfortreder for
+   vår egen LLM. Den første frosne regelen (4 uker, 3 på rad) slo alarm for
+   nesten alle baselinene og ga 96 % falsk alarm i en placebo uten fall. Den
+   er derfor åpent erstattet med 13 uker og 2 på rad, som gir 5 % falsk alarm.
+
+   Med ny regel er det ingen alarm. ΔR² per kvartal er stabil til økende:
+   Gemini 0,048 → 0,058 → 0,058 → 0,090 → 0,071, og OpenAI 0,023 → 0,058 →
+   0,047 → 0,056 → 0,051. Egen leaderboard-ΔR² gikk fra 0,046 til 0,052.
+   For å overvåke vår egen agent må egne prediksjoner kobles til utfall.
+   Spredningsloggen i Modal har dem, men Modal-tokenet mangler lokalt.
+
 ## Plattform-endringer
+
+- 2026-12-11 — ukentlig web-sjekk (bloggside, hjemmeside og contest rules lest
+  i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS svarer):
+  - **Blogg: ingen nye poster.** Fortsatt kun «New data for Q4 2026» (29. sep)
+    — nå ti og en halv uke gammel. Live-vinduet (12. okt–15. des) har 4 dager
+    igjen. Hjemmesiden gjentar «Q4 scoring runs October 12 through December
+    15». Bloggposten gjengir samme R²-tabell som før: surprise 0,099, call
+    facts 0,208–0,231, preview løfter alle GPT-6-modellene, og Astra
+    forklarer mer enn 30 %.
+    **Ingen nye modell-benchmarks → OPENAI_MODEL=gpt-6-astra står.**
+  - **Contest rules:** sist oppdatert 29. sep 2026. Scorer-pinnen er fortsatt
+    `501bd31`. Model card kreves for premie, og en submission uten kort kan
+    fortsatt stå på leaderboarden.
+  - **GitHub-org: uendret, 6 repos, ingen nye commits.** `examples` topp er
+    fortsatt 450204f (10. okt, PR #7 options-market-data). `starter-modal`
+    12434cd og `starter-railway` b8f708b (30. sep), `baseline-earnings-summary`
+    a118c46 (30. sep), `model-card-skill` 2361c76 (21. sep, v1.0.0), `.github`
+    3f8be96 (6. jul). Ingen SDK- eller materials-endring som berører 2c/3c.
+  - **Substack:** RSS svarer 200. Kanalen har ingen poster.
+  - **Ingen platform-endring å handle på.** Tidskritisk gjenstående er kø 9
+    (model card, frist 15. des) — 4 dager. Utkastet ligger i repoet;
+    publisering i portalen er fortsatt det reglene krever, og køen har den
+    ikke registrert som gjort.
 
 - 2026-12-04 — ukentlig web-sjekk (bloggside, hjemmeside og contest rules lest
   i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS svarer):
@@ -1113,5 +1428,5 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 - explainingmarkets.ai/blog (via ukentlig web-sjekk i agent-turnen)
 - explainingmarkets.substack.com (arrangørens nyhetsbrev — kunngjøringer og
   kvartalsresultater; RSS svarer, kanalen har hatt null poster gjennom
-  2026-11-27) og X @explainingmrkts
+  2026-12-11) og X @explainingmrkts
 - github.com/explaining-markets/* (SDK/starter-endringer)

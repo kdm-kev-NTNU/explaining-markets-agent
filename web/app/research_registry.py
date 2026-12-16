@@ -22,7 +22,7 @@ Area = Literal["2c", "3b", "3c", "F4", "ops"]
 Status = Literal["queued", "in_progress", "partial", "done", "parked", "rejected"]
 Risk = Literal["live_prompt", "live_infra", "offline_analysis", "observability", "docs"]
 Automation = Literal["manual", "auto_pr"]
-SourceKind = Literal["arxiv", "platform", "other"]
+SourceKind = Literal["arxiv", "platform", "book", "other"]
 
 FINISHED_STATUSES: frozenset[Status] = frozenset({"done", "rejected"})
 LIVE_RISKS: frozenset[Risk] = frozenset({"live_prompt", "live_infra"})
@@ -119,6 +119,10 @@ class QueueItem(BaseModel):
     @property
     def arxiv_refs(self) -> tuple[str, ...]:
         return tuple(s.ref for s in self.sources if s.kind == "arxiv")
+
+    @property
+    def book_refs(self) -> tuple[str, ...]:
+        return tuple(s.ref for s in self.sources if s.kind == "book")
 
 
 class QueueRegistry(BaseModel):

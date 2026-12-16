@@ -43,6 +43,24 @@ def test_parse_minimal_ok() -> None:
     assert reg.next_auto_pr().id == 1
 
 
+def test_book_sources_are_accepted_and_not_cross_checked() -> None:
+    text = MINIMAL.replace(
+        "sources: []",
+        'sources:\n      - {kind: book, ref: "López de Prado (2018) AFML, kap. 7"}',
+    )
+    reg = parse_queue_yaml(text)
+    item = reg.items[0]
+    assert item.book_refs == ("López de Prado (2018) AFML, kap. 7",)
+    assert item.arxiv_refs == ()
+    assert check_cross_file_links(reg, "") == []
+
+
+def test_unknown_source_kind_rejected() -> None:
+    bad = MINIMAL.replace("sources: []", "sources:\n      - {kind: blog, ref: x}")
+    with pytest.raises(ValidationError):
+        parse_queue_yaml(bad)
+
+
 def test_live_risk_requires_manual() -> None:
     bad = MINIMAL.replace("observability", "live_prompt")
     with pytest.raises(ValidationError, match="requires automation"):
@@ -114,7 +132,9 @@ def test_real_queue_yaml_validates() -> None:
     if not QUEUE_PATH.exists():
         pytest.skip("queue.yaml mangler")
     reg = load_queue_yaml(QUEUE_PATH)
-    assert len(reg.items) == 15
+    assert len(reg.items) == 32
+    books = {ref for it in reg.items for ref in it.book_refs}
+    assert any("López de Prado" in ref for ref in books)
     nxt = reg.next_auto_pr()
     if nxt is not None:
         assert nxt.status == "queued"

@@ -28,3 +28,7 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Research: derived per-archive prediction cache (queue 17) and ML venv
+research/ablations/results/predictions/
+research/ablations/results/explanations/
