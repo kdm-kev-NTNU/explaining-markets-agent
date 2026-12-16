@@ -42,9 +42,10 @@ def replay(record: dict) -> dict:
     import io
     import time
 
-    import predict as predict_module
+    import httpx
 
     import explaining_markets.client as client
+    from explaining_markets import llm, pipeline
     from explaining_markets import prediction_log as plog
     from explaining_markets import readiness as ready
 
@@ -61,7 +62,7 @@ def replay(record: dict) -> dict:
         def json(self) -> dict:
             return bundle
 
-    predict_module.httpx.get = lambda *a, **k: Response()
+    httpx.get = lambda *a, **k: Response()
     event = ready.event_from_record(record)
     out = io.StringIO()
     error = None
@@ -70,7 +71,7 @@ def replay(record: dict) -> dict:
     started = time.perf_counter()
     try:
         with contextlib.redirect_stdout(out):
-            predictions, traces = predict_module.predict_with_trace(event)
+            predictions, traces = pipeline.predict_with_trace(event)
     except Exception as exc:  # report, do not hide
         error = f"{type(exc).__name__}: {exc}"
     seconds = time.perf_counter() - started
@@ -83,7 +84,7 @@ def replay(record: dict) -> dict:
         "traces": traces,
         "error": error,
         "log_lines": [line for line in out.getvalue().splitlines() if line.startswith("[")],
-        "context": plog.run_context(predict_module.SYSTEM_PROMPT),
+        "context": plog.run_context(llm.SYSTEM_PROMPT),
     }
 
 

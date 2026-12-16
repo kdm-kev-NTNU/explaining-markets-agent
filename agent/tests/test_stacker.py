@@ -7,10 +7,9 @@ import math
 from pathlib import Path
 
 import numpy as np
-import predict as predict_module
 import pytest
 
-from explaining_markets import stacker
+from explaining_markets import ensemble, llm, stacker
 from explaining_markets.config import stacker_weight
 
 FACTS_UP = ["Revenue grew 12% to a record and beat estimates.", "The company raised full-year guidance on strong demand."]
@@ -129,11 +128,11 @@ def test_stacker_weight_is_bounded(monkeypatch, raw, expected) -> None:
 def test_predict_one_blends_only_the_llm_path(tiny_model, monkeypatch, capsys) -> None:
     monkeypatch.setenv("PREDICTION_SAMPLES", "1")
     monkeypatch.delenv("STACKER_WEIGHT", raising=False)
-    monkeypatch.setattr(predict_module, "_ask_llm", lambda **_: 0.6)
-    p = predict_module._predict_one(ticker="AAA", event_type="EARNINGS_RELEASE", materials="m", option_signal="s", bundle=_bundle())
+    monkeypatch.setattr(llm, "ask_llm", lambda **_: 0.6)
+    p = ensemble.predict_one(ticker="AAA", event_type="EARNINGS_RELEASE", materials="m", option_signal="s", bundle=_bundle())
     assert p != 0.6 and "[STACKER] AAA" in capsys.readouterr().out
-    monkeypatch.setattr(predict_module, "_ask_llm", lambda **_: None)
-    fallback = predict_module._predict_one(
+    monkeypatch.setattr(llm, "ask_llm", lambda **_: None)
+    fallback = ensemble.predict_one(
         ticker="AAA", event_type="EARNINGS_RELEASE", materials="m", option_signal="s", bundle=_bundle(stats=None)
     )
     assert fallback == 0.5

@@ -53,34 +53,35 @@ def replay(record: dict, arm: dict) -> dict:
     import os
     import time
 
-    import predict as predict_module
+    import httpx
 
     import explaining_markets.client as client
+    from explaining_markets import llm, materials, pipeline
 
     # Live defaults, captured once per container, restored before every call.
-    defaults = getattr(predict_module, "_replay_defaults", None)
+    defaults = getattr(llm, "_replay_defaults", None)
     if defaults is None:
         defaults = {
             "env": {key: os.environ.get(key) for key in ENV_KNOBS},
-            "SYSTEM_PROMPT": predict_module.SYSTEM_PROMPT,
-            "preview": predict_module._compress_preview.__defaults__,
+            "SYSTEM_PROMPT": llm.SYSTEM_PROMPT,
+            "preview": materials.compress_preview.__defaults__,
         }
-        predict_module._replay_defaults = defaults
+        llm._replay_defaults = defaults
     for key, value in defaults["env"].items():
         if value is None:
             os.environ.pop(key, None)
         else:
             os.environ[key] = value
-    predict_module.SYSTEM_PROMPT = defaults["SYSTEM_PROMPT"]
-    predict_module._compress_preview.__defaults__ = defaults["preview"]
+    llm.SYSTEM_PROMPT = defaults["SYSTEM_PROMPT"]
+    materials.compress_preview.__defaults__ = defaults["preview"]
     for key, value in (arm.get("env") or {}).items():
         if key not in ENV_KNOBS:
             raise ValueError(f"unsupported env knob {key}")
         os.environ[key] = str(value)
     if arm.get("system_prompt"):
-        predict_module.SYSTEM_PROMPT = arm["system_prompt"]
+        llm.SYSTEM_PROMPT = arm["system_prompt"]
     if arm.get("preview_max_chars"):
-        predict_module._compress_preview.__defaults__ = (int(arm["preview_max_chars"]),)
+        materials.compress_preview.__defaults__ = (int(arm["preview_max_chars"]),)
 
     def no_submit(**_kwargs):
         raise RuntimeError("replay never submits")
@@ -95,13 +96,13 @@ def replay(record: dict, arm: dict) -> dict:
         def json(self) -> dict:
             return bundle
 
-    predict_module.httpx.get = lambda *a, **k: Response()
+    httpx.get = lambda *a, **k: Response()
     out = io.StringIO()
     error, traces = None, []
     started = time.perf_counter()
     try:
         with contextlib.redirect_stdout(out):
-            _, traces = predict_module.predict_with_trace(readiness.event_from_record(record))
+            _, traces = pipeline.predict_with_trace(readiness.event_from_record(record))
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
     return {

@@ -141,11 +141,10 @@ def predict_and_submit(event: dict, webhook_id: str | None = None):
     quarter's spread log. That write cannot change the submitted number, and
     a failure there still leaves the delivery marked done.
     """
-    from predict import predict_with_trace
-
     from explaining_markets.client import submit_predictions
     from explaining_markets.config import Config
     from explaining_markets.event_utils import is_test, neutral_predictions
+    from explaining_markets.pipeline import predict_with_trace
 
     submitted = False
     predictions = None
@@ -180,9 +179,8 @@ def _record_predictions(event, traces):
         from datetime import datetime
         from pathlib import Path
 
-        from predict import SYSTEM_PROMPT
-
         from explaining_markets import prediction_log as plog
+        from explaining_markets.llm import SYSTEM_PROMPT
 
         context = plog.run_context(SYSTEM_PROMPT)
         accepted_at = datetime.now(UTC).isoformat()
