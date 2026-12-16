@@ -5,9 +5,9 @@ secrets (so the live model and effort unless the arm overrides them), on a
 seeded sample of scored archive events. Nothing is submitted; outcomes and the
 organisers' baselines never leave this machine. One JSONL line per event goes
 to data/replay/<quarter>/<arm>__<label>.jsonl (gitignored); a rerun resumes.
-research/ablations/replay_score.py scores the runs pairwise.
+em_research.replay_score (research/) scores the runs pairwise.
 
-An arm is a JSON file (research/ablations/replay_arms/):
+An arm is a JSON file (research/replay_arms/):
     {"name": "live"}                                  current configuration
     {"name": "effort-max", "env": {"OPENAI_REASONING_EFFORT": "max"}}
     {"name": "full-preview", "preview_max_chars": 200000}
@@ -18,11 +18,11 @@ reuses containers across inputs.
 
     cd agent
     uv run modal run tools/replay_ab.py --archive ../data/archive/EARNINGS_RELEASE_2026Q4.jsonl.gz \
-        --arm ../research/ablations/replay_arms/live.json --label run1 --n 200
+        --arm ../research/replay_arms/live.json --label run1 --n 200
 
 Cost: about 2 x n model calls per arm and label (Luna xhigh: ~$1-3 per 200 events).
 Any comparison that decides something is a trial: freeze its plan and register
-it in FROZEN_TRIALS before running (research/ablations/validation_plan.md).
+it in FROZEN_TRIALS before running (research/plans/validation_plan.md).
 """
 
 from __future__ import annotations

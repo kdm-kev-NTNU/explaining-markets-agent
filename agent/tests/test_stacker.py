@@ -140,7 +140,7 @@ def test_predict_one_blends_only_the_llm_path(tiny_model, monkeypatch, capsys) -
 
 
 def test_shipped_model_reproduces_research_scores() -> None:
-    """Parity with research/ablations/stacker.py export (numbers only, no text)."""
+    """Parity with research/src/em_research/stacker.py export (numbers only, no text)."""
     folder = Path(stacker.__file__).resolve().parent / "stacker_model"
     if not (folder / "parity_fixture.json").exists():
         pytest.skip("no shipped model")

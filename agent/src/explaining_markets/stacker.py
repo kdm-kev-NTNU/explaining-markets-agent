@@ -9,10 +9,10 @@ and is blended with the LLM average:
     p' = (1 - w) * p_llm + w * stacker_percentile
 
 The blend weight w was chosen once on 2026Q3 and checked on 2026Q4 (frozen
-procedure, research/ablations/stacker_live_plan.md). STACKER_WEIGHT=0 turns
+procedure, research/plans/stacker_live_plan.md). STACKER_WEIGHT=0 turns
 the stacker off. Any failure leaves the LLM average unchanged.
 
-The feature code is a verbatim port of research/ablations/text_features.py and
+The feature code is a verbatim port of research/src/em_research/text_features.py and
 preview_factors.py; research/tests/test_stacker_parity.py checks they agree.
 """
 

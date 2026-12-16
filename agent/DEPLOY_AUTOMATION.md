@@ -73,7 +73,7 @@ Resultatet lagres i `data/own_predictions/readiness/` (gitignorert).
 **Daglig ops-rapport** over prediksjonsloggen (Modal Volume `em-prediction-log`):
 
 ```bash
-python research/ablations/own_predictions.py --pull --ops --since 2027-01-01
+uv run --project research python -m em_research.own_predictions --pull --ops --since 2027-01-01
 ```
 
 Rapporten flagger, og avslutter med exit 1, når:

@@ -36,7 +36,7 @@ Du kjører i explaining-markets-agent.
 
 5. Implementer kun det punktet tillater:
    - docs (kø 9): utkast til MODEL_CARD.md via model-card-skill-mønsteret; ikke publiser.
-   - offline_analysis (kø 10/12): frosset plan + script under research/ablations/; ingen kjøreresultater.
+   - offline_analysis (kø 10/12): frosset plan + modul i research/src/em_research/; ingen kjøreresultater.
    - observability (kø 15): passiv spredningslogging (sd / andel i midtbånd) — ingen multi-run LLM-kall.
    - live_prompt / live_infra: den konkrete endringen kø-punktet beskriver, med tester.
 

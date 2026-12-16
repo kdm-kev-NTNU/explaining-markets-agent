@@ -12,9 +12,6 @@ ignore = [
 
 [lint.per-file-ignores]
 "**/tests/**" = ["B011", "B017"]
-# sys.path set-up before imports; goes away when research becomes a package.
-"web/tests/**" = ["E402"]
-"research/tests/**" = ["E402"]
 # Tools add agent/ and agent/src to sys.path before importing the app.
 "agent/tools/**" = ["E402"]
 
