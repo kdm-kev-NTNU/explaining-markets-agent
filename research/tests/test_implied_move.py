@@ -42,9 +42,7 @@ def test_scaling_keeps_the_median_and_widens_with_the_move() -> None:
 def test_uniform_move_scores_zero_delta_r2() -> None:
     rows = [
         archive_mod.ArchiveRow(f"e{i}", f"T{i}", car1, surprise, None, None)
-        for i, (car1, surprise) in enumerate(
-            [(0.01, 0.001), (-0.02, -0.002), (0.03, 0.004), (0.0, 0.0), (0.05, 0.006)]
-        )
+        for i, (car1, surprise) in enumerate([(0.01, 0.001), (-0.02, -0.002), (0.03, 0.004), (0.0, 0.0), (0.05, 0.006)])
     ]
     y, surprise_pct, rows = archive_mod.with_percentiles(rows)
     prediction = implied_move.predictions("24A", surprise_pct, rows)

@@ -67,9 +67,7 @@ def period_key(moment: datetime, period: str) -> str:
     raise ValueError(f"unknown period {period!r}; use one of {PERIODS}")
 
 
-def assign_periods(
-    times: Sequence[datetime], period: str, *, min_n: int = DEFAULT_MIN_N
-) -> list[str]:
+def assign_periods(times: Sequence[datetime], period: str, *, min_n: int = DEFAULT_MIN_N) -> list[str]:
     """Period label per row, with small periods merged into a neighbour."""
     if min_n < 1:
         raise ValueError("min_n must be positive")

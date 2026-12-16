@@ -243,14 +243,10 @@ def delta_adj_r_squared(y: list[float], surprise: list[float], prediction: list[
     reduced = _ols(outcome, [benchmark])
     if full.n_params == reduced.n_params:
         return 0.0
-    return adjusted_r2(full.r2, full.n, full.n_params) - adjusted_r2(
-        reduced.r2, reduced.n, reduced.n_params
-    )
+    return adjusted_r2(full.r2, full.n, full.n_params) - adjusted_r2(reduced.r2, reduced.n, reduced.n_params)
 
 
-def added_regressor_test(
-    y: list[float], surprise: list[float], prediction: list[float]
-) -> AddedRegressorTest:
+def added_regressor_test(y: list[float], surprise: list[float], prediction: list[float]) -> AddedRegressorTest:
     """Partial F-test that the prediction adds nothing beyond surprise.
 
     t² = F = ΔR² / ((1 − R²_full) / (n − k_full)). The p-value is two-sided and

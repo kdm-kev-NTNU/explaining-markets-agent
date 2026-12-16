@@ -95,8 +95,7 @@ class QueueItem(BaseModel):
     def _invariants(self) -> QueueItem:
         if self.risk in LIVE_RISKS and self.automation != "manual":
             raise ValueError(
-                f"item {self.id}: risk={self.risk!r} requires automation='manual', "
-                f"got {self.automation!r}"
+                f"item {self.id}: risk={self.risk!r} requires automation='manual', got {self.automation!r}"
             )
         if not self.history:
             raise ValueError(f"item {self.id}: history must be non-empty")
@@ -105,8 +104,7 @@ class QueueItem(BaseModel):
             raise ValueError(f"item {self.id}: history must be sorted ascending by date")
         if self.history[-1].status != self.status:
             raise ValueError(
-                f"item {self.id}: last history status {self.history[-1].status!r} "
-                f"!= item.status {self.status!r}"
+                f"item {self.id}: last history status {self.history[-1].status!r} != item.status {self.status!r}"
             )
         if not self.title.strip():
             raise ValueError(f"item {self.id}: title must be non-empty")
@@ -174,9 +172,7 @@ class QueueRegistry(BaseModel):
 
     def next_auto_pr(self) -> QueueItem | None:
         """Laveste rank blant queued + automation=auto_pr."""
-        candidates = [
-            it for it in self.items if it.status == "queued" and it.automation == "auto_pr"
-        ]
+        candidates = [it for it in self.items if it.status == "queued" and it.automation == "auto_pr"]
         if not candidates:
             return None
         return min(candidates, key=lambda it: it.rank)
@@ -214,9 +210,7 @@ def check_cross_file_links(registry: QueueRegistry, forskning_md: str) -> list[s
     for it in registry.items:
         for ref in it.arxiv_refs:
             if ref not in known:
-                errors.append(
-                    f"item {it.id}: arxiv ref {ref!r} not found among kept papers in FORSKNING.md"
-                )
+                errors.append(f"item {it.id}: arxiv ref {ref!r} not found among kept papers in FORSKNING.md")
     return errors
 
 
@@ -257,10 +251,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"FAIL: {err}", file=sys.stderr)
         return 1
 
-    print(
-        f"OK: {len(registry.items)} items, "
-        f"next auto_pr={getattr(registry.next_auto_pr(), 'id', None)}"
-    )
+    print(f"OK: {len(registry.items)} items, next auto_pr={getattr(registry.next_auto_pr(), 'id', None)}")
     return 0
 
 

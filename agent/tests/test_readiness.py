@@ -44,10 +44,21 @@ def test_selection_is_deterministic_and_covers_every_kind() -> None:
 
 
 def _clean(**overrides) -> dict:
-    trace = {"ticker": "T1", "source": "llm", "samples": [0.6, 0.62], "n_samples": 2,
-             "stacker_weight": 0.1, "stacker": {"percentile": 0.5, "weight": 0.1}}
-    result = {"event_id": "ea_1", "has_facts": True, "seconds": 40.0, "traces": [trace],
-              "log_lines": ["[INFO] LLM call for T1", "[STACKER] T1: stacker=0.500"]}
+    trace = {
+        "ticker": "T1",
+        "source": "llm",
+        "samples": [0.6, 0.62],
+        "n_samples": 2,
+        "stacker_weight": 0.1,
+        "stacker": {"percentile": 0.5, "weight": 0.1},
+    }
+    result = {
+        "event_id": "ea_1",
+        "has_facts": True,
+        "seconds": 40.0,
+        "traces": [trace],
+        "log_lines": ["[INFO] LLM call for T1", "[STACKER] T1: stacker=0.500"],
+    }
     trace.update(overrides.pop("trace", {}))
     result.update(overrides)
     return result
@@ -75,4 +86,6 @@ def test_uniform_sample_is_seeded_and_scored_only() -> None:
     records += [{**_record(99, PREVIEW), "return_status": "pending"}, _record(98, ("earnings-preview",))]
     first = readiness.sample_records(records, n=10, seed=3)
     assert [r["event_id"] for r in first] == [r["event_id"] for r in readiness.sample_records(records, n=10, seed=3)]
-    assert len(first) == 10 and {"ea_99", "ea_98"}.isdisjoint(r["event_id"] for r in readiness.sample_records(records, 60))
+    assert len(first) == 10 and {"ea_99", "ea_98"}.isdisjoint(
+        r["event_id"] for r in readiness.sample_records(records, 60)
+    )

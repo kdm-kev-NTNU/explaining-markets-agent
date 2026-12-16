@@ -127,7 +127,9 @@ def walk_forward(data, archive_dir, trial_id, *, include_surprise, include_emb, 
     for quarter in ml.QUARTERS[1:]:
         pos = ml.QUARTERS.index(quarter)
         train, test = [data[q] for q in ml.QUARTERS[:pos]], data[quarter]
-        xtr, target, xte, names, _ = design(train, test, archive_dir, include_surprise=include_surprise, include_emb=include_emb)
+        xtr, target, xte, names, _ = design(
+            train, test, archive_dir, include_surprise=include_surprise, include_emb=include_emb
+        )
         _, _, scores = fit_score(xtr, target, xte, names)
         pred = ml.rank01(scores)
         out[quarter] = pred
@@ -151,7 +153,9 @@ def walk_forward(data, archive_dir, trial_id, *, include_surprise, include_emb, 
 
 
 def stage_emb(data, archive_dir, args) -> None:
-    preds = walk_forward(data, archive_dir, "26B", include_surprise=True, include_emb=True, record=args.record, args=args)
+    preds = walk_forward(
+        data, archive_dir, "26B", include_surprise=True, include_emb=True, record=args.record, args=args
+    )
     q4 = data["2026Q4"]
     keys = ledger.row_keys([r.event_id for r in q4.rows], [r.ticker for r in q4.rows])
     cached = ledger.load_arms(q4.path.name, keys, args.cache_dir)
@@ -172,7 +176,9 @@ def stage_blend(data, archive_dir, args) -> None:
     for test_q, label in (("2026Q3", "selection"), ("2026Q4", "validation")):
         pos = ml.QUARTERS.index(test_q)
         train, test = [data[q] for q in ml.QUARTERS[:pos]], data[test_q]
-        xtr, target, xte, names, _ = design(train, test, archive_dir, include_surprise=False, include_emb=args.emb == "yes")
+        xtr, target, xte, names, _ = design(
+            train, test, archive_dir, include_surprise=False, include_emb=args.emb == "yes"
+        )
         _, train_scores, scores = fit_score(xtr, target, xte, names)
         s_pct = score_percentile(scores, train_scores)
         y, s = list(map(float, test.y)), list(map(float, test.surprise))
@@ -193,7 +199,9 @@ def stage_blend(data, archive_dir, args) -> None:
             chosen = max(BLEND_GRID, key=lambda w: (avg[w], -w))
             print(f"  chosen_w={chosen:.1f}")
         else:
-            print(f"  q4_gain_at_chosen={avg[chosen] - avg[0.0]:+.5f} q4_best_w={max(BLEND_GRID, key=lambda w: avg[w]):.1f}")
+            print(
+                f"  q4_gain_at_chosen={avg[chosen] - avg[0.0]:+.5f} q4_best_w={max(BLEND_GRID, key=lambda w: avg[w]):.1f}"
+            )
 
 
 def stage_export(data, archive_dir, args) -> None:
@@ -211,7 +219,9 @@ def stage_export(data, archive_dir, args) -> None:
     texts = [t for q in quarters for t in q.texts]
     vectorizer = CountVectorizer(min_df=5, max_df=0.5, stop_words="english", max_features=5000)
     counts = vectorizer.fit_transform(texts)
-    lda = LatentDirichletAllocation(n_components=ml.LDA_TOPICS, learning_method="batch", max_iter=20, random_state=ml.SEED)
+    lda = LatentDirichletAllocation(
+        n_components=ml.LDA_TOPICS, learning_method="batch", max_iter=20, random_state=ml.SEED
+    )
     topics = lda.fit_transform(counts)
     x = np.column_stack([np.vstack([q.base for q in quarters])[:, keep], topics])
     target = np.concatenate([ml.residual_target(q.y, q.surprise) for q in quarters])
@@ -261,7 +271,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.stage == "emb":
         stage_emb(data, args.archive_dir, args)
     elif args.stage == "live":
-        walk_forward(data, args.archive_dir, "26L", include_surprise=False, include_emb=args.emb == "yes", record=args.record, args=args)
+        walk_forward(
+            data,
+            args.archive_dir,
+            "26L",
+            include_surprise=False,
+            include_emb=args.emb == "yes",
+            record=args.record,
+            args=args,
+        )
     elif args.stage == "blend":
         stage_blend(data, args.archive_dir, args)
     else:

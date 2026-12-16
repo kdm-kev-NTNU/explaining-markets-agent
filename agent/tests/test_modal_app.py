@@ -24,7 +24,7 @@ SECRET = "whsec_" + base64.urlsafe_b64encode(b"k" * 32).decode().rstrip("=")
 def _signed(payload: dict) -> tuple[bytes, dict]:
     raw_body = json.dumps(payload).encode()
     ts = int(time.time())
-    key = base64.urlsafe_b64decode(SECRET[len("whsec_"):] + "==")
+    key = base64.urlsafe_b64decode(SECRET[len("whsec_") :] + "==")
     signed = f"{payload['id']}.{ts}.".encode() + raw_body
     signature = "v1," + base64.b64encode(hmac.new(key, signed, sha256).digest()).decode()
     return raw_body, {
@@ -177,9 +177,7 @@ def test_worker_submits_and_marks_done(monkeypatch) -> None:
     monkeypatch.setattr(
         client_mod,
         "submit_predictions",
-        lambda *, event_id, predictions, config: submitted.append(
-            {"event_id": event_id, "predictions": predictions}
-        ),
+        lambda *, event_id, predictions, config: submitted.append({"event_id": event_id, "predictions": predictions}),
     )
 
     worker = modal_app.predict_and_submit.get_raw_f()
@@ -234,9 +232,7 @@ def test_worker_logs_spread_after_accepted_submit(monkeypatch) -> None:
     monkeypatch.setattr(
         client_mod,
         "submit_predictions",
-        lambda *, event_id, predictions, config: submitted.append(
-            {"event_id": event_id, "predictions": predictions}
-        ),
+        lambda *, event_id, predictions, config: submitted.append({"event_id": event_id, "predictions": predictions}),
     )
 
     worker = modal_app.predict_and_submit.get_raw_f()

@@ -73,6 +73,7 @@ def test_ask_llm_sends_luna_max_without_temperature(monkeypatch) -> None:
 
 def test_truncated_output_is_logged(monkeypatch, capsys) -> None:
     """Queue 8: finish_reason=length is visible in the logs."""
+
     class _Truncated:
         def create(self, **_):
             class _Choice:

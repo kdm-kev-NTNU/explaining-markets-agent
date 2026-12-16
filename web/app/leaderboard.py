@@ -26,9 +26,7 @@ def index_url(board: str = LEADERBOARD_ID, base: str = LEADERBOARD_BASE_URL) -> 
     return f"{base}/leaderboards/v1/{board}/index.json"
 
 
-def standings_url(
-    period: str, board: str = LEADERBOARD_ID, base: str = LEADERBOARD_BASE_URL
-) -> str:
+def standings_url(period: str, board: str = LEADERBOARD_ID, base: str = LEADERBOARD_BASE_URL) -> str:
     return f"{base}/leaderboards/v1/{board}/{period.upper()}.json"
 
 
@@ -95,12 +93,7 @@ class RankHistory:
 
     @property
     def score_delta(self) -> float | None:
-        if (
-            self.latest is None
-            or self.previous is None
-            or self.latest.score is None
-            or self.previous.score is None
-        ):
+        if self.latest is None or self.previous is None or self.latest.score is None or self.previous.score is None:
             return None
         return self.latest.score - self.previous.score
 
@@ -179,9 +172,7 @@ def featured_period(index: dict[str, Any]) -> str | None:
     periods = index.get("periods") or []
     current = index.get("current_period")
     contests = [
-        p["period"]
-        for p in periods
-        if str(p.get("period", "")).endswith("-CONTEST") and p.get("status") == "ranked"
+        p["period"] for p in periods if str(p.get("period", "")).endswith("-CONTEST") and p.get("status") == "ranked"
     ]
     if current and f"{current}-CONTEST" in contests:
         return f"{current}-CONTEST"
@@ -202,9 +193,7 @@ def find_standing(standings: dict[str, Any], public_name: str = PUBLIC_NAME) -> 
         return None
 
     rank = int(mine["rank"])
-    baselines_ahead = sum(
-        1 for r in rows if r.get("baseline") and r.get("rank") is not None and int(r["rank"]) < rank
-    )
+    baselines_ahead = sum(1 for r in rows if r.get("baseline") and r.get("rank") is not None and int(r["rank"]) < rank)
     metric = str(standings.get("ranking_metric") or "delta_r_squared_imputed")
     metrics = mine.get("metrics") or {}
     r2_key = "r_squared_imputed" if metric.endswith("_imputed") else "r_squared"

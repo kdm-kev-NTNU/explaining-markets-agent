@@ -35,10 +35,7 @@ def neutral_predictions(event: dict) -> list[dict]:
     Used for TEST events: it exercises your credentials and the submit path
     without calling your model.
     """
-    return [
-        {"identifier_value": ticker, "predicted_percentile": 0.5}
-        for ticker in tickers(event)
-    ]
+    return [{"identifier_value": ticker, "predicted_percentile": 0.5} for ticker in tickers(event)]
 
 
 def tickers(event: dict) -> list[str]:

@@ -27,7 +27,10 @@ NS = {"a": "http://www.w3.org/2005/Atom"}
 QUERIES = [
     # (id, arXiv search_query)
     ("earnings-reaksjon", 'abs:"earnings announcement" AND (abs:return OR abs:stock price OR abs:drift)'),
-    ("llm-finans", 'abs:"large language model" AND (abs:"asset pricing" OR abs:finance OR abs:"stock return" OR abs:earnings)'),
+    (
+        "llm-finans",
+        'abs:"large language model" AND (abs:"asset pricing" OR abs:finance OR abs:"stock return" OR abs:earnings)',
+    ),
     ("earnings-calls", 'abs:"earnings call" OR abs:"earnings calls"'),
     ("opsjonsimplisitt", 'abs:"option-implied" AND (abs:earnings OR abs:"announcement" OR abs:skew)'),
     ("pead", 'abs:"post-earnings announcement drift" OR abs:PEAD'),
@@ -52,12 +55,14 @@ def save_state(state: dict) -> None:
 
 
 def arxiv_search(query: str, max_results: int = MAX_PER_QUERY) -> list[dict]:
-    params = urllib.parse.urlencode({
-        "search_query": query,
-        "sortBy": "submittedDate",
-        "sortOrder": "descending",
-        "max_results": str(max_results),
-    })
+    params = urllib.parse.urlencode(
+        {
+            "search_query": query,
+            "sortBy": "submittedDate",
+            "sortOrder": "descending",
+            "max_results": str(max_results),
+        }
+    )
     url = f"{API}?{params}"
     for attempt in range(3):
         try:
@@ -79,11 +84,17 @@ def arxiv_search(query: str, max_results: int = MAX_PER_QUERY) -> list[dict]:
                 low = summary.lower()
                 if "withdrawn" in low or "retract" in low:
                     continue
-                out.append({
-                    "id": base_id, "title": title, "authors": authors,
-                    "published": published, "summary": summary, "cats": cats,
-                    "url": f"https://arxiv.org/abs/{base_id}",
-                })
+                out.append(
+                    {
+                        "id": base_id,
+                        "title": title,
+                        "authors": authors,
+                        "published": published,
+                        "summary": summary,
+                        "cats": cats,
+                        "url": f"https://arxiv.org/abs/{base_id}",
+                    }
+                )
             return out
         except Exception as exc:
             if attempt == 2:
@@ -97,7 +108,7 @@ def main() -> int:
     state = load_state()
     seen: dict = state.setdefault("seen", {})
     now = time.time()
-    new_papers: dict[str, dict] = {}   # id -> paper
+    new_papers: dict[str, dict] = {}  # id -> paper
     failed: list[str] = []
 
     for tema, q in QUERIES:

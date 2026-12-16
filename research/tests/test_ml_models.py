@@ -76,7 +76,9 @@ def test_linear_prep_is_fitted_on_train_only() -> None:
 
 
 def test_walk_forward_trains_only_on_earlier_quarters(archive_dir: Path) -> None:
-    data = {q: ml.load_quarter(archive_dir / f"EARNINGS_RELEASE_{q}.jsonl.gz", q) for q in ("2025Q4", "2026Q1", "2026Q2")}
+    data = {
+        q: ml.load_quarter(archive_dir / f"EARNINGS_RELEASE_{q}.jsonl.gz", q) for q in ("2025Q4", "2026Q1", "2026Q2")
+    }
     fold = ml.walk_forward_fold([data["2025Q4"], data["2026Q1"]], data["2026Q2"])
     assert set(fold.predictions) == set(ml.TRIALS)
     for values in fold.predictions.values():

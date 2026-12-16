@@ -54,7 +54,7 @@ class WebhookVerificationError(Exception):
 def _decode_secret(secret: str) -> bytes:
     if not secret.startswith(_SECRET_PREFIX):
         raise WebhookVerificationError("signing secret must start with whsec_")
-    body = secret[len(_SECRET_PREFIX):]
+    body = secret[len(_SECRET_PREFIX) :]
     pad = "=" * (-len(body) % 4)
     try:
         return base64.urlsafe_b64decode(body + pad)
@@ -100,14 +100,10 @@ def verify_webhook(
 
     current = int(time.time()) if now is None else now
     if abs(current - timestamp) > tolerance_seconds:
-        raise WebhookVerificationError(
-            f"Webhook-Timestamp outside {tolerance_seconds}s tolerance"
-        )
+        raise WebhookVerificationError(f"Webhook-Timestamp outside {tolerance_seconds}s tolerance")
 
     key = _decode_secret(secret)
-    signed_payload = (
-        webhook_id.encode("utf-8") + b"." + str(timestamp).encode("ascii") + b"." + raw_body
-    )
+    signed_payload = webhook_id.encode("utf-8") + b"." + str(timestamp).encode("ascii") + b"." + raw_body
     expected = base64.b64encode(hmac.new(key, signed_payload, sha256).digest()).decode("ascii")
 
     matched = False

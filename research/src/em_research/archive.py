@@ -202,9 +202,7 @@ def load_rows(path: str | Path) -> list[ArchiveRow]:
     records = list(read_jsonl_gz(path))
     rows = list(iter_scored_rows(records))
     if records and not rows:
-        raise ArchiveSchemaError(
-            f"{path}: {len(records)} event(s) but none with both car1 and surprise"
-        )
+        raise ArchiveSchemaError(f"{path}: {len(records)} event(s) but none with both car1 and surprise")
     return rows
 
 

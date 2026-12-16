@@ -31,9 +31,7 @@ def test_predict_one_runs_parallel_samples_and_drops_failures(monkeypatch) -> No
         return answer
 
     monkeypatch.setattr(llm, "ask_llm", fake_ask)
-    p = ensemble.predict_one(
-        ticker="AAPL", event_type="EARNINGS_RELEASE", materials="m", option_signal="s"
-    )
+    p = ensemble.predict_one(ticker="AAPL", event_type="EARNINGS_RELEASE", materials="m", option_signal="s")
     assert calls == ["AAPL"] * 3
     assert p == 0.6
 
@@ -41,7 +39,10 @@ def test_predict_one_runs_parallel_samples_and_drops_failures(monkeypatch) -> No
 def test_all_samples_failing_falls_back_to_option_stats(monkeypatch) -> None:
     monkeypatch.setattr(llm, "ask_llm", lambda **_: None)
     p = ensemble.predict_one(
-        ticker="AAPL", event_type="EARNINGS_RELEASE", materials="m", option_signal="s",
+        ticker="AAPL",
+        event_type="EARNINGS_RELEASE",
+        materials="m",
+        option_signal="s",
         bundle=make_bundle(STATS_ITEM),
     )
     assert p == pytest.approx(0.5 + 0.0412 * 1.5)

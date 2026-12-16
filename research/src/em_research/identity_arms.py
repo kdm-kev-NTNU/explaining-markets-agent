@@ -26,8 +26,7 @@ OPTION_STATS_ID = "option-implied-stats"
 DROPPED_ON_B = frozenset({FACTS_ID, PREVIEW_ID, OPTION_STATS_ID})
 
 C_INSTRUCTION = (
-    "Justify the percentile only from the materials in this input. "
-    "Do not use prior knowledge of the company."
+    "Justify the percentile only from the materials in this input. Do not use prior knowledge of the company."
 )
 
 CUTOFF_ASSUMPTION = "unknown"

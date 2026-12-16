@@ -126,9 +126,7 @@ def test_statistics_without_a_usable_volatility_are_left_out() -> None:
         {},
         {"as_of": "2026-10-05T19:36:12Z"},
     ):
-        text = materials.format_materials(
-            make_bundle(FACTS_ITEM, {**STATS_ITEM, "content": broken})
-        )
+        text = materials.format_materials(make_bundle(FACTS_ITEM, {**STATS_ITEM, "content": broken}))
         assert "Option-market" not in text and "Facts from the earnings call" in text
 
 

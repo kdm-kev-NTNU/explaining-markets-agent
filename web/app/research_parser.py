@@ -4,6 +4,7 @@ Kontrakt: ### Uke-overskrifter, **Tittel**-linjer, deretter metadata-linje
 med forfattere, dato og arXiv-URL. Ved parsefeil returneres tomme lister
 (eksplisitt, ikke stille unntak) slik at siden kan falle tilbake til rå markdown.
 """
+
 from __future__ import annotations
 
 import re
@@ -161,12 +162,12 @@ def _strip_rejected_wrappers(chunk: str) -> tuple[str, str]:
 
     dash = re.search(r"\s+[—–]\s+", text)
     if dash:
-        title = text[: dash.start()].strip(" «»\"")
+        title = text[: dash.start()].strip(' «»"')
         reason = text[dash.end() :].strip()
         return title, reason
 
     # Kort form uten dash: hele resten er tittel
-    return text.strip(" «»\""), ""
+    return text.strip(' «»"'), ""
 
 
 def parse_rejected_block(text: str) -> tuple[RejectedPaper, ...]:

@@ -48,9 +48,7 @@ def test_no_label_overlap_and_embargo_is_applied() -> None:
             assert not (span_end < start <= span_end + EMBARGO)
         for i in fold.embargoed:
             assert span_end < times[i] <= span_end + EMBARGO
-        assert set(fold.train) | set(fold.test) | set(fold.purged) | set(fold.embargoed) == set(
-            range(len(times))
-        )
+        assert set(fold.train) | set(fold.test) | set(fold.purged) | set(fold.embargoed) == set(range(len(times)))
     # Interior folds lose rows on both sides; the last fold has no embargo after it.
     assert folds[1].purged and folds[1].embargoed
     assert not folds[-1].embargoed
@@ -113,8 +111,6 @@ def test_archive_rows_need_timestamps() -> None:
     row = archive_mod.ArchiveRow("e1", "A", 0.01, 0.001, None, None)
     with pytest.raises(ValueError):
         purged_cv.rows_times_groups([row])
-    stamped = archive_mod.ArchiveRow(
-        "e1", "A", 0.01, 0.001, None, None, event_datetime="2026-07-01T20:00:00+00:00"
-    )
+    stamped = archive_mod.ArchiveRow("e1", "A", 0.01, 0.001, None, None, event_datetime="2026-07-01T20:00:00+00:00")
     times, groups = purged_cv.rows_times_groups([stamped])
     assert times[0] == START and groups == ["e1"]

@@ -13,12 +13,8 @@ FORSKNING_RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/research/FOR
 FORSKNING_BLOB_URL = f"https://github.com/{REPO}/blob/main/research/FORSKNING.md"
 QUEUE_RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/research/queue.yaml"
 QUEUE_BLOB_URL = f"https://github.com/{REPO}/blob/main/research/queue.yaml"
-LEADERBOARD_HISTORY_RAW_URL = (
-    f"https://raw.githubusercontent.com/{REPO}/main/data/leaderboard_history.csv"
-)
-LEADERBOARD_HISTORY_BLOB_URL = (
-    f"https://github.com/{REPO}/blob/main/data/leaderboard_history.csv"
-)
+LEADERBOARD_HISTORY_RAW_URL = f"https://raw.githubusercontent.com/{REPO}/main/data/leaderboard_history.csv"
+LEADERBOARD_HISTORY_BLOB_URL = f"https://github.com/{REPO}/blob/main/data/leaderboard_history.csv"
 COMPETITION_URL = "https://explainingmarkets.ai/"
 LEADERBOARD_URL = "https://explainingmarkets.ai/leaderboard"
 
@@ -102,8 +98,7 @@ HOME_STEPS = (
 
 HOME_WHY_LEAD = "Markedet vet allerede at kursen kan svinge mye."
 HOME_WHY_BODY = (
-    "Tenk på en værmelding. Alle vet at det kan bli storm. "
-    "Poengene får du bare for å se noe værmeldingen ikke så."
+    "Tenk på en værmelding. Alle vet at det kan bli storm. Poengene får du bare for å se noe værmeldingen ikke så."
 )
 
 HOME_RULES = (
@@ -121,8 +116,7 @@ HOME_CHART = (
     ChartBar("AI + analyse på forhånd", 0.312),
 )
 HOME_CHART_CAPTION = (
-    "Hvor stor del av kursbevegelsen som blir forklart. "
-    "Kilde: arrangørens måling av 546 rapporter, Q3 2026."
+    "Hvor stor del av kursbevegelsen som blir forklart. Kilde: arrangørens måling av 546 rapporter, Q3 2026."
 )
 
 HOME_TECH_CHIPS = ("Python", "Modal", "FastAPI", "Railway", "LLM", "Webhooks", "pytest", "Cron")

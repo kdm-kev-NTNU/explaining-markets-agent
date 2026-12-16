@@ -25,9 +25,7 @@ def write_timed_archive(path: Path, n: int = 64, seed: int = 4) -> Path:
                 "event_datetime": (start + timedelta(days=i // 2, hours=i % 2)).isoformat(),
                 "focal_assets": [{"identifier_value": ticker}],
                 "event_returns": {ticker: {"car1": rng.gauss(0.0, 0.05)}},
-                "metrics": {
-                    "earnings_surprise": {"surprise": rng.gauss(0.0, 0.01), "surprise_status": "ok"}
-                },
+                "metrics": {"earnings_surprise": {"surprise": rng.gauss(0.0, 0.01), "surprise_status": "ok"}},
                 "disclosure": {
                     "items": [
                         {
@@ -60,7 +58,7 @@ def write_timed_archive(path: Path, n: int = 64, seed: int = 4) -> Path:
                                     "status": "ok",
                                 },
                             },
-                        }
+                        },
                     ]
                 },
             }
