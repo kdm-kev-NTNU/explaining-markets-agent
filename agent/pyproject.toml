@@ -3,7 +3,7 @@ name = "explaining-markets-modal-starter"
 version = "0.1.0b1"
 description = "A minimal Modal starter for the Explaining Markets competition."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = [
     "modal>=0.64",
@@ -13,6 +13,11 @@ dependencies = [
     "pydantic>=2.6",
     # Needed locally so `modal deploy` can read .env via Secret.from_dotenv.
     "python-dotenv>=1.0",
+    # Stacker (research queue 32); keep equal to the pins in modal_app.py.
+    "numpy==2.4.6",
+    "scikit-learn==1.9.1",
+    "lightgbm==4.7.0",
+    "joblib==1.6.0",
 ]
 
 [dependency-groups]

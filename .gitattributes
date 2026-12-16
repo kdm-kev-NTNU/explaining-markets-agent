@@ -1,0 +1,2 @@
+# Trained stacker artefacts: keep byte-identical across platforms
+agent/src/explaining_markets/stacker_model/* -text
