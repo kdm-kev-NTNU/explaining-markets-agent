@@ -68,3 +68,11 @@ def test_verdict_passes_a_clean_run_and_flags_each_failure() -> None:
         ok, flags = readiness.verdict([result])
         assert not ok and any(word in flag for flag in flags), word
     assert readiness.verdict([_clean(trace={"stacker": None, "stacker_weight": 0.0})])[0]  # stacker off on purpose
+
+
+def test_uniform_sample_is_seeded_and_scored_only() -> None:
+    records = [{**_record(i, PREVIEW), "return_status": "ok"} for i in range(50)]
+    records += [{**_record(99, PREVIEW), "return_status": "pending"}, _record(98, ("earnings-preview",))]
+    first = readiness.sample_records(records, n=10, seed=3)
+    assert [r["event_id"] for r in first] == [r["event_id"] for r in readiness.sample_records(records, n=10, seed=3)]
+    assert len(first) == 10 and {"ea_99", "ea_98"}.isdisjoint(r["event_id"] for r in readiness.sample_records(records, 60))

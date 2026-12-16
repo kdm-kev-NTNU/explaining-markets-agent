@@ -100,3 +100,13 @@ def verdict(results: Sequence[Mapping[str, Any]], deadline_s: float = DEADLINE_S
     """(all clean, flags prefixed with the event id)."""
     flags = [f"{r.get('event_id')}: {f}" for r in results for f in flags_for(r, deadline_s)]
     return not flags, flags
+
+
+def sample_records(records: Iterable[Mapping[str, Any]], n: int, seed: int = 0) -> list[dict[str, Any]]:
+    """Uniform seeded sample of scored events with call facts (for paired replay comparisons)."""
+    pool = sorted(
+        (dict(r) for r in records if bundle_kind(r) is not None and r.get("return_status") == "ok"),
+        key=lambda r: str(r.get("event_id")),
+    )
+    random.Random(seed).shuffle(pool)
+    return pool[:n]
