@@ -1110,6 +1110,12 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    først. Cutoff er ukjent, så antagelsen skrives før tolkning. Live blir den
    et strukturert felt i eksisterende prompt, ikke et ekstra kall
    (5-minuttersvinduet). (Damodaran kap. 8–9.)
+   *Tillegg 2026-12-16:* **Forkastet** før kjøring. Engangskostnaden er
+   liten (~4 300 kall, ~$2–13), men forventet gevinst utover LLM-en er
+   0–0,003 ΔR². Kø 22 (embeddings, samme sammenligning facts↔preview) ga
+   ingen gevinst utover stackeren på Q4, og LLM-en gjør allerede
+   sammenligningen (kø 3). Et nytt trial ville også hevet terskelen for
+   resten av loggen, og cutoff-risikoen gjør at bare Q4 kunne telle.
 26. **LightGBM-stacker (3b, Pri 3)**: målet er winsorisert car1
    residualisert mot surprise-rang, regnet i treningsfolden. Features er
    opsjonsstats, kø 20–25 og kø 5-feltene. Hyperparametrene velges med nøstet
