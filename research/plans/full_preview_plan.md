@@ -32,3 +32,19 @@ komprimeringen beholdes.
 - Cutoff for Luna er ukjent; Q4-utfall kan være kjent for modellen. Det rammer begge armer likt,
   så den parvise sammenligningen er mer robust enn nivåene.
 - 200 events oppdager bare effekter over ~0,014.
+
+## Resultat 34A (kjørt 2026-12-16, etter frysing)
+193 felles events. full-preview ΔR² 0,173 mot live 0,154 / 0,160:
+ΔΔR² +0,019 [−0,001, +0,041] mot run1 og +0,013 [−0,007, +0,033] mot run2. Ingen kall feilet,
+maks latens 40 s. Regelen over er **ikke** oppfylt (begge under 0,014 eller intervall gjennom 0).
+
+## Tillegg 2026-12-16: bekreftelsestest 34B (frosset før kjøring)
+34A ga et positivt, men usikkert utslag. Å kjøre flere events og legge dem til 34A ville vært
+optional stopping. 34B er derfor en **ny, uavhengig test** på andre events:
+- **Data:** samme seedede rekkefølge (`sample_records(seed=0)`), events nr. 201–600
+  (`--offset 200 --n 400`), altså 400 Q4-events som ikke var med i 34A.
+- **Armer:** `live.json` og `full-preview.json`, begge `--label confirm`, ellers som 34A.
+- **Regel:** kø 34 går til en live-PR bare hvis ΔΔR² (full-preview − live) på de nye eventene er
+  **over 0,010** (A/A-støygulvet ved ~400 events, 0,014/√2) **og** 95 %-intervallet ligger over 0.
+  Ellers parkeres kø 34, og komprimeringen beholdes.
+- 34A og 34B rapporteres hver for seg; de slås ikke sammen.

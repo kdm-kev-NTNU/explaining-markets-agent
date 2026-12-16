@@ -126,11 +126,12 @@ def load_arm(path: Path) -> dict:
 
 
 @replay_app.local_entrypoint()
-def main(archive: str, arm: str, label: str = "run1", n: int = 200, seed: int = 0) -> None:
+def main(archive: str, arm: str, label: str = "run1", n: int = 200, seed: int = 0, offset: int = 0) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     spec = load_arm(Path(arm))
-    records = readiness.sample_records(readiness.load_records(Path(archive)), n=n, seed=seed)
+    # offset skips the first events of the same seeded order: a later run on new, disjoint events.
+    records = readiness.sample_records(readiness.load_records(Path(archive)), n=offset + n, seed=seed)[offset:]
     quarter = Path(archive).name.split("_")[-1].split(".")[0]
     out = REPO / "data" / "replay" / quarter / f"{spec['name']}__{label}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +149,7 @@ def main(archive: str, arm: str, label: str = "run1", n: int = 200, seed: int = 
                 print(f"  exception: {result!r}"[:200])
                 continue
             failures += bool(result["error"])
-            line = {"arm": spec["name"], "label": label, "seed": seed, **result}
+            line = {"arm": spec["name"], "label": label, "seed": seed, "offset": offset, **result}
             handle.write(json.dumps(line) + "\n")
             handle.flush()
     print(f"done: {out} ({failures} failures)")

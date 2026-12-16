@@ -76,6 +76,7 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
     Trial("26B", "lgbm_stacker_emb", "26A plus embedding cosines and 16 facts-embedding PCA components"),
     Trial("26L", "lgbm_stacker_live", "26A or 26B per frozen rule, without surprise rank (live features only)"),
     Trial("34A", "full_preview", "live agent with the preview passed uncompressed (preview_max_chars 200000)"),
+    Trial("34B", "full_preview_confirm", "34A repeated on 400 new Q4 events (seeded order, events 201-600)"),
 )
 
 
