@@ -55,7 +55,7 @@ items:
   - id: 4
     title: "Surprise-residualisering + novelty-/taler-vekting i 3c"
     area: 3c
-    status: partial
+    status: parked
     rank: 10
     risk: live_prompt
     automation: manual
@@ -67,11 +67,12 @@ items:
     history:
       - {date: 2026-10-09, status: queued, note: "OT-paper + Sidhu: unikt call-innhold og analyst/CFO oppveies"}
       - {date: 2026-10-16, status: partial, note: "prompt-hygiene delvis; Khaybullina: tallfelt > tone"}
+      - {date: 2026-12-16, status: parked, note: "Parkert: lav forventet gevinst utover dagens prompt; agenten ligger allerede på nivå med arrangørens beste baseline på sene Q4-events. Kan testes parvis med replay-runneren (agent/tools/replay_ab.py, ~$1–3 per variant og 200 events) hvis den tas opp igjen."}
 
   - id: 5
     title: "Formålsnøytral to-trinns-ekstraksjon i 3c"
     area: 3c
-    status: partial
+    status: parked
     rank: 11
     risk: live_prompt
     automation: manual
@@ -89,6 +90,7 @@ items:
       - {date: 2026-10-23, status: partial, note: "avviksfelt ikke nivåer; gain/loss-kanonisering"}
       - {date: 2026-11-06, status: partial, note: "Efe: offentlig-info-baseline før nye tekstfeatures"}
       - {date: 2026-12-15, status: partial, note: "Bok-batch: «fra historie til tall» (Damodaran kap. 5–7). Vekst-, margin- og risikofelt fra steg 1 blir features i kø 26; narrativ endring er kø 25."}
+      - {date: 2026-12-16, status: parked, note: "Parkert: feltene ble features i stackeren (kø 26/32); to-trinns-ekstraksjon i prompten ventes å gi lite i tillegg. Kan testes parvis med replay-runneren (agent/tools/replay_ab.py, ~$1–3 per variant og 200 events) hvis den tas opp igjen."}
 
   - id: 6
     title: "Missing-data-grener"
@@ -154,7 +156,7 @@ items:
   - id: 10
     title: "Identitets-ablation (ticker-only arm)"
     area: 3b
-    status: in_progress
+    status: parked
     rank: 7
     risk: offline_analysis
     automation: auto_pr
@@ -169,11 +171,12 @@ items:
       - {date: 2026-11-20, status: queued, note: "Wang: bytt til ticker+dato-arm; avklar Astra-cutoff før tolkning"}
       - {date: 2026-11-25, status: in_progress, note: "Frosset plan og arm-script under research/ablations/. Tre trials. Ingen arkivkjøring. Cutoff ukjent.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/8"}
       - {date: 2026-12-04, status: in_progress, note: "Engelberg 2612.05165: arm B avgrenser ikke tall-lekkasje i arm A. Levy, sitert der, finner at salg+nettoresultat identifiserer >99,9 % av årlige announcements i hans utvalg. Ingen ny arm. Ingen arkivkjøring."}
+      - {date: 2026-12-16, status: parked, note: "Parkert: belyser lekkasje, men flytter ikke scoren. Vintage-forbeholdet står i hver plan (kø 12)."}
 
   - id: 11
     title: "Agreement-vektet felt-ekstraksjon"
     area: 3c
-    status: partial
+    status: parked
     rank: 13
     risk: live_prompt
     automation: manual
@@ -183,6 +186,7 @@ items:
     history:
       - {date: 2026-11-06, status: queued, note: "LENS: to parallelle ekstraksjoner; nedvekt ved uenighet"}
       - {date: 2026-11-25, status: partial, note: "Agreement-vekt på prediksjonsnivå: tilten halveres når parallelle utvalg sprer seg mer enn 0.30. Felt-ekstraksjon venter på kø 5."}
+      - {date: 2026-12-16, status: parked, note: "Parkert: agreement-vekt på prediksjonsnivå er live (combine_samples); felt-ekstraksjonen hang på kø 5, som er parkert. Kan testes parvis med replay-runneren (agent/tools/replay_ab.py, ~$1–3 per variant og 200 events) hvis den tas opp igjen."}
 
   - id: 12
     title: "Valideringshygiene for 3b (frys plan, tell trials)"
@@ -229,7 +233,7 @@ items:
   - id: 14
     title: "Referanseklasse i prompten (ICL)"
     area: 3c
-    status: queued
+    status: parked
     rank: 9
     risk: live_prompt
     automation: manual
@@ -238,6 +242,7 @@ items:
       - {kind: arxiv, ref: "2611.13550"}
     history:
       - {date: 2026-11-13, status: queued, note: "deHaan & Huang: 5–15 vintage-begrensede referanserader"}
+      - {date: 2026-12-16, status: parked, note: "Parkert: referanseklasse-ICL har usikker gevinst når agenten alt er på baselinenivå, og krever vintage-begrensede eksempler. Første kandidat hvis prompten skal forbedres: Kan testes parvis med replay-runneren (agent/tools/replay_ab.py, ~$1–3 per variant og 200 events) hvis den tas opp igjen."}
 
   - id: 15
     title: "Prediksjonsstøy: multi-run + spredningsvakt"
@@ -256,6 +261,7 @@ items:
       - {date: 2026-11-25, status: partial, note: "Multi-run: PREDICTION_SAMPLES (standard 2) parallelle kall, snitt. Kalibrert spredningsterskel trenger en kvartal med logg."}
       - {date: 2026-12-16, status: partial, note: "Varig prediksjonslogg (Modal Volume em-prediction-log, én JSON per aksje: samples, p_llm, stacker, p_final, modell/effort/prompt_sha) erstatter Dict-loggen som kilde; Dict-verdier utløper etter 7 dager uten aktivitet. Q4-spredningen (144 punkter) reddet til data/own_predictions/. Kalibrert terskel kan settes når Q1 har logg."}
       - {date: 2026-12-16, status: partial, note: "Beredskapssjekk (agent/tools/readiness_check.py): 20 Q4-events gjennom live-imaget med ekte Luna-kall, uten innsending. 19/20 rene (maks 29 s, median 14 s, korrelasjon 0,93 med Luna+preview-baseline); 1 av 40 kall avkuttet ved LLM_MAX_TOKENS=3000 (reasoning-tokens teller), så ett sample tapt. Ops-rapport: own_predictions.py --pull --ops (fallback-andel, stacker brukt, sprik, konfigurasjonsdrift)."}
+      - {date: 2026-12-16, status: partial, note: "A/A-replay (agent/tools/replay_ab.py, samme live-oppsett to ganger, 193 Q4-events): ΔΔR² +0,006 [−0,008, +0,019], p 0,21. Støygulv fra LLM-sampling alene ≈ ±0,014 ved n≈200; en prompt-variant må slå dagens med klart mer enn det (eller kjøres på ~800 events for ±0,007)."}
 
   # --- Bok-batch 2026-12-15 (Pri 1–4). Prosa i FORSKNING.md kø 16–30, ---
   # --- frosne skjeletter i research/ablations/book_roadmap_plan.md.     ---
@@ -323,7 +329,7 @@ items:
   - id: 20
     title: "Sentiment-baseline på call facts (negativ kontroll)"
     area: 3b
-    status: partial
+    status: done
     rank: 22
     risk: offline_analysis
     automation: auto_pr
@@ -333,11 +339,12 @@ items:
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 2. Loughran–McDonald netto-tone på facts, uten tilpasning. Forventet svak (kø 4); rapporteres uansett."}
       - {date: 2026-12-16, status: partial, note: "Egen ordliste (ikke LM, lisens). 20A frosset og committet før kjøring; facts finnes i alle fem kvartaler. IKKE svak: ΔR² 0,011–0,032, z 4,8–9,2, β>0 og samme ukefortegn 80–100 % i 2025Q4–2026Q4 → bekreftet 5/5. Men utover arrangørens LLM-baselines bare 0–0,004 (≈0 mot sterkeste): LLM-ene leser tonen. Live-verdi ≈ liten; kandidat som feature i 26A."}
+      - {date: 2026-12-16, status: done, note: "Avsluttet: tonen er bekreftet og bærer stackeren (kø 26/32, live). Ingen egen live-arm."}
 
   - id: 21
     title: "Topic-features: seedede temaer og LDA (guidance, marginer, etterspørsel)"
     area: 3b
-    status: partial
+    status: done
     rank: 23
     risk: offline_analysis
     automation: auto_pr
@@ -348,6 +355,7 @@ items:
       - {date: 2026-12-15, status: queued, note: "Pri 2. 21A seedede ordandeler; 21B LDA tilpasset i purged treningsfold (kø 16). Krever eget research-miljø med scikit-learn."}
       - {date: 2026-12-16, status: in_progress, note: "21A (tone i guidance-setninger) bekreftet 5/5 kvartaler: ΔR² 0,006–0,030, z 3,6–9,6. Ikke sterkere enn 20A unntatt Q4. 21B (LDA→ridge) walk-forward i research/.venv (ml_models.py)."}
       - {date: 2026-12-16, status: partial, note: "21B walk-forward (ml_models_plan.md frosset før kjøring): ΔR² Q1 0,002, Q2 0,002, Q3 0,007, Q4 0,013 → feiler porten (deflatert 0,12 på Q4). LDA-temaene bærer likevel +0,016 klynget MDA i 26A."}
+      - {date: 2026-12-16, status: done, note: "Avsluttet: seedede temaer + LDA er features i stackeren (live). 21B alene feilet porten."}
 
   - id: 22
     title: "Embeddings: facts mot preview og mot forrige kvartal (SEC parkert)"
@@ -366,7 +374,7 @@ items:
   - id: 23
     title: "Størrelse og momentum hentet fra preview"
     area: 3b
-    status: partial
+    status: done
     rank: 21
     risk: offline_analysis
     automation: auto_pr
@@ -378,6 +386,7 @@ items:
       - {date: 2026-12-15, status: queued, note: "Pri 2. Deterministisk uttrekk av markedsverdi og YTD/3m/12m fra preview; ingen ekstern datakilde (vedtak 2026-12-15). Winsoriseres (kø 18)."}
       - {date: 2026-12-15, status: parked, note: "23A (1−rang markedsverdi) og 23B (rang 52-ukersposisjon) frosset og committet før kjøring (9e650c5); YTD for tynt (268/1365). Q3: 23A ΔR²=0,0053, F p=0,0003, Holm 0,0013, men β<0 (store selskaper høyere car1-rang), PBO 0,40, samme ukefortegn 44 % → feiler. car1 = r_i − r_m er ikke størrelsesjustert; effekten svinger med dagens småselskapsavkastning. 23B riktig fortegn (t +2,19) men Holm 0,086 → feiler. Parkert; en snudd 23A er nytt trial for Q4."}
       - {date: 2026-12-16, status: partial, note: "Ut-av-utvalg Q4 (frosset plan, point-in-time previews, n=2828): 23A ΔR²=0,0117, z=6,0, Holm≈0, PBO 0,16, samme ukefortegn 89 %, samme fortegn som Q3 (store > små) → BEKREFTET. Snittrang minste/største tredjedel 0,456/0,529 (Q3: 0,455/0,530). Utover arrangørens LLM-baselines: Q3 ≈0, Q4 0,001–0,003 (t −1,9 til −3,2). 23B ikke bekreftet (Holm 1,0). Live-vei: kø 31."}
+      - {date: 2026-12-16, status: done, note: "Avsluttet: størrelse er feature i stackeren (live); egen tilt (kø 31) avvist for å unngå dobbelttelling."}
 
   - id: 24
     title: "Implied move-skalering: surprise × implied move-rang"
@@ -411,7 +420,7 @@ items:
   - id: 26
     title: "LightGBM-stacker på residualmål"
     area: 3b
-    status: partial
+    status: done
     rank: 26
     risk: offline_analysis
     automation: manual
@@ -422,6 +431,7 @@ items:
       - {date: 2026-12-15, status: queued, note: "Pri 3. Mål = winsorisert car1 residualisert mot surprise i treningsfold; nøstet purged CV. Live krever nytt live_infra-punkt og MODEL_CARD-oppdatering."}
       - {date: 2026-12-16, status: partial, note: "26A walk-forward, frosset før kjøring. Mål = kvartalsrang minus surprise-fit (avgrenset, ingen winsorisering). ΔR² Q1 0,005, Q2 0,009, Q3 0,018, Q4 0,041 (z 11,5); Q4 består porten, Holm<0,05 i Q1–Q3 → BEKREFTET. Utover hver LLM-baseline på Q4: +0,0065–0,0124 (t 4,8–6,4), også mot sterkeste (0,118). Live-vei: kø 32."}
       - {date: 2026-12-16, status: partial, note: "26L (live-features, uten surprise-rang) walk-forward: 0,005 / 0,007 / 0,014 / 0,039 (Q1–Q4, z 3,5–11,1). 26B med embeddings ikke valgt (kø 22)."}
+      - {date: 2026-12-16, status: done, note: "Avsluttet: 26L er live som stacker (kø 32, #16). Retrening på forseglet Q4 vurdert: +2–4 % data, forventet <0,001 ΔR² → ikke gjort."}
 
   - id: 27
     title: "Feature importance: MDA/SFI på purged OOF, SHAP"
@@ -455,7 +465,7 @@ items:
   - id: 29
     title: "Usikkerhet: bayesiansk regresjon/GP → krymping per event"
     area: 3b
-    status: partial
+    status: done
     rank: 28
     risk: offline_analysis
     automation: auto_pr
@@ -465,6 +475,7 @@ items:
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 4. Intervaller teller ikke i ΔR²; heteroskedastisk krymping mot 0,5 gjør. Sammenlign med 0,30-regelen i combine_samples."}
       - {date: 2026-12-16, status: partial, note: "29A (bayesiansk ridge, rang(snitt/sd)) BEKREFTET: Q1 0,013, Q2 0,010, Q3 0,036, Q4 0,039 (z 11,2); utover LLM-baselines +0,004–0,009. Men sd er nær konstant (cv 0,001), så snitt/sd = snitt (diagnose, ΔΔR² 0,0000): verdien er den lineære modellen, ikke usikkerheten. 29B (GP) kollapset til konstant (kjernen gikk til ren støy) → ΔR² 0. Heteroskedastisk usikkerhet krever en varians-/kvantilmodell = nytt trial."}
+      - {date: 2026-12-16, status: done, note: "Avsluttet: 29A sin verdi er den lineære modellen, ikke usikkerheten; 29B kollapset. Heteroskedastisk krymping ikke videreført."}
 
   - id: 30
     title: "Edge-decay-monitor (rullerende FM-ΔR², bruddtest)"
@@ -480,6 +491,7 @@ items:
       - {date: 2026-12-15, status: queued, note: "Pri 4. Ukentlig FM (kø 19) over kvartaler + leaderboard-CSV + egne prediksjoner. Krever logg event_id → prediksjon."}
       - {date: 2026-12-16, status: partial, note: "edge_decay.py over arrangørens LLM-baselines (gemini/openai i alle fem kvartaler). Første frosne regel (4 uker, 3 på rad) ga 96 % falsk alarm i placebo → erstattet med 13 uker, 2 på rad (5 %). Ingen alarm; LLM-ΔR² stabil/økende (gemini 0,048→0,071, openai 0,023→0,051). Rapport: results/edge_decay.md. Egen agent krever egne prediksjoner koblet til utfall (Modal-token mangler lokalt)."}
       - {date: 2026-12-16, status: partial, note: "own_predictions.py (--pull/--score) og edge_decay.py --own kobler egne prediksjoner til utfall. Første egen-måling på 128 reddede Q4-events (30.11–11.12): ΔR² 0,257, likt arrangørens Luna+preview-baseline på samme events (0,254; diff +0,003 [−0,040, +0,045]) og over de øvrige (+0,12–0,18). Lite utvalg; tyder på at leaderboard-gapet (0,056) stammer fra tidligere i kvartalet. Full måling fra første Q1-event."}
+      - {date: 2026-12-16, status: partial, note: "Replay av dagens agent på 193 Q4-events (to kjøringer): LLM-delen ΔR² 0,154/0,160, likt arrangørens Luna+preview-baseline (0,156) og over gemini (0,077) og openai uten preview (0,055). Bekrefter funnet fra de 128 reddede punktene. p_final (0,21) er IKKE gyldig: stackeren er trent på Q4, så eventene er i utvalget. Cutoff for Luna ukjent; nivåene kan være optimistiske."}
 
   - id: 31
     title: "Størrelses-tilt i 3c (fra bekreftet 23A)"
@@ -513,3 +525,4 @@ items:
       - {date: 2026-12-16, status: in_progress, note: "Frosset prosedyre: w=0,1 valgt på Q3-baselines (+0,0004), Q4 ut-av-utvalg +0,0050 (~10 % av egen ΔR²). Modell trent på alle fem kvartaler (n=11255, 18 features), paritet agent↔research: 0 avvik på 2828 events, score ≤5e-9. MODEL_CARD: Hybrid; boosted trees; historically trained ML; ensemble; weighted / learned ensemble (validate_card 0 feil). Merge enten #16 eller #14. Ikke merget: merge deployer.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/16"}
       - {date: 2026-12-16, status: in_progress, note: "Merget i #16 (865190a) 2026-12-16; deploy via automatisering. Gjenstår: bekreft [STACKER]-linjer i Modal-loggen (token mangler lokalt). Av-bryter: STACKER_WEIGHT=0. Forklaringslogging i #17 (kø 28)."}
       - {date: 2026-12-16, status: in_progress, note: "Modal-imaget etter #16/#17 verifisert med en midlertidig funksjon på samme image: modellen lastes (n_train 11255, w 0,1) og gir samme score og top=-forklaring som lokalt. Ingen [STACKER]-linjer ennå fordi Q4-vinduet lukket 15.12 (bare helsesjekker i loggen). Live-bekreftelse ved første Q1-event."}
+      - {date: 2026-12-16, status: in_progress, note: "Parkert idé: velge w på egne LLM-prediksjoner (replay på Q3, validering på Q4) i stedet for baselines. Forventet effekt liten; kan gjøres med replay-runneren. Venter fortsatt på første Q1-event for live-bekreftelse."}
