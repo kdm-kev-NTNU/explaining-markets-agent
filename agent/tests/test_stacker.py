@@ -90,6 +90,27 @@ def test_blend_moves_toward_the_stacker_and_is_bounded(tiny_model) -> None:
     assert stacker.blend(0.7, {}, 0.3) == (0.7, None)
 
 
+def test_contributions_explain_the_score_without_changing_it(tiny_model) -> None:
+    values = stacker.features(_bundle(FACTS_UP))
+    top = stacker.contributions(values)
+    assert len(top) == 3
+    assert [abs(v) for _, v in top] == sorted((abs(v) for _, v in top), reverse=True)
+    assert top[0][0] == "f0"  # tone drives the synthetic target
+    _, booster, _ = stacker._model()
+    full = booster.predict(np.asarray([values]), pred_contrib=True)[0]
+    assert full.sum() == pytest.approx(stacker.score(values), abs=1e-9)
+    p, note = stacker.blend(0.5, _bundle(FACTS_UP), 0.3)
+    assert " top=f0" in note
+    assert p == pytest.approx(0.7 * 0.5 + 0.3 * stacker.percentile(stacker.score(values)))
+
+
+def test_blend_keeps_the_prediction_when_explanation_fails(tiny_model, monkeypatch) -> None:
+    expected, _ = stacker.blend(0.5, _bundle(FACTS_UP), 0.3)
+    monkeypatch.setattr(stacker, "contributions", lambda *_: 1 / 0)
+    p, note = stacker.blend(0.5, _bundle(FACTS_UP), 0.3)
+    assert p == expected and "top=" not in note
+
+
 def test_blend_never_fails_an_event(monkeypatch) -> None:
     monkeypatch.setattr(stacker, "MODEL_DIRS", (Path("/nonexistent"),))
     stacker._model.cache_clear()

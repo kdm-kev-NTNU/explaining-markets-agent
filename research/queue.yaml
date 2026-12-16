@@ -447,6 +447,7 @@ items:
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 3. Logg topp-3 bidrag + reason per event ved siden av spredningsloggen (kø 15). Påvirker ikke prediksjonen."}
       - {date: 2026-12-16, status: partial, note: "Offline: SHAP topp-3 per event for 26A på Q4 (2828 events, results/explanations/, gitignorert). Live-logging venter på kø 32."}
+      - {date: 2026-12-16, status: partial, note: "Live: stacker.contributions() gir topp-3 TreeSHAP-bidrag (LightGBM pred_contrib, ingen ny avhengighet) i [STACKER]-linjen, f.eks. top=lda_0-0.049,tone+0.040,guidance_tone+0.033. ~0,5 ms/event; feil i forklaringen endrer aldri prediksjonen. LLM-reason per event gjenstår."}
 
   - id: 29
     title: "Usikkerhet: bayesiansk regresjon/GP → krymping per event"

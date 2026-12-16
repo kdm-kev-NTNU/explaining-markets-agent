@@ -270,6 +270,19 @@ def score(values: list[float]) -> float:
     return float(booster.predict(np.asarray([values], dtype=float))[0])
 
 
+def contributions(values: list[float], k: int = 3) -> list[tuple[str, float]]:
+    """The k largest feature contributions (TreeSHAP, in raw score units) for one event.
+
+    Logged next to the blend (research queue 28); never feeds the prediction.
+    """
+    import numpy as np
+
+    meta, booster, _ = _model()
+    contrib = booster.predict(np.asarray([values], dtype=float), pred_contrib=True)[0][:-1]
+    ranked = sorted(zip(meta["features"], contrib), key=lambda item: abs(item[1]), reverse=True)
+    return [(name, float(value)) for name, value in ranked[:k]]
+
+
 def percentile(raw: float) -> float:
     import numpy as np
 
@@ -292,8 +305,14 @@ def blend(p: float, bundle: object, weight: float) -> tuple[float, str | None]:
     if not any(fact.strip() for fact in facts_list(_items(bundle).get(FACTS_ID))):
         return p, None  # every training event had call facts; do not extrapolate
     try:
-        s = percentile(score(features(bundle)))
+        values = features(bundle)
+        s = percentile(score(values))
     except Exception as exc:  # never let the stacker cost an event
         return p, f"skipped ({type(exc).__name__}: {exc})"
     blended = min(1.0, max(0.0, (1.0 - weight) * p + weight * s))
-    return blended, f"stacker={s:.3f} w={weight:.2f} {p:.3f}→{blended:.3f}"
+    note = f"stacker={s:.3f} w={weight:.2f} {p:.3f}→{blended:.3f}"
+    try:
+        note += " top=" + ",".join(f"{name}{value:+.3f}" for name, value in contributions(values))
+    except Exception:  # explanation is logging only
+        pass
+    return blended, note
