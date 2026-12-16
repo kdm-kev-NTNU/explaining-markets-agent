@@ -395,7 +395,7 @@ items:
   - id: 25
     title: "Narrativ endring: facts bryter, endrer eller bekrefter preview-tesen"
     area: 3b
-    status: queued
+    status: rejected
     rank: 24
     risk: offline_analysis
     automation: manual
@@ -404,6 +404,7 @@ items:
       - {kind: book, ref: "Damodaran (2017) Narrative and Numbers, kap. 8–9"}
     history:
       - {date: 2026-12-15, status: queued, note: "Pri 3. LLM-klassifisering offline på events med preview; manual pga. LLM-kostnad og ukjent cutoff. Live som strukturert felt i eksisterende prompt, ikke ekstra kall."}
+      - {date: 2026-12-16, status: rejected, note: "Forkastet før kjøring (brukerens beslutning). Kostnad ~4 300 kall (~$2–13), forventet gevinst utover LLM 0–0,003; kø 22 (facts↔preview-embeddings) ga ingen gevinst utover stackeren på Q4, og LLM-en sammenligner allerede facts med preview (kø 3). Ikke i FROZEN_TRIALS."}
 
   - id: 26
     title: "LightGBM-stacker på residualmål"
@@ -508,3 +509,4 @@ items:
       - {date: 2026-12-16, status: queued, note: "26A tilfører +0,007–0,012 ΔR² utover hver LLM-baseline på Q4 (12–24 % av egen ΔR² 0,052). Live krever: modellartefakt (LightGBM + LDA + ordlister) i Modal-imaget, features beregnet i 5-min-vinduet uten surprise-rang (ikke i live-bundlen; MDA +0,003), blandevekt LLM/stacker valgt etter frosset prosedyre på Q3-baselines og validert på Q4, ny MODEL_CARD-klassifisering (historically trained ML; weighted / learned ensemble). Erstatter kø 31 hvis den deployes."}
       - {date: 2026-12-16, status: in_progress, note: "Frosset prosedyre: w=0,1 valgt på Q3-baselines (+0,0004), Q4 ut-av-utvalg +0,0050 (~10 % av egen ΔR²). Modell trent på alle fem kvartaler (n=11255, 18 features), paritet agent↔research: 0 avvik på 2828 events, score ≤5e-9. MODEL_CARD: Hybrid; boosted trees; historically trained ML; ensemble; weighted / learned ensemble (validate_card 0 feil). Merge enten #16 eller #14. Ikke merget: merge deployer.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/16"}
       - {date: 2026-12-16, status: in_progress, note: "Merget i #16 (865190a) 2026-12-16; deploy via automatisering. Gjenstår: bekreft [STACKER]-linjer i Modal-loggen (token mangler lokalt). Av-bryter: STACKER_WEIGHT=0. Forklaringslogging i #17 (kø 28)."}
+      - {date: 2026-12-16, status: in_progress, note: "Modal-imaget etter #16/#17 verifisert med en midlertidig funksjon på samme image: modellen lastes (n_train 11255, w 0,1) og gir samme score og top=-forklaring som lokalt. Ingen [STACKER]-linjer ennå fordi Q4-vinduet lukket 15.12 (bare helsesjekker i loggen). Live-bekreftelse ved første Q1-event."}
