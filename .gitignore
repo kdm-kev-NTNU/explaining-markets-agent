@@ -32,3 +32,4 @@ venv/
 # Research: derived per-archive prediction cache (queue 17) and ML venv
 research/ablations/results/predictions/
 research/ablations/results/explanations/
+data/embeddings/
