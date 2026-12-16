@@ -1,9 +1,0 @@
-# Research-only ML environment for queue 21, 26, 27, 29 (not used by agent/ or web/).
-# Setup: uv venv research/.venv --python 3.11 && uv pip install --python research/.venv -r research/requirements-ml.txt
-numpy>=1.26
-scikit-learn>=1.4
-lightgbm>=4.3
-shap>=0.45
-pytest>=8.3
-openai>=1.40
-python-dotenv>=1.0

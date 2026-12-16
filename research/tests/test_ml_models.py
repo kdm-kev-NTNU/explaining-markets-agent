@@ -1,26 +1,18 @@
-"""Queue 21B/26/27/28/29 walk-forward models. Run with research/.venv:
-
-    research/.venv/Scripts/python -m pytest research/tests -q
-"""
+"""Queue 21B/26/27/28/29 walk-forward models (needs the `ml` extra)."""
 
 from __future__ import annotations
 
 import gzip
 import json
 import random
-import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-ABLATIONS = Path(__file__).resolve().parents[1] / "ablations"
-if str(ABLATIONS) not in sys.path:
-    sys.path.insert(0, str(ABLATIONS))
-
-import ml_models as ml
-import trial_ledger as ledger
+from em_research import ml_models as ml
+from em_research import trial_ledger as ledger
 
 WORDS_UP = ["Revenue grew and beat estimates on strong demand.", "The company raised guidance."]
 WORDS_DOWN = ["Revenue declined on weak demand.", "The company lowered guidance on headwinds."]

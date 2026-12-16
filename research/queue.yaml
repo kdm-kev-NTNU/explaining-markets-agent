@@ -264,7 +264,7 @@ items:
       - {date: 2026-12-16, status: partial, note: "A/A-replay (agent/tools/replay_ab.py, samme live-oppsett to ganger, 193 Q4-events): ΔΔR² +0,006 [−0,008, +0,019], p 0,21. Støygulv fra LLM-sampling alene ≈ ±0,014 ved n≈200; en prompt-variant må slå dagens med klart mer enn det (eller kjøres på ~800 events for ±0,007)."}
 
   # --- Bok-batch 2026-12-15 (Pri 1–4). Prosa i FORSKNING.md kø 16–30, ---
-  # --- frosne skjeletter i research/ablations/book_roadmap_plan.md.     ---
+  # --- frosne skjeletter i research/plans/book_roadmap_plan.md.         ---
 
   - id: 16
     title: "Purged k-fold + embargo for 3b"

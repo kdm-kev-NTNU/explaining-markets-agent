@@ -695,7 +695,7 @@ under «Plattform-endringer» 2026-10-08 (2) og ny kø-item 4.
 > dette systemet: en zero-shot-LLM som rangerer car1, skåret med ΔR² utover
 > surprise. Pri 1 (kø 16–19) er grunnmuren og er bygget offline. Pri 2–4
 > (kø 20–30) står i kø med frosne skjeletter i
-> `research/ablations/book_roadmap_plan.md`. Tilpasninger: (a) skåringsmålet
+> `research/plans/book_roadmap_plan.md`. Tilpasninger: (a) skåringsmålet
 > er rang av rå car1 og winsoriseres aldri; (b) treningsmål i CV regnes fra
 > treningsfolden, ellers lekker kvartalsrangen; (c) prediksjonsintervaller
 > teller ikke i ΔR², bare krymping per event gjør; (d) størrelse og momentum
@@ -992,7 +992,7 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    (Jansen kap. 15.)
    *Tillegg 2026-12-16:* 21A (tone i guidance-setninger) er bekreftet 5 av 5:
    ΔR² 0,006–0,030 og z 3,6–9,6. Den er sterkere enn 20A bare på Q4. 21B (LDA
-   → ridge, walk-forward) kjøres i `research/.venv`. Se tillegget til kø 26.
+   → ridge, walk-forward) kjøres med `uv sync --extra ml` i `research/`. Se tillegget til kø 26.
 22. **Embeddings og tone-endring (3b, Pri 2)**: 22A cosinusavstand mellom
    facts og preview i samme event, altså hva som skjedde mot hva som var
    ventet. Den finnes allerede i Q3. 22B måler mot samme tickers forrige

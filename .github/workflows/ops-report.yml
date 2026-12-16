@@ -47,16 +47,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Installer Modal-klient
+      - name: Installer Modal-klient og research-pakken
         if: steps.secrets.outputs.ready == 'true'
-        run: pip install "modal==1.4.3"
+        run: pip install "modal==1.4.3" -e research
 
       - name: Ops-rapport (siste to døgn)
         if: steps.secrets.outputs.ready == 'true'
         run: |
           since="$(date -u -d '1 day ago' +%Y-%m-%d)"
           status=0
-          python research/ablations/own_predictions.py --pull --ops --since "$since" > report.txt 2>&1 || status=$?
+          python -m em_research.own_predictions --pull --ops --since "$since" > report.txt 2>&1 || status=$?
           cat report.txt
           { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
