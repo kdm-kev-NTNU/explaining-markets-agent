@@ -190,7 +190,16 @@ def _compress_preview(text: str, budget: int = PREVIEW_MAX_CHARS) -> str:
 
 
 def predict(event: dict) -> list[dict]:
-    """Return predictions for one Explaining Markets event.
+    """Return predictions for one Explaining Markets event (see `predict_with_trace`)."""
+    return predict_with_trace(event)[0]
+
+
+def predict_with_trace(event: dict) -> tuple[list[dict], list[dict]]:
+    """Return predictions for one Explaining Markets event, and one trace per asset.
+
+    The trace records what went into each submitted number (LLM samples, their
+    average, the stacker's part, the path taken) for the prediction log. It
+    never changes the predictions.
 
     `event` is the verified webhook payload. Useful fields:
       event["event_type"]          e.g. "EARNINGS_RELEASE"
@@ -219,19 +228,21 @@ def predict(event: dict) -> list[dict]:
     # per asset, not per event. Today every event carries a single asset; if
     # that changes and you need several, run them concurrently rather than
     # raising the timeout.
-    return [
-        {
-            "identifier_value": asset["identifier_value"],
-            "predicted_percentile": _predict_one(
-                ticker=asset["identifier_value"],
-                event_type=event.get("event_type", ""),
-                materials=materials,
-                option_signal=option_signal,
-                bundle=bundle,
-            ),
-        }
-        for asset in event.get("focal_assets", [])
-    ]
+    predictions: list[dict] = []
+    traces: list[dict] = []
+    for asset in event.get("focal_assets", []):
+        trace: dict = {"ticker": asset["identifier_value"]}
+        p = _predict_one(
+            ticker=asset["identifier_value"],
+            event_type=event.get("event_type", ""),
+            materials=materials,
+            option_signal=option_signal,
+            bundle=bundle,
+            trace=trace,
+        )
+        predictions.append({"identifier_value": asset["identifier_value"], "predicted_percentile": p})
+        traces.append(trace)
+    return predictions, traces
 
 
 # ---------------------------------------------------------------- materials ---
@@ -612,7 +623,8 @@ def combine_samples(samples: list[float]) -> float | None:
     return mean
 
 
-def _sample_llm(*, ticker: str, event_type: str, materials: str, option_signal: str) -> float | None:
+def _sample_llm(*, ticker: str, event_type: str, materials: str, option_signal: str,
+                trace: dict | None = None) -> float | None:
     """`prediction_samples()` parallel `_ask_llm` calls; failed samples are dropped."""
     n = prediction_samples()
 
@@ -628,6 +640,10 @@ def _sample_llm(*, ticker: str, event_type: str, materials: str, option_signal: 
     with ThreadPoolExecutor(max_workers=n) as pool:
         samples = [p for p in pool.map(one, range(n)) if p is not None]
     p = combine_samples(samples)
+    if trace is not None:
+        trace["n_samples"] = n
+        trace["samples"] = samples
+        trace["p_llm"] = p
     if n > 1 and samples:
         print(
             f"[INFO] LLM samples for {ticker}: "
@@ -637,28 +653,42 @@ def _sample_llm(*, ticker: str, event_type: str, materials: str, option_signal: 
     return p
 
 
-def _stacker_blend(p: float, bundle: dict | None, ticker: str) -> float:
+def _stacker_blend(p: float, bundle: dict | None, ticker: str, trace: dict | None = None) -> float:
     """Blend the LLM average with the archive-trained stacker (research queue 32)."""
-    blended, note = stacker.blend(p, bundle or {}, stacker_weight(stacker.default_weight()))
+    weight = stacker_weight(stacker.default_weight())
+    blended, info = stacker.blend_details(p, bundle or {}, weight)
+    note = stacker.note_of(p, blended, info)
     if note:
         print(f"[STACKER] {ticker}: {note}")
+    if trace is not None:
+        trace["stacker_weight"] = weight
+        trace["stacker"] = info
     return blended
 
 
 def _predict_one(*, ticker: str, event_type: str, materials: str, option_signal: str,
-                 bundle: dict | None = None) -> float:
+                 bundle: dict | None = None, trace: dict | None = None) -> float:
+    """One asset's percentile. `trace`, when given, is filled for the prediction log."""
+    trace = {} if trace is None else trace
     if event_type == "TEST":
+        trace.update(source="test", p_final=0.5)
         return 0.5  # portal test deliveries: neutral, never scored
 
-    p = _sample_llm(ticker=ticker, event_type=event_type, materials=materials, option_signal=option_signal)
+    source = "llm"
+    p = _sample_llm(
+        ticker=ticker, event_type=event_type, materials=materials, option_signal=option_signal, trace=trace
+    )
     if p is not None:
-        p = _stacker_blend(p, bundle, ticker)
+        p = _stacker_blend(p, bundle, ticker, trace)
 
     if p is None:
+        source = "option_fallback"
         p = _option_fallback(bundle or {})
         if p is not None:
             print(f"[WARN] Using option-stats fallback for {ticker}: {p:.3f}")
     if p is None:
+        source = "neutral"
         print(f"[WARN] No signals — submitting 0.5 for {ticker} (avoids imputation; ΔR² contribution 0)")
         p = 0.5
+    trace.update(source=source, p_final=p)
     return p
