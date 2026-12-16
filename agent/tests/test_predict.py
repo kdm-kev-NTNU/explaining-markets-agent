@@ -325,7 +325,7 @@ def test_reasoning_effort_is_a_separate_first_form(monkeypatch) -> None:
     monkeypatch.setenv("OPENAI_REASONING_EFFORT", "max")
     sets = predict_module._completion_param_sets()
     assert sets[0] == {
-        "max_completion_tokens": predict_module.LLM_MAX_TOKENS,
+        "max_completion_tokens": predict_module.LLM_MAX_REASONING_TOKENS,
         "reasoning_effort": "max",
     }
     assert "temperature" not in sets[0]
@@ -375,8 +375,10 @@ def test_ask_llm_sends_luna_max_without_temperature(monkeypatch) -> None:
     sent = client.completions.calls[0]
     assert sent["model"] == "gpt-6-luna"
     assert sent["reasoning_effort"] == "max"
-    assert sent["max_completion_tokens"] == predict_module.LLM_MAX_TOKENS
+    assert sent["max_completion_tokens"] == predict_module.LLM_MAX_REASONING_TOKENS
     assert "temperature" not in sent
+    # Reasoning tokens count against the cap: Luna xhigh used ~3 750 on Q4 replays.
+    assert predict_module.LLM_MAX_REASONING_TOKENS >= 3 * 3750 > predict_module.LLM_MAX_TOKENS
 
 
 def test_truncated_output_is_logged(monkeypatch, capsys) -> None:
