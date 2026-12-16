@@ -100,8 +100,10 @@ def ops_report(records: list[dict]) -> tuple[list[str], list[str]]:
     by_day: dict[str, list[dict]] = {}
     for record in records:
         by_day.setdefault(str(record.get("accepted_at") or "?")[:10], []).append(record)
-    lines = ["| Dag | n | llm | fallback | nøytral | stacker brukt | sprik > 0,30 | konfig |",
-             "|---|---|---|---|---|---|---|---|"]
+    lines = [
+        "| Dag | n | llm | fallback | nøytral | stacker brukt | sprik > 0,30 | konfig |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     flags: list[str] = []
     for day in sorted(by_day):
         rows = by_day[day]
@@ -111,8 +113,11 @@ def ops_report(records: list[dict]) -> tuple[list[str], list[str]]:
         llm_rows = [r for r in rows if r.get("source") == "llm"]
         weighted = [r for r in llm_rows if (r.get("stacker_weight") or 0) > 0]
         applied = [r for r in weighted if isinstance(r.get("stacker"), dict) and "skipped" not in r["stacker"]]
-        spread = [r for r in llm_rows if len(r.get("samples") or []) > 1
-                  and max(r["samples"]) - min(r["samples"]) > DISAGREEMENT_SPREAD]
+        spread = [
+            r
+            for r in llm_rows
+            if len(r.get("samples") or []) > 1 and max(r["samples"]) - min(r["samples"]) > DISAGREEMENT_SPREAD
+        ]
         configs = {tuple(r.get(f) for f in CONFIG_FIELDS) for r in rows}
         lines.append(
             f"| {day} | {n} | {len(llm_rows)} | {fallback} | {neutral} | {len(applied)}/{len(weighted)} | "
@@ -134,8 +139,12 @@ def score(archive_path: Path, own: Predictions, *, n_boot: int = 2000) -> list[s
     rows = archive_mod.load_rows(archive_path)
     y, surprise, rows = archive_mod.with_percentiles(rows)
     index = {(r.event_id, r.ticker): i for i, r in enumerate(rows)}
-    lines = [f"Arkiv: {archive_path.name}, {len(rows)} events med utfall.", "",
-             "| Modell | Logget | Med utfall | ΔR² |", "|---|---|---|---|"]
+    lines = [
+        f"Arkiv: {archive_path.name}, {len(rows)} events med utfall.",
+        "",
+        "| Modell | Logget | Med utfall | ΔR² |",
+        "|---|---|---|---|",
+    ]
     for model in sorted(own):
         matched = [index[key] for key in own[model] if key in index]
         keys = [(rows[i].event_id, rows[i].ticker) for i in matched]
@@ -149,12 +158,18 @@ def score(archive_path: Path, own: Predictions, *, n_boot: int = 2000) -> list[s
     if len(shared) >= MIN_EVENTS:
         keys = [(rows[i].event_id, rows[i].ticker) for i in shared]
         contrast = hygiene.paired_delta_delta(
-            [y[i] for i in shared], [surprise[i] for i in shared],
-            [final[k] for k in keys], [llm[k] for k in keys], n_boot=n_boot,
+            [y[i] for i in shared],
+            [surprise[i] for i in shared],
+            [final[k] for k in keys],
+            [llm[k] for k in keys],
+            n_boot=n_boot,
         )
-        lines += ["", f"Stackerens gevinst (own/final − own/llm, n={contrast.n}): "
-                  f"ΔΔR² {contrast.delta_delta:+.4f} [{contrast.ci_low:+.4f}, {contrast.ci_high:+.4f}], "
-                  f"p {contrast.p_value:.3f}."]
+        lines += [
+            "",
+            f"Stackerens gevinst (own/final − own/llm, n={contrast.n}): "
+            f"ΔΔR² {contrast.delta_delta:+.4f} [{contrast.ci_low:+.4f}, {contrast.ci_high:+.4f}], "
+            f"p {contrast.p_value:.3f}.",
+        ]
     return lines
 
 

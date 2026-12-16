@@ -106,8 +106,7 @@ def main(archive: str, n: int = 20, seed: int = 0) -> None:
     payloads = [{key: r.get(key) for key in keep} for r in records]  # no outcomes leave this machine
     results = list(replay.map(payloads, order_outputs=True, return_exceptions=True))
     results = [
-        r if isinstance(r, dict) else {"event_id": p["event_id"], "error": repr(r)}
-        for p, r in zip(payloads, results)
+        r if isinstance(r, dict) else {"event_id": p["event_id"], "error": repr(r)} for p, r in zip(payloads, results)
     ]
     ok, flags = readiness.verdict(results)
 

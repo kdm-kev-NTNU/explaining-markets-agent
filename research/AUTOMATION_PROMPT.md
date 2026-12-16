@@ -29,7 +29,7 @@ Du kjører i explaining-markets-agent.
 
 3. live_prompt og live_infra skal implementeres, ikke hoppes over.
    Da er endring i agent/predict.py, SYSTEM_PROMPT og Modal-webhook lov
-   når punktet krever det. Behold scoring-kontrakten i APPROACH.md.
+   når punktet krever det. Behold scoring-kontrakten i docs/APPROACH.md.
    Ikke kall OpenAI. Ikke kjør arkiv-prediksjoner. Ikke publiser model card i portalen.
 
 4. Lag branch auto/queue-<id>.

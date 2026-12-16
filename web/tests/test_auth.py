@@ -46,9 +46,7 @@ def test_session_token_tampered(settings: AdminSettings) -> None:
     assert read_session_token(settings, token + "x") is False
 
 
-def test_session_token_expired(
-    settings: AdminSettings, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_session_token_expired(settings: AdminSettings, monkeypatch: pytest.MonkeyPatch) -> None:
     token = create_session_token(settings)
     issued_at = time.time()
     monkeypatch.setattr(time, "time", lambda: issued_at + 100_000)

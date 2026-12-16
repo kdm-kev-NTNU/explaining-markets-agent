@@ -36,7 +36,9 @@ def test_runs_are_scored_on_shared_llm_events(tmp_path: Path) -> None:
     y, surprise, rows = archive_mod.with_percentiles(rows)
     keys = [(r.event_id, r.ticker) for r in rows][5:]
     idx = {(r.event_id, r.ticker): i for i, r in enumerate(rows)}
-    expected = hygiene.delta_r_squared([y[idx[k]] for k in keys], [surprise[idx[k]] for k in keys], [runs[0][1][k] for k in keys])
+    expected = hygiene.delta_r_squared(
+        [y[idx[k]] for k in keys], [surprise[idx[k]] for k in keys], [runs[0][1][k] for k in keys]
+    )
     assert any(line.startswith(f"| live__run1 | {expected:.4f}") for line in lines)
     second = next(line for line in lines if line.startswith("| live__run2"))
     assert "| +" in second  # the stronger run beats the reference

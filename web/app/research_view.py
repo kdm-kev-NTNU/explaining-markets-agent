@@ -164,9 +164,7 @@ def _week_id(heading: str) -> str:
 
 
 def _queue_card(item: QueueItem, papers_by_arxiv: dict[str, Paper]) -> QueueCard:
-    linked = tuple(
-        papers_by_arxiv[ref] for ref in item.arxiv_refs if ref in papers_by_arxiv
-    )
+    linked = tuple(papers_by_arxiv[ref] for ref in item.arxiv_refs if ref in papers_by_arxiv)
     return QueueCard(
         item=item,
         status_label=STATUS_LABELS.get(item.status, item.status),
@@ -288,9 +286,7 @@ def build_research_view(
         queue_queued=sum(1 for i in queue.items if i.status == "queued") if queue else 0,
         queue_partial=sum(1 for i in queue.items if i.status == "partial") if queue else 0,
         queue_done=sum(1 for i in queue.items if i.status == "done") if queue else 0,
-        queue_in_progress=(
-            sum(1 for i in queue.items if i.status == "in_progress") if queue else 0
-        ),
+        queue_in_progress=(sum(1 for i in queue.items if i.status == "in_progress") if queue else 0),
         next_auto_pr_id=next_auto.id if next_auto else None,
     )
 

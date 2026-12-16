@@ -29,9 +29,7 @@ def test_small_periods_merge_into_a_neighbour() -> None:
     labels = fm.assign_periods(times, "week", min_n=30)
     assert len(set(labels)) == 2
     assert labels[40] == labels[0]  # the 5-row week joined the previous one
-    leading = [MONDAY + timedelta(hours=i) for i in range(5)] + [
-        MONDAY + timedelta(days=7, hours=i) for i in range(40)
-    ]
+    leading = [MONDAY + timedelta(hours=i) for i in range(5)] + [MONDAY + timedelta(days=7, hours=i) for i in range(40)]
     assert len(set(fm.assign_periods(leading, "week", min_n=30))) == 1
 
 

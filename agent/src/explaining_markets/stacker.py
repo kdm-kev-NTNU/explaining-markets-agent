@@ -113,9 +113,15 @@ PRICE_SLACK = 0.15
 _NUM = r"\$\s?(\d[\d,]*(?:\.\d+)?)"
 _DASH = r"(?:–|—|-|‑|‐|to)"
 _UNITS = {
-    "trillion": 1e12, "tn": 1e12, "t": 1e12,
-    "billion": 1e9, "bn": 1e9, "b": 1e9,
-    "million": 1e6, "mn": 1e6, "m": 1e6,
+    "trillion": 1e12,
+    "tn": 1e12,
+    "t": 1e12,
+    "billion": 1e9,
+    "bn": 1e9,
+    "b": 1e9,
+    "million": 1e6,
+    "mn": 1e6,
+    "m": 1e6,
 }
 _CAP_WORD = r"(?:market\s+cap(?:italization|italisation)?|mkt\.?\s*cap)"
 _UNIT = r"(trillion|billion|million|tn|bn|mn|T|B|M)\b"
@@ -131,8 +137,7 @@ _RANGE_RE = re.compile(
 )
 _PRICE_RE = re.compile(
     r"(?:last\s+price|share\s+price|stock\s+price|price(?!\s*targets?)|stock|closed\s+at|close"
-    r"|enters\s+the\s+print\s+at|trad(?:es|ing)\s+at)[^$\n]{0,15}?"
-    + _NUM,
+    r"|enters\s+the\s+print\s+at|trad(?:es|ing)\s+at)[^$\n]{0,15}?" + _NUM,
     re.IGNORECASE,
 )
 

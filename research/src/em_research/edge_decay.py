@@ -96,7 +96,9 @@ def quarter_edge(
     return out
 
 
-def rolling_alarm(values: Sequence[float], window: int = WINDOW, consecutive: int = CONSECUTIVE) -> tuple[list[tuple[float, float]], bool]:
+def rolling_alarm(
+    values: Sequence[float], window: int = WINDOW, consecutive: int = CONSECUTIVE
+) -> tuple[list[tuple[float, float]], bool]:
     """Rolling (mean, half-width of 95 % interval); alarm when the interval covers 0 `consecutive` times in a row."""
     windows: list[tuple[float, float]] = []
     run = 0
@@ -157,9 +159,7 @@ def leaderboard_summary(path: Path) -> list[str]:
     ]
 
 
-def report(
-    archive_dir: Path, leaderboard: Path, own: Path | None = None
-) -> tuple[list[str], dict[str, bool]]:
+def report(archive_dir: Path, leaderboard: Path, own: Path | None = None) -> tuple[list[str], dict[str, bool]]:
     by_model: dict[str, list[QuarterEdge]] = {}
     extra = None
     if own is not None:

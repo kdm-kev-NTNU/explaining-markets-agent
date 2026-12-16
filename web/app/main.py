@@ -229,11 +229,7 @@ def forskning_page(
         ctx["digest"] = digest
         ctx["weeks"] = digest.weeks if digest.parse_ok else ()
         queue = queue_result.value if isinstance(queue_result, Available) else None
-        queue_warning = None if isinstance(queue_result, Available) else (
-            f"Kunne ikke hente kø: {queue_result.reason}"
-        )
+        queue_warning = None if isinstance(queue_result, Available) else (f"Kunne ikke hente kø: {queue_result.reason}")
         if digest.parse_ok:
-            ctx["view"] = build_research_view(
-                digest, queue, filters, queue_warning=queue_warning
-            )
+            ctx["view"] = build_research_view(digest, queue, filters, queue_warning=queue_warning)
     return templates.TemplateResponse(request, "forskning.html", ctx)

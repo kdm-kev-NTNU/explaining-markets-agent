@@ -46,16 +46,15 @@ def combine_samples(samples: list[float]) -> float | None:
     return mean
 
 
-def sample_llm(*, ticker: str, event_type: str, materials: str, option_signal: str,
-                trace: dict | None = None) -> float | None:
+def sample_llm(
+    *, ticker: str, event_type: str, materials: str, option_signal: str, trace: dict | None = None
+) -> float | None:
     """`prediction_samples()` parallel `ask_llm` calls; failed samples are dropped."""
     n = prediction_samples()
 
     def one(_: int) -> float | None:
         try:
-            return llm.ask_llm(
-                ticker=ticker, event_type=event_type, materials=materials, option_signal=option_signal
-            )
+            return llm.ask_llm(ticker=ticker, event_type=event_type, materials=materials, option_signal=option_signal)
         except Exception as exc:
             print(f"[WARN] LLM call failed for {ticker}: {exc}")
             return None
@@ -68,11 +67,7 @@ def sample_llm(*, ticker: str, event_type: str, materials: str, option_signal: s
         trace["samples"] = samples
         trace["p_llm"] = p
     if n > 1 and samples:
-        print(
-            f"[INFO] LLM samples for {ticker}: "
-            + ", ".join(f"{s:.3f}" for s in samples)
-            + f" → {p:.3f}"
-        )
+        print(f"[INFO] LLM samples for {ticker}: " + ", ".join(f"{s:.3f}" for s in samples) + f" → {p:.3f}")
     return p
 
 
@@ -89,8 +84,15 @@ def stacker_blend(p: float, bundle: dict | None, ticker: str, trace: dict | None
     return blended
 
 
-def predict_one(*, ticker: str, event_type: str, materials: str, option_signal: str,
-                 bundle: dict | None = None, trace: dict | None = None) -> float:
+def predict_one(
+    *,
+    ticker: str,
+    event_type: str,
+    materials: str,
+    option_signal: str,
+    bundle: dict | None = None,
+    trace: dict | None = None,
+) -> float:
     """One asset's percentile. `trace`, when given, is filled for the prediction log."""
     trace = {} if trace is None else trace
     if event_type == "TEST":
@@ -98,9 +100,7 @@ def predict_one(*, ticker: str, event_type: str, materials: str, option_signal: 
         return 0.5  # portal test deliveries: neutral, never scored
 
     source = "llm"
-    p = sample_llm(
-        ticker=ticker, event_type=event_type, materials=materials, option_signal=option_signal, trace=trace
-    )
+    p = sample_llm(ticker=ticker, event_type=event_type, materials=materials, option_signal=option_signal, trace=trace)
     if p is not None:
         p = stacker_blend(p, bundle, ticker, trace)
 

@@ -137,10 +137,7 @@ def test_fetch_rank_history_and_forskning_shows_panel(admin_env: None) -> None:
         if path.endswith("FORSKNING.md"):
             return httpx.Response(
                 200,
-                text=(
-                    "## Ukentlige funn\n\n### Uke 2026-W50 (10. des 2026)\n\n"
-                    "0 beholdt, 0 forkastet.\n"
-                ),
+                text=("## Ukentlige funn\n\n### Uke 2026-W50 (10. des 2026)\n\n0 beholdt, 0 forkastet.\n"),
             )
         if path.endswith("queue.yaml"):
             return httpx.Response(

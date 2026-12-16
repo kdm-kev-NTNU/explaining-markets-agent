@@ -230,7 +230,9 @@ def main(argv: list[str] | None = None) -> int:
     p_add.add_argument("--added", required=True, help="ISO week, e.g. 2026-W48")
     p_add.add_argument("--note", required=True)
     p_add.add_argument("--arxiv", action="append", default=[], help="Repeatable arXiv id")
-    p_add.add_argument("--status", default="queued", choices=["queued", "in_progress", "partial", "done", "parked", "rejected"])
+    p_add.add_argument(
+        "--status", default="queued", choices=["queued", "in_progress", "partial", "done", "parked", "rejected"]
+    )
     p_add.add_argument("--id", type=int, default=None)
     p_add.add_argument("--rank", type=int, default=None)
     p_add.add_argument("--due", default=None)

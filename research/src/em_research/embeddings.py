@@ -70,7 +70,7 @@ def embed_texts(client, texts: Sequence[str]) -> tuple[np.ndarray, int]:
                 if attempt == 4:
                     raise
                 print(f"[retry] batch {start}: {exc}", file=sys.stderr)
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
         for item in response.data:
             out[start + item.index] = np.asarray(item.embedding, dtype=np.float32)
         tokens += response.usage.total_tokens
@@ -89,7 +89,9 @@ def build_cache(archive_dir: Path, quarter: str, client=None, cache_dir: Path = 
     facts_ids = [e for e in event_ids if e in facts]
     prev_ids = [e for e in event_ids if e in previews]
     facts_vecs, t1 = embed_texts(client, [" ".join(facts[e]) for e in facts_ids])
-    prev_vecs, t2 = embed_texts(client, [previews[e] for e in prev_ids]) if prev_ids else (np.zeros((0, DIM), np.float32), 0)
+    prev_vecs, t2 = (
+        embed_texts(client, [previews[e] for e in prev_ids]) if prev_ids else (np.zeros((0, DIM), np.float32), 0)
+    )
     cache_dir.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         target,
@@ -183,7 +185,9 @@ def main(argv: list[str] | None = None) -> int:
             preds["22A"] = _rank_or_missing(a)
         if any(v is not None for v in b):
             preds["22B"] = _rank_or_missing(b)
-        print(f"archive={path.name} with_preview_cos={sum(v is not None for v in a)} with_prior_cos={sum(v is not None for v in b)}")
+        print(
+            f"archive={path.name} with_preview_cos={sum(v is not None for v in a)} with_prior_cos={sum(v is not None for v in b)}"
+        )
         if not preds:
             continue
         ledger.run_and_record(

@@ -1,4 +1,5 @@
 """Kontrakttester for parse_forskning — fanger formatendringer i FORSKNING.md."""
+
 from __future__ import annotations
 
 from pathlib import Path

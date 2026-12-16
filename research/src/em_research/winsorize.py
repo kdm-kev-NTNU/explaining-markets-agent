@@ -112,9 +112,7 @@ def winsorize_by_group(
 def truncate(values: Sequence[float | None], bounds: Bounds) -> list[int]:
     """Indices kept by truncation: present values inside [low, high]."""
     return [
-        index
-        for index, value in enumerate(values)
-        if value is not None and bounds.low <= float(value) <= bounds.high
+        index for index, value in enumerate(values) if value is not None and bounds.low <= float(value) <= bounds.high
     ]
 
 

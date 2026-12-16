@@ -93,17 +93,11 @@ class Sources:
         self._forskning_cache: TTLCache[Available[tuple[str, ResearchDigest]]] = TTLCache(
             ttl_seconds=ttl_seconds, clock=clock
         )
-        self._queue_cache: TTLCache[Available[QueueRegistry]] = TTLCache(
-            ttl_seconds=ttl_seconds, clock=clock
-        )
+        self._queue_cache: TTLCache[Available[QueueRegistry]] = TTLCache(ttl_seconds=ttl_seconds, clock=clock)
         # Egen klient uten GitHub-token: tokenet skal aldri sendes til CloudFront.
         self._lb_client = client or httpx.Client(timeout=LEADERBOARD_TIMEOUT)
-        self._standing_cache: TTLCache[Available[Standing]] = TTLCache(
-            ttl_seconds=ttl_seconds, clock=clock
-        )
-        self._history_cache: TTLCache[Available[RankHistory]] = TTLCache(
-            ttl_seconds=ttl_seconds, clock=clock
-        )
+        self._standing_cache: TTLCache[Available[Standing]] = TTLCache(ttl_seconds=ttl_seconds, clock=clock)
+        self._history_cache: TTLCache[Available[RankHistory]] = TTLCache(ttl_seconds=ttl_seconds, clock=clock)
         self._public_name = os.environ.get("LEADERBOARD_NAME", "").strip() or PUBLIC_NAME
 
     def close(self) -> None:

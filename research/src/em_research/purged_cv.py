@@ -54,9 +54,7 @@ class OofResult:
     fold_n: tuple[int, ...]
 
 
-def _group_chunks(
-    times: Sequence[datetime], groups: Sequence[Hashable], n_splits: int
-) -> list[list[Hashable]]:
+def _group_chunks(times: Sequence[datetime], groups: Sequence[Hashable], n_splits: int) -> list[list[Hashable]]:
     """Unique groups in time order, cut into n_splits contiguous chunks of similar row count."""
     first: dict[Hashable, datetime] = {}
     count: dict[Hashable, int] = {}
@@ -214,11 +212,7 @@ def oof_delta_r2(
         if len(idx) < 3:
             per_fold.append(0.0)
             continue
-        per_fold.append(
-            hygiene.delta_r_squared(
-                [y[i] for i in idx], [surprise[i] for i in idx], [oof[i] for i in idx]
-            )
-        )
+        per_fold.append(hygiene.delta_r_squared([y[i] for i in idx], [surprise[i] for i in idx], [oof[i] for i in idx]))
     return OofResult(
         pooled_delta_r2=pooled,
         pooled_delta_adj=pooled_adj,

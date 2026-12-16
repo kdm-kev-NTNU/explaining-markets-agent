@@ -32,7 +32,7 @@ uv run modal secret create explaining-markets \
 then swap the decorator in `modal_app.py`:
 
 ```python
-secrets=[modal.Secret.from_name("explaining-markets")]
+secrets = [modal.Secret.from_name("explaining-markets")]
 ```
 
 ## Webhook path and URL

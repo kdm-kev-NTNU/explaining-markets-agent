@@ -41,7 +41,5 @@ def submit_predictions(
         timeout=timeout,
     )
     if resp.status_code >= 300:
-        raise PredictionSubmissionError(
-            f"prediction submission failed: {resp.status_code} {resp.text}"
-        )
+        raise PredictionSubmissionError(f"prediction submission failed: {resp.status_code} {resp.text}")
     return resp.json()

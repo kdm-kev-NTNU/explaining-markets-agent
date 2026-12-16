@@ -74,8 +74,7 @@ _RANGE_RE = re.compile(
 )
 _PRICE_RE = re.compile(
     r"(?:last\s+price|share\s+price|stock\s+price|price(?!\s*targets?)|stock|closed\s+at|close"
-    r"|enters\s+the\s+print\s+at|trad(?:es|ing)\s+at)[^$\n]{0,15}?"
-    + _NUM,
+    r"|enters\s+the\s+print\s+at|trad(?:es|ing)\s+at)[^$\n]{0,15}?" + _NUM,
     re.IGNORECASE,
 )
 

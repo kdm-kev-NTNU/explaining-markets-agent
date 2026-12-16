@@ -55,9 +55,7 @@ def test_vol_rank_uncertainty_is_cross_sectional() -> None:
     assert ranks[2] == 1.0
 
 
-def test_record_appends_both_trials_with_family_diagnostics(
-    tmp_path: Path, timed_archive: Path
-) -> None:
+def test_record_appends_both_trials_with_family_diagnostics(tmp_path: Path, timed_archive: Path) -> None:
     from em_research import trial_ledger as ledger
 
     archive_path = timed_archive

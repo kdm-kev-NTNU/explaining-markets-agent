@@ -54,8 +54,7 @@ def _require(name: str) -> str:
     value = os.environ.get(name)
     if not value:
         raise RuntimeError(
-            f"{name} is not set. Add it to your .env file "
-            f"(copy .env.example to .env), then re-deploy. See the README."
+            f"{name} is not set. Add it to your .env file (copy .env.example to .env), then re-deploy. See the README."
         )
     return value
 

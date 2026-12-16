@@ -69,9 +69,7 @@ def predictions(
     return [scaled_surprise(s, m) for s, m in zip(surprise_pct, weights, strict=True)]
 
 
-def offline_arms(
-    surprise_pct: Sequence[float], rows: Sequence[archive_mod.ArchiveRow]
-) -> dict[str, list[float]]:
+def offline_arms(surprise_pct: Sequence[float], rows: Sequence[archive_mod.ArchiveRow]) -> dict[str, list[float]]:
     """Every offline arm run so far, for PBO: surprise-only, 13A, 13B, 24A."""
     arms: dict[str, list[float]] = {"surprise_only": list(surprise_pct)}
     for trial_id in convexity.TRIALS:

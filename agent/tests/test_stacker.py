@@ -12,7 +12,10 @@ import pytest
 from explaining_markets import ensemble, llm, stacker
 from explaining_markets.config import stacker_weight
 
-FACTS_UP = ["Revenue grew 12% to a record and beat estimates.", "The company raised full-year guidance on strong demand."]
+FACTS_UP = [
+    "Revenue grew 12% to a record and beat estimates.",
+    "The company raised full-year guidance on strong demand.",
+]
 FACTS_DOWN = ["Revenue declined on weak demand.", "The company lowered guidance amid headwinds."]
 PREVIEW = "**Last price:** $55.00 · Market cap ≈ $2.0B · 52-wk range $10.00–$100.00\n"
 STATS = {
@@ -51,7 +54,11 @@ def tiny_model(tmp_path: Path, monkeypatch):
     model.booster_.save_model(str(tmp_path / "lgbm.txt"))
     joblib.dump({"vectorizer": vectorizer, "lda": lda}, tmp_path / "lda.joblib")
     names = [f"f{i}" for i in range(x.shape[1])]
-    meta = {"features": names, "score_quantiles": np.quantile(model.predict(x), np.linspace(0, 1, 101)).tolist(), "blend_weight": 0.3}
+    meta = {
+        "features": names,
+        "score_quantiles": np.quantile(model.predict(x), np.linspace(0, 1, 101)).tolist(),
+        "blend_weight": 0.3,
+    }
     (tmp_path / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     monkeypatch.setattr(stacker, "MODEL_DIRS", (tmp_path,))
     stacker._model.cache_clear()
@@ -129,7 +136,9 @@ def test_predict_one_blends_only_the_llm_path(tiny_model, monkeypatch, capsys) -
     monkeypatch.setenv("PREDICTION_SAMPLES", "1")
     monkeypatch.delenv("STACKER_WEIGHT", raising=False)
     monkeypatch.setattr(llm, "ask_llm", lambda **_: 0.6)
-    p = ensemble.predict_one(ticker="AAA", event_type="EARNINGS_RELEASE", materials="m", option_signal="s", bundle=_bundle())
+    p = ensemble.predict_one(
+        ticker="AAA", event_type="EARNINGS_RELEASE", materials="m", option_signal="s", bundle=_bundle()
+    )
     assert p != 0.6 and "[STACKER] AAA" in capsys.readouterr().out
     monkeypatch.setattr(llm, "ask_llm", lambda **_: None)
     fallback = ensemble.predict_one(

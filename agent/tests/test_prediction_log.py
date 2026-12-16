@@ -68,8 +68,12 @@ def test_fallback_paths_are_traced(monkeypatch) -> None:
     monkeypatch.setattr(llm, "ask_llm", lambda **_: None)
     trace: dict = {}
     p = ensemble.predict_one(
-        ticker="AAA", event_type="EARNINGS_RELEASE", materials="m", option_signal="s",
-        bundle={"items": []}, trace=trace,
+        ticker="AAA",
+        event_type="EARNINGS_RELEASE",
+        materials="m",
+        option_signal="s",
+        bundle={"items": []},
+        trace=trace,
     )
     assert p == 0.5 and trace["source"] == "neutral" and trace["p_final"] == 0.5
     test_trace: dict = {}

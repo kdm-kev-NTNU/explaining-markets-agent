@@ -127,8 +127,7 @@ def _release(webhook_id, submitted):
         seen_webhooks.pop(webhook_id, None)
 
 
-@app.function(image=image, secrets=secrets, timeout=600, retries=0,
-              volumes={PREDICTION_LOG_ROOT: prediction_log})
+@app.function(image=image, secrets=secrets, timeout=600, retries=0, volumes={PREDICTION_LOG_ROOT: prediction_log})
 def predict_and_submit(event: dict, webhook_id: str | None = None):
     """Run the model and submit the prediction, off the request path.
 

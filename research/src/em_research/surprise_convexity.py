@@ -88,23 +88,16 @@ def surprise_reaction(surprise_percentile: float, u: float, *, k: float = CURVAT
     return 0.5 + 0.5 * mixed
 
 
-def _predictions_13a(
-    surprise_pct: Sequence[float], rows: Sequence[archive_mod.ArchiveRow]
-) -> list[float]:
+def _predictions_13a(surprise_pct: Sequence[float], rows: Sequence[archive_mod.ArchiveRow]) -> list[float]:
     return [
         surprise_reaction(s, uncertainty(row.implied_vol, row.implied_abs_move))
         for s, row in zip(surprise_pct, rows, strict=True)
     ]
 
 
-def _predictions_13b(
-    surprise_pct: Sequence[float], rows: Sequence[archive_mod.ArchiveRow]
-) -> list[float]:
+def _predictions_13b(surprise_pct: Sequence[float], rows: Sequence[archive_mod.ArchiveRow]) -> list[float]:
     weights = uncertainty_vol_rank([row.implied_vol for row in rows])
-    return [
-        surprise_reaction(s, weight)
-        for s, weight in zip(surprise_pct, weights, strict=True)
-    ]
+    return [surprise_reaction(s, weight) for s, weight in zip(surprise_pct, weights, strict=True)]
 
 
 def predictions(
@@ -213,9 +206,7 @@ def main(argv: list[str] | None = None) -> int:
         print("prompt=unchanged")
         results = {}
         for trial_id in TRIALS:
-            result = run_trial(
-                trial_id, y, surprise_pct, rows, n_boot=args.n_boot, seed=args.seed
-            )
+            result = run_trial(trial_id, y, surprise_pct, rows, n_boot=args.n_boot, seed=args.seed)
             results[trial_id] = result
             _print_result(trial_id, result)
         if args.record:

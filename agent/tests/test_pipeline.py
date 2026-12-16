@@ -27,8 +27,6 @@ def test_predict_fallback_shape(monkeypatch) -> None:
         assert abs(p["predicted_percentile"] - 0.5618) < 1e-3
 
     # No option stats at all → flat 0.5 delivery fallback (avoids imputation).
-    monkeypatch.setattr(
-        pipeline.httpx, "get", lambda *a, **k: FakeResponse(json_value={"items": []})
-    )
+    monkeypatch.setattr(pipeline.httpx, "get", lambda *a, **k: FakeResponse(json_value={"items": []}))
     preds2 = pipeline.predict(SAMPLE_EVENT)
     assert all(p["predicted_percentile"] == 0.5 for p in preds2)

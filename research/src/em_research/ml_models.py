@@ -158,9 +158,7 @@ def fit_lda(train_texts: Sequence[str], test_texts: Sequence[str]) -> tuple[np.n
 
     vectorizer = CountVectorizer(min_df=5, max_df=0.5, stop_words="english", max_features=5000)
     train_counts = vectorizer.fit_transform(train_texts)
-    lda = LatentDirichletAllocation(
-        n_components=LDA_TOPICS, learning_method="batch", max_iter=20, random_state=SEED
-    )
+    lda = LatentDirichletAllocation(n_components=LDA_TOPICS, learning_method="batch", max_iter=20, random_state=SEED)
     train_topics = lda.fit_transform(train_counts)
     test_topics = lda.transform(vectorizer.transform(test_texts))
     return train_topics, test_topics
@@ -285,10 +283,7 @@ def explanations(test: QuarterData, fold: FoldOutput, top: int = 3) -> list[dict
                 "event_id": row.event_id,
                 "ticker": row.ticker,
                 "prediction": fold.predictions["26A"][i],
-                "top": [
-                    {"feature": fold.feature_names[j], "shap": round(float(values[i][j]), 5)}
-                    for j in order
-                ],
+                "top": [{"feature": fold.feature_names[j], "shap": round(float(values[i][j]), 5)} for j in order],
             }
         )
     return out

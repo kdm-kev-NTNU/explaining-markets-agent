@@ -150,8 +150,7 @@ def _format_option_stats(stats: dict) -> str | None:
     move = _percent(stats.get("implied_absolute_earnings_move"))
     if move is not None:
         lines.append(
-            f"- Implied absolute move: {move}% (the size of move options price in; "
-            "it says nothing about direction)"
+            f"- Implied absolute move: {move}% (the size of move options price in; it says nothing about direction)"
         )
     skew = _percent(stats.get("skew_25_delta"))
     if skew is not None:
@@ -217,9 +216,7 @@ def materials_coverage(bundle: object) -> str:
     option-implied move, the note says not to count that size twice.
     """
     items = bundle.get("items") if isinstance(bundle, dict) else None
-    by_id = {
-        i.get("id"): i for i in (items if isinstance(items, list) else []) if isinstance(i, dict)
-    }
+    by_id = {i.get("id"): i for i in (items if isinstance(items, list) else []) if isinstance(i, dict)}
     preview = (by_id.get(PREVIEW_ID) or {}).get("content")
     has_preview = isinstance(preview, str) and bool(preview.strip())
     has_stats = stat_value(bundle if isinstance(bundle, dict) else {}, "implied_earnings_volatility") is not None
@@ -289,7 +286,7 @@ def extract_scenario_grid(preview: str) -> list[str]:
         kind = match.group(1).lower()
         if kind in rows:
             continue
-        body = line[match.start(1):].replace("**", "").strip().strip("|")
+        body = line[match.start(1) :].replace("**", "").strip().strip("|")
         cells = [c.strip() for c in body.split("|")]
         rows[kind] = " | ".join(c for c in cells if c)[:SCENARIO_ROW_MAX_CHARS]
     return [rows[k] for k in ("bull", "base", "bear") if k in rows]
@@ -320,13 +317,9 @@ def format_materials(bundle: object) -> str:
     if isinstance(preview, str) and preview.strip():
         grid = extract_scenario_grid(preview)
         if grid:
-            sections.append(
-                "Scenario grid from the research note (extracted verbatim):\n" + "\n".join(grid)
-            )
+            sections.append("Scenario grid from the research note (extracted verbatim):\n" + "\n".join(grid))
         text = compress_preview(preview)
-        sections.append(
-            "Research note written BEFORE the release (expectations, not results):\n" + text
-        )
+        sections.append("Research note written BEFORE the release (expectations, not results):\n" + text)
 
     for item in items:
         if item.get("id") in (FACTS_ID, PREVIEW_ID, OPTION_STATS_ID):
@@ -340,8 +333,7 @@ def format_materials(bundle: object) -> str:
     fact_lines = _plain_lines((by_id.get(FACTS_ID) or {}).get("content"))
     if fact_lines:
         sections.append(
-            "Facts from the earnings call:\n"
-            + "\n".join(f"{n}. {fact}" for n, fact in enumerate(fact_lines, start=1))
+            "Facts from the earnings call:\n" + "\n".join(f"{n}. {fact}" for n, fact in enumerate(fact_lines, start=1))
         )
 
     return "\n\n".join(sections)

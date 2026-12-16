@@ -21,8 +21,15 @@ def _write_logs(folder: Path, archive_path: Path) -> dict[tuple[str, str], float
         p_llm = 0.5 + 0.3 * (y[i] - 0.5)
         p_final = min(1.0, max(0.0, p_llm + (0.05 if i % 3 else -0.05)))
         finals[(row.event_id, row.ticker)] = p_final
-        record = {"schema_version": 1, "event_id": row.event_id, "ticker": row.ticker, "quarter": "2026Q3",
-                  "source": "llm", "p_llm": p_llm, "p_final": p_final}
+        record = {
+            "schema_version": 1,
+            "event_id": row.event_id,
+            "ticker": row.ticker,
+            "quarter": "2026Q3",
+            "source": "llm",
+            "p_llm": p_llm,
+            "p_final": p_final,
+        }
         (folder / "2026Q3").mkdir(parents=True, exist_ok=True)
         (folder / "2026Q3" / f"{row.event_id}__{row.ticker}.json").write_text(json.dumps(record))
     test = {"event_id": "test_1", "ticker": "TEST", "source": "test", "p_final": 0.5}
@@ -64,10 +71,21 @@ def test_edge_decay_includes_own_predictions(tmp_path: Path) -> None:
 
 
 def _ops_record(i: int, day: str, **overrides) -> dict:
-    record = {"event_id": f"e{i}", "ticker": f"T{i}", "source": "llm", "samples": [0.6, 0.62], "p_llm": 0.61,
-              "p_final": 0.6, "stacker_weight": 0.1, "stacker": {"percentile": 0.5, "weight": 0.1},
-              "accepted_at": f"{day}T21:00:00+00:00", "model": "gpt-6-luna", "reasoning_effort": "xhigh",
-              "prompt_sha": "abc", "stacker_sha": "def"}
+    record = {
+        "event_id": f"e{i}",
+        "ticker": f"T{i}",
+        "source": "llm",
+        "samples": [0.6, 0.62],
+        "p_llm": 0.61,
+        "p_final": 0.6,
+        "stacker_weight": 0.1,
+        "stacker": {"percentile": 0.5, "weight": 0.1},
+        "accepted_at": f"{day}T21:00:00+00:00",
+        "model": "gpt-6-luna",
+        "reasoning_effort": "xhigh",
+        "prompt_sha": "abc",
+        "stacker_sha": "def",
+    }
     record.update(overrides)
     return record
 
@@ -89,10 +107,14 @@ def test_ops_report_is_clean_for_a_healthy_day(tmp_path: Path) -> None:
 def test_ops_report_flags_fallbacks_skipped_stacker_and_config_drift(tmp_path: Path) -> None:
     day = "2027-01-07"
     records = [_ops_record(i, day) for i in range(20)]
-    records += [_ops_record(20, day, source="neutral", samples=[], p_llm=None, stacker=None),
-                _ops_record(21, day, source="option_fallback", samples=[], p_llm=None, stacker=None)]
-    records += [_ops_record(22, day, stacker={"skipped": "FileNotFoundError", "weight": 0.1}),
-                _ops_record(23, day, stacker={"skipped": "FileNotFoundError", "weight": 0.1})]
+    records += [
+        _ops_record(20, day, source="neutral", samples=[], p_llm=None, stacker=None),
+        _ops_record(21, day, source="option_fallback", samples=[], p_llm=None, stacker=None),
+    ]
+    records += [
+        _ops_record(22, day, stacker={"skipped": "FileNotFoundError", "weight": 0.1}),
+        _ops_record(23, day, stacker={"skipped": "FileNotFoundError", "weight": 0.1}),
+    ]
     records += [_ops_record(24, day, prompt_sha="new", samples=[0.2, 0.8])]
     records += [_ops_record(25, "2027-01-05", source="test")]  # test deliveries never count
     _write_ops(tmp_path, records)

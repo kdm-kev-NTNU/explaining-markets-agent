@@ -1,4 +1,5 @@
 """View-modell: join, gruppering, filtre."""
+
 from __future__ import annotations
 
 from app.research_parser import parse_forskning
