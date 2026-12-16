@@ -41,6 +41,12 @@ SUMMARY_TIMEOUT_SECONDS = 15.0
 LLM_TIMEOUT_SECONDS = 150.0
 LLM_MAX_RETRIES = 1
 LLM_MAX_TOKENS = 3000  # reasoning models need headroom for the chain of thought
+# With OPENAI_REASONING_EFFORT set, reasoning tokens count against the cap. Luna
+# at xhigh used up to ~3 750 tokens on replayed Q4 events, so 3 000 cut off
+# about one call in twenty and lost that sample. 12 000 is ~3x the largest
+# seen; at ~130 tokens/s a call that used all of it would take ~95 s, inside
+# LLM_TIMEOUT_SECONDS. Unused headroom costs nothing.
+LLM_MAX_REASONING_TOKENS = 12000
 
 # Parameter forms for chat.completions.create, newest first. GPT-5.5+/GPT-6
 # reasoning models accept ONLY max_completion_tokens and the default
@@ -67,7 +73,7 @@ def _completion_param_sets() -> tuple[dict, ...]:
     if not effort:
         return _COMPLETION_PARAM_SETS
     return (
-        {"max_completion_tokens": LLM_MAX_TOKENS, "reasoning_effort": effort},
+        {"max_completion_tokens": LLM_MAX_REASONING_TOKENS, "reasoning_effort": effort},
         *_COMPLETION_PARAM_SETS,
     )
 
@@ -575,7 +581,8 @@ def _ask_llm(*, ticker: str, event_type: str, materials: str, option_signal: str
         return None
     if getattr(choice, "finish_reason", None) == "length":
         print(
-            f"[WARN] LLM output truncated for {ticker} at LLM_MAX_TOKENS={LLM_MAX_TOKENS} "
+            f"[WARN] LLM output truncated for {ticker} at "
+            f"{extra.get('max_completion_tokens') or extra.get('max_tokens')} tokens "
             f"(model={openai_model()})"
         )
     m = re.search(r"\{[^{}]*\}", content, re.DOTALL)
