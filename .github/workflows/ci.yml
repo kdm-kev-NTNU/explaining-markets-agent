@@ -43,7 +43,7 @@ jobs:
       - name: Install
         run: uv sync --locked --group dev
       - name: Test with coverage
-        run: uv run pytest -q --cov --cov-report=term --cov-fail-under=90
+        run: uv run pytest -q --cov --cov-report=term --cov-fail-under=92
 
   web:
     runs-on: ubuntu-latest
@@ -61,7 +61,7 @@ jobs:
       - name: Install
         run: pip install -r requirements-dev.txt
       - name: Test with coverage
-        run: python -m pytest -q --cov --cov-report=term --cov-fail-under=84
+        run: python -m pytest -q --cov --cov-report=term --cov-fail-under=89
       - name: Research queue is consistent
         run: python -m app.research_registry --check ../research/queue.yaml --forskning ../research/FORSKNING.md
 
@@ -80,4 +80,4 @@ jobs:
       - name: Install
         run: uv sync --locked --extra ml --group dev
       - name: Test with coverage
-        run: uv run pytest -q --cov --cov-report=term --cov-fail-under=70
+        run: uv run pytest -q --cov --cov-report=term --cov-fail-under=85

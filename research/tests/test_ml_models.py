@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import gzip
-import json
-import random
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -13,38 +10,7 @@ import pytest
 
 from em_research import ml_models as ml
 from em_research import trial_ledger as ledger
-
-WORDS_UP = ["Revenue grew and beat estimates on strong demand.", "The company raised guidance."]
-WORDS_DOWN = ["Revenue declined on weak demand.", "The company lowered guidance on headwinds."]
-
-
-def _write_quarter(path: Path, quarter_start: datetime, n: int, seed: int) -> Path:
-    rng = random.Random(seed)
-    with gzip.open(path, "wt", encoding="utf-8") as handle:
-        for i in range(n):
-            up = rng.random() > 0.5
-            tone_effect = 0.02 if up else -0.02
-            ticker = f"T{seed}_{i}"
-            cap = 10 ** rng.uniform(8, 12)
-            record = {
-                "event_id": f"ea_{seed}_{i}",
-                "event_datetime": (quarter_start + timedelta(days=i % 60, hours=i % 3)).isoformat(),
-                "focal_assets": [{"identifier_value": ticker}],
-                "event_returns": {ticker: {"car1": tone_effect + rng.gauss(0.0, 0.03)}},
-                "metrics": {"earnings_surprise": {"surprise": rng.gauss(0, 0.01), "surprise_status": "ok"}},
-                "disclosure": {
-                    "items": [
-                        {"id": "earnings-call-facts", "kind": "facts", "content": WORDS_UP if up else WORDS_DOWN},
-                        {
-                            "id": "earnings-preview",
-                            "kind": "text",
-                            "content": f"**Last price:** $50 · Market cap ≈ ${cap / 1e9:.2f}B · 52-wk range $20–$80",
-                        },
-                    ]
-                },
-            }
-            handle.write(json.dumps(record) + "\n")
-    return path
+from tests.helpers import write_quarter
 
 
 @pytest.fixture
@@ -55,7 +21,7 @@ def archive_dir(tmp_path: Path) -> Path:
         "2026Q2": datetime(2026, 4, 6, tzinfo=UTC),
     }
     for k, (quarter, start) in enumerate(starts.items()):
-        _write_quarter(tmp_path / f"EARNINGS_RELEASE_{quarter}.jsonl.gz", start, 160, seed=k)
+        write_quarter(tmp_path / f"EARNINGS_RELEASE_{quarter}.jsonl.gz", start, 160, seed=k)
     return tmp_path
 
 
