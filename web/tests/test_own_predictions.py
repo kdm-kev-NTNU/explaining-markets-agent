@@ -110,3 +110,11 @@ def test_ops_report_flags_fallbacks_skipped_stacker_and_config_drift(tmp_path: P
     assert not any("2027-01-05" in line for line in lines)
     assert own.main(["--dir", str(tmp_path), "--ops"]) == 1
     assert own.load_records(tmp_path, since="2027-01-08") == []
+
+
+def test_pull_uses_modal_on_path_and_falls_back_to_the_agent_env(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(own.shutil, "which", lambda name: "/usr/bin/modal")
+    assert own.pull_command(tmp_path)[:4] == ["modal", "volume", "get", "--force"]
+    monkeypatch.setattr(own.shutil, "which", lambda name: None)
+    command = own.pull_command(tmp_path)
+    assert command[:2] == ["uv", "run"] and command[-4:] == ["--force", own.VOLUME, "/", str(tmp_path)]

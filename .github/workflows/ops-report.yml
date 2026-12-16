@@ -1,0 +1,62 @@
+name: Ops report
+
+# Daglig helsesjekk av agentens prediksjonslogg (Modal Volume em-prediction-log).
+# Feiler (og GitHub varsler på e-post) når siste to døgn har:
+#   - over 5 % fallback / nøytral 0,5,
+#   - stackeren ikke brukt på over 5 %,
+#   - mer enn én konfigurasjon (modell / effort / prompt / stacker) samme dag.
+# Skriver bare tellinger og konfigurasjon til loggen (repoet er offentlig) og
+# committer ingenting. Hopper over når Modal-secrets mangler.
+#
+# Secrets: MODAL_TOKEN_ID og MODAL_TOKEN_SECRET (eget token, kan trekkes tilbake).
+on:
+  schedule:
+    - cron: "41 7 * * *" # daglig 07:41 UTC, etter nattens events
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-report
+  cancel-in-progress: false
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - name: Sjekk secrets
+        id: secrets
+        run: |
+          if [ -z "$MODAL_TOKEN_ID" ] || [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "::notice::MODAL_TOKEN_ID/MODAL_TOKEN_SECRET mangler — hopper over ops-rapporten."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Installer Modal-klient
+        if: steps.secrets.outputs.ready == 'true'
+        run: pip install "modal==1.4.3"
+
+      - name: Ops-rapport (siste to døgn)
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          since="$(date -u -d '1 day ago' +%Y-%m-%d)"
+          status=0
+          python research/ablations/own_predictions.py --pull --ops --since "$since" > report.txt 2>&1 || status=$?
+          cat report.txt
+          { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
