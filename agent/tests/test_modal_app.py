@@ -223,10 +223,10 @@ def test_worker_logs_spread_after_accepted_submit(monkeypatch) -> None:
     monkeypatch.setattr(modal_app, "seen_webhooks", fake)
     monkeypatch.setattr(modal_app, "spread_observations", spread)
 
-    import predict as predict_module
+    from explaining_markets import pipeline
 
     prediction = [{"identifier_value": "AAPL", "predicted_percentile": 0.25}]
-    monkeypatch.setattr(predict_module, "predict_with_trace", lambda event: (prediction, []))
+    monkeypatch.setattr(pipeline, "predict_with_trace", lambda event: (prediction, []))
 
     import explaining_markets.client as client_mod
 
@@ -255,10 +255,10 @@ def test_spread_log_failure_still_marks_submitted(monkeypatch) -> None:
     fake = FakeDict()
     monkeypatch.setattr(modal_app, "seen_webhooks", fake)
 
-    import predict as predict_module
+    from explaining_markets import pipeline
 
     monkeypatch.setattr(
-        predict_module,
+        pipeline,
         "predict_with_trace",
         lambda event: ([{"identifier_value": "AAPL", "predicted_percentile": 0.4}], []),
     )

@@ -10,6 +10,7 @@ import predict as predict_module
 import pytest
 from test_stacker import FACTS_UP, _bundle, tiny_model  # noqa: F401  (fixture)
 
+from explaining_markets import ensemble, llm, pipeline
 from explaining_markets import prediction_log as plog
 
 EVENT = {
@@ -41,16 +42,16 @@ class _Volume:
 
 
 @pytest.fixture
-def llm(monkeypatch):
+def fake_llm(monkeypatch):
     samples = iter([0.62, 0.58, 0.62, 0.58])
     monkeypatch.setenv("PREDICTION_SAMPLES", "2")
     monkeypatch.delenv("STACKER_WEIGHT", raising=False)
-    monkeypatch.setattr(predict_module.httpx, "get", lambda *a, **k: _Response(_bundle(FACTS_UP)))
-    monkeypatch.setattr(predict_module, "_ask_llm", lambda **_: next(samples))
+    monkeypatch.setattr(pipeline.httpx, "get", lambda *a, **k: _Response(_bundle(FACTS_UP)))
+    monkeypatch.setattr(llm, "ask_llm", lambda **_: next(samples))
 
 
-def test_trace_matches_the_submitted_prediction(tiny_model, llm) -> None:  # noqa: F811
-    predictions, traces = predict_module.predict_with_trace(EVENT)
+def test_trace_matches_the_submitted_prediction(tiny_model, fake_llm) -> None:  # noqa: F811
+    predictions, traces = pipeline.predict_with_trace(EVENT)
     trace = traces[0]
     assert trace["ticker"] == "AAA" and trace["source"] == "llm"
     assert sorted(trace["samples"]) == [0.58, 0.62] and trace["n_samples"] == 2
@@ -64,21 +65,21 @@ def test_trace_matches_the_submitted_prediction(tiny_model, llm) -> None:  # noq
 
 
 def test_fallback_paths_are_traced(monkeypatch) -> None:
-    monkeypatch.setattr(predict_module, "_ask_llm", lambda **_: None)
+    monkeypatch.setattr(llm, "ask_llm", lambda **_: None)
     trace: dict = {}
-    p = predict_module._predict_one(
+    p = ensemble.predict_one(
         ticker="AAA", event_type="EARNINGS_RELEASE", materials="m", option_signal="s",
         bundle={"items": []}, trace=trace,
     )
     assert p == 0.5 and trace["source"] == "neutral" and trace["p_final"] == 0.5
     test_trace: dict = {}
-    predict_module._predict_one(ticker="T", event_type="TEST", materials="", option_signal="", trace=test_trace)
+    ensemble.predict_one(ticker="T", event_type="TEST", materials="", option_signal="", trace=test_trace)
     assert test_trace["source"] == "test"
 
 
-def test_record_holds_numbers_not_materials(tiny_model, llm, tmp_path: Path) -> None:  # noqa: F811
-    _, traces = predict_module.predict_with_trace(EVENT)
-    context = plog.run_context(predict_module.SYSTEM_PROMPT)
+def test_record_holds_numbers_not_materials(tiny_model, fake_llm, tmp_path: Path) -> None:  # noqa: F811
+    _, traces = pipeline.predict_with_trace(EVENT)
+    context = plog.run_context(llm.SYSTEM_PROMPT)
     record = plog.build_record(EVENT, traces[0], accepted_at="2027-01-20T21:01:00+00:00", context=context)
     assert record["schema_version"] == 1 and record["quarter"] == "2027Q1"
     assert record["model"] and len(record["prompt_sha"]) == 12
