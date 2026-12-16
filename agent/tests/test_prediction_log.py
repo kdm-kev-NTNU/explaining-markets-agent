@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
-
 import modal_app
 import predict as predict_module
-from explaining_markets import prediction_log as plog
+import pytest
 from test_stacker import FACTS_UP, _bundle, tiny_model  # noqa: F401  (fixture)
+
+from explaining_markets import prediction_log as plog
 
 EVENT = {
     "event_id": "evt-log",

@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(f"archive={args.archive}")
         print(f"k={CURVATURE_K}")
-        print(f"prompt=unchanged")
+        print("prompt=unchanged")
         results = {}
         for trial_id in TRIALS:
             result = run_trial(

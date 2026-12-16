@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -15,7 +15,7 @@ if str(ABLATIONS) not in sys.path:
 
 import fama_macbeth as fm
 
-MONDAY = datetime(2026, 7, 6, 20, 0, tzinfo=timezone.utc)
+MONDAY = datetime(2026, 7, 6, 20, 0, tzinfo=UTC)
 
 
 def test_period_keys() -> None:

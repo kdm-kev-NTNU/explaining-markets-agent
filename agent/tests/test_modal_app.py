@@ -14,10 +14,9 @@ import json
 import time
 from hashlib import sha256
 
+import modal_app
 import pytest
 from fastapi.testclient import TestClient
-
-import modal_app
 
 SECRET = "whsec_" + base64.urlsafe_b64encode(b"k" * 32).decode().rstrip("=")
 

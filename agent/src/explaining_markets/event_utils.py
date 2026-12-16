@@ -16,7 +16,7 @@ A verified event looks like::
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def is_test(event: dict) -> bool:
@@ -58,7 +58,7 @@ def log_deadline(event: dict) -> None:
         return
     try:
         dt = datetime.fromisoformat(deadline.replace("Z", "+00:00"))
-        remaining = (dt - datetime.now(timezone.utc)).total_seconds()
+        remaining = (dt - datetime.now(UTC)).total_seconds()
         print(f"[event {event.get('event_id')}] deadline {deadline} (~{remaining:.0f}s left)")
     except ValueError:
         print(f"[event {event.get('event_id')}] deadline {deadline}")

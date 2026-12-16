@@ -9,7 +9,7 @@ import gzip
 import json
 import random
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -58,9 +58,9 @@ def _write_quarter(path: Path, quarter_start: datetime, n: int, seed: int) -> Pa
 @pytest.fixture
 def archive_dir(tmp_path: Path) -> Path:
     starts = {
-        "2025Q4": datetime(2025, 10, 6, tzinfo=timezone.utc),
-        "2026Q1": datetime(2026, 1, 6, tzinfo=timezone.utc),
-        "2026Q2": datetime(2026, 4, 6, tzinfo=timezone.utc),
+        "2025Q4": datetime(2025, 10, 6, tzinfo=UTC),
+        "2026Q1": datetime(2026, 1, 6, tzinfo=UTC),
+        "2026Q2": datetime(2026, 4, 6, tzinfo=UTC),
     }
     for k, (quarter, start) in enumerate(starts.items()):
         _write_quarter(tmp_path / f"EARNINGS_RELEASE_{quarter}.jsonl.gz", start, 160, seed=k)

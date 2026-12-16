@@ -7,10 +7,8 @@ disclosure fetch so the test is fully offline.
 
 from __future__ import annotations
 
-import pytest
-
 import predict as predict_module
-
+import pytest
 
 SAMPLE_EVENT = {
     "id": "evt_test_1",

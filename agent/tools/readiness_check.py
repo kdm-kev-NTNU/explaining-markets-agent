@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 AGENT = Path(__file__).resolve().parents[1]
@@ -26,8 +26,8 @@ sys.path.insert(0, str(AGENT))
 sys.path.insert(0, str(AGENT / "src"))
 
 import modal  # noqa: E402
-
 import modal_app  # noqa: E402
+
 from explaining_markets import readiness  # noqa: E402
 
 BASELINE = "openai/ea-explain-contemp-summary-preview"
@@ -42,8 +42,9 @@ def replay(record: dict) -> dict:
     import io
     import time
 
-    import explaining_markets.client as client
     import predict as predict_module
+
+    import explaining_markets.client as client
     from explaining_markets import prediction_log as plog
     from explaining_markets import readiness as ready
 
@@ -139,7 +140,7 @@ def main(archive: str, n: int = 20, seed: int = 0) -> None:
 
     folder = REPO / "data" / "own_predictions" / "readiness"
     folder.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     summary = {
         "ok": ok,
         "flags": flags,

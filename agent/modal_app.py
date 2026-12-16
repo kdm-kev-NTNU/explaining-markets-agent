@@ -36,6 +36,7 @@ scope) to inject them correctly — otherwise it treats `request` as a query
 parameter and rejects every delivery with 422.
 """
 
+from datetime import UTC
 from pathlib import Path
 
 import modal
@@ -140,10 +141,11 @@ def predict_and_submit(event: dict, webhook_id: str | None = None):
     quarter's spread log. That write cannot change the submitted number, and
     a failure there still leaves the delivery marked done.
     """
+    from predict import predict_with_trace
+
     from explaining_markets.client import submit_predictions
     from explaining_markets.config import Config
     from explaining_markets.event_utils import is_test, neutral_predictions
-    from predict import predict_with_trace
 
     submitted = False
     predictions = None
@@ -175,14 +177,15 @@ def _record_predictions(event, traces):
     if not traces or event.get("event_type") == "TEST":
         return
     try:
-        from datetime import datetime, timezone
+        from datetime import datetime
         from pathlib import Path
 
-        from explaining_markets import prediction_log as plog
         from predict import SYSTEM_PROMPT
 
+        from explaining_markets import prediction_log as plog
+
         context = plog.run_context(SYSTEM_PROMPT)
-        accepted_at = datetime.now(timezone.utc).isoformat()
+        accepted_at = datetime.now(UTC).isoformat()
         root = Path(PREDICTION_LOG_ROOT)
         for trace in traces:
             record = plog.build_record(event, trace, accepted_at=accepted_at, context=context)

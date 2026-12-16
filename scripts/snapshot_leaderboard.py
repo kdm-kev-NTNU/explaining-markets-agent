@@ -22,7 +22,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -82,7 +82,7 @@ def main() -> int:
     frozen_done = {r["period"] for r in history if r.get("frozen") == "True"}
 
     index = get_json(index_url(args.board))
-    captured_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    captured_at = datetime.now(UTC).replace(microsecond=0).isoformat()
     new_rows: list[dict] = []
 
     for p in index.get("periods") or []:

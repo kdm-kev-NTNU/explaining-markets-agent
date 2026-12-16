@@ -13,12 +13,11 @@ import argparse
 import gzip
 import json
 import os
-import sys
 import urllib.error
 import urllib.request
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 OPTION_STATS_ID = "option-implied-stats"
@@ -90,7 +89,7 @@ def parse_datetime(raw: object) -> datetime | None:
     except ValueError:
         return None
     if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
+        value = value.replace(tzinfo=UTC)
     return value
 
 

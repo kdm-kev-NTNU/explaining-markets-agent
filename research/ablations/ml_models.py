@@ -28,16 +28,15 @@ SHAP) and 28 per-event explanations for 26A.
 from __future__ import annotations
 
 import argparse
-import sys
 import json
 import math
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-
 import archive as archive_mod
+import numpy as np
 import preview_factors
 import text_features
 import trial_ledger as ledger
@@ -170,7 +169,7 @@ def fit_lda(train_texts: Sequence[str], test_texts: Sequence[str]) -> tuple[np.n
 class LinearPrep:
     """Median impute + missing indicators + winsorize + standardize, fitted on train."""
 
-    def fit(self, x: np.ndarray) -> "LinearPrep":
+    def fit(self, x: np.ndarray) -> LinearPrep:
         self.median = np.nanmedian(x, axis=0)
         self.median = np.where(np.isnan(self.median), 0.0, self.median)
         self.has_missing = np.isnan(x).any(axis=0)
@@ -245,7 +244,6 @@ def _delta(y: np.ndarray, s: np.ndarray, pred: Sequence[float]) -> float:
 def importance(test: QuarterData, fold: FoldOutput, repeats: int = 5) -> list[str]:
     """Queue 27: MDA, clustered MDA, SFI, SHAP for 26A on the test quarter."""
     import shap
-    from lightgbm import LGBMRegressor
 
     rng = np.random.default_rng(SEED)
     base = _delta(test.y, test.surprise, rank01(fold.lgbm.predict(fold.x_test)))

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -16,7 +16,7 @@ if str(ABLATIONS) not in sys.path:
 import archive as archive_mod
 import purged_cv
 
-START = datetime(2026, 7, 1, 20, 0, tzinfo=timezone.utc)
+START = datetime(2026, 7, 1, 20, 0, tzinfo=UTC)
 HORIZON = timedelta(days=4)
 EMBARGO = timedelta(days=2)
 

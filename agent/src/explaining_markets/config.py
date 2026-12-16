@@ -41,7 +41,7 @@ class Config:
     api_base_url: str
 
     @classmethod
-    def from_env(cls) -> "Config":
+    def from_env(cls) -> Config:
         """Load and validate required config. Raises if a required var is missing."""
         return cls(
             api_key=_require("EM_API_KEY"),
