@@ -48,3 +48,10 @@ optional stopping. 34B er derfor en **ny, uavhengig test** på andre events:
   **over 0,010** (A/A-støygulvet ved ~400 events, 0,014/√2) **og** 95 %-intervallet ligger over 0.
   Ellers parkeres kø 34, og komprimeringen beholdes.
 - 34A og 34B rapporteres hver for seg; de slås ikke sammen.
+
+## Resultat 34B (kjørt 2026-12-16, etter frysing)
+386 felles events (ingen overlapp med 34A). live ΔR² 0,091, full-preview 0,085:
+ΔΔR² **−0,006 [−0,017, +0,004]**, p 0,89. Regelen er ikke oppfylt. Utslaget i 34A var støy.
+**Kø 34 parkeres; komprimeringen beholdes.** Ingen kall feilet, maks latens 37 s.
+Til sammenligning ga arrangørens Luna+preview-baseline 0,090 på de samme 386 eventene, så
+dagens agent ligger fortsatt på nivå med den.
