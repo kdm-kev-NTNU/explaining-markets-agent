@@ -4,8 +4,8 @@
 # (kjør fra web/ med PYTHONPATH=. og stien relativ til repo-rot)
 
 version: 1
-updated: "2026-12-15"
-recommended_order: [32, 31, 17, 16, 19, 18, 26, 29, 28, 30, 25, 22, 15, 10, 12, 14, 20, 21, 27, 13, 23, 24]
+updated: "2026-12-16"
+recommended_order: [33, 34, 35, 32, 15, 30]
 
 items:
   - id: 1
@@ -527,3 +527,42 @@ items:
       - {date: 2026-12-16, status: in_progress, note: "Merget i #16 (865190a) 2026-12-16; deploy via automatisering. Gjenstår: bekreft [STACKER]-linjer i Modal-loggen (token mangler lokalt). Av-bryter: STACKER_WEIGHT=0. Forklaringslogging i #17 (kø 28)."}
       - {date: 2026-12-16, status: in_progress, note: "Modal-imaget etter #16/#17 verifisert med en midlertidig funksjon på samme image: modellen lastes (n_train 11255, w 0,1) og gir samme score og top=-forklaring som lokalt. Ingen [STACKER]-linjer ennå fordi Q4-vinduet lukket 15.12 (bare helsesjekker i loggen). Live-bekreftelse ved første Q1-event."}
       - {date: 2026-12-16, status: in_progress, note: "Parkert idé: velge w på egne LLM-prediksjoner (replay på Q3, validering på Q4) i stedet for baselines. Forventet effekt liten; kan gjøres med replay-runneren. Venter fortsatt på første Q1-event for live-bekreftelse."}
+
+  - id: 33
+    title: "Større modell: GPT-6 Astra i stedet for Luna"
+    area: 3c
+    status: queued
+    rank: 33
+    risk: live_infra
+    automation: manual
+    added: 2026-W51
+    sources:
+      - {kind: platform, ref: "Leaderboard 2026Q4, arrangørens baselines (offentlig JSON)"}
+    history:
+      - {date: 2026-12-16, status: queued, note: "Baselines Q4 (~2 820 events): Astra xhigh 0,140 mot Luna xhigh 0,113 med Summary + Preview (+0,027); Gemini 4 Argon high 0,143. Replay-arm: research/replay_arms/astra-xhigh.json mot live.json, 200 Q4-events, parvis (em_research.replay_score); må slå støygulvet ~0,014. Kostnad ~$50 for testen, ~$380–760/kvartal live. Krever brukerens godkjenning før testen og MODEL_CARD før deploy."}
+
+  - id: 34
+    title: "Hel preview uten komprimering"
+    area: 3c
+    status: queued
+    rank: 34
+    risk: live_prompt
+    automation: manual
+    added: 2026-W51
+    sources:
+      - {kind: platform, ref: "github.com/explaining-markets/baseline-earnings-summary (preview sendes ordrett)"}
+    history:
+      - {date: 2026-12-16, status: queued, note: "Vi komprimerer previewen til 8 000 tegn; arrangørens baseline sender den ordrett. Replay-arm: research/replay_arms/full-preview.json (preview_max_chars 200000) mot live.json, samme 200 events som kø 33. Forventet liten effekt, ~$2."}
+
+  - id: 35
+    title: "Les de offentlige modellkortene til topp 30"
+    area: 3b
+    status: queued
+    rank: 35
+    risk: offline_analysis
+    automation: manual
+    added: 2026-W51
+    sources:
+      - {kind: platform, ref: "Leaderboard 2026Q4: 26 av topp 30 har offentlig modellkort"}
+    history:
+      - {date: 2026-12-16, status: queued, note: "Kortene vises bare i nettleseren (leaderboardet tegnes med JavaScript), så de må leses manuelt eller med nettleser og legges i en CSV (rang + taksonomifelt). em_research.competitors --cards gir fordelingen per plassering. Ingen personnavn eller personlenker lagres."}
