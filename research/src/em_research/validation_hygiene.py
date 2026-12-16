@@ -75,6 +75,7 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
     Trial("22B", "emb_facts_prev_quarter_cos", "rank(cosine(facts now, same ticker prior quarter)), missing -> 0.5"),
     Trial("26B", "lgbm_stacker_emb", "26A plus embedding cosines and 16 facts-embedding PCA components"),
     Trial("26L", "lgbm_stacker_live", "26A or 26B per frozen rule, without surprise rank (live features only)"),
+    Trial("34A", "full_preview", "live agent with the preview passed uncompressed (preview_max_chars 200000)"),
 )
 
 
