@@ -1226,10 +1226,17 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    kvartal live (ett eller to samples). Krever brukerens godkjenning før testen kjøres, og
    MODEL_CARD-oppdatering før deploy. Gemini 4 Argon krever eget endepunkt og egen nøkkel og
    testes bare hvis Astra ikke holder.
+   *Tillegg 2026-12-16:* **Avvist** av brukeren; vi blir på GPT-6 Luna. Ingen replay-test kjørt.
 34. **Hel preview uten komprimering (3c, live_prompt, manuell)**: Arrangørens baselines sender
    previewen ordrett; vi komprimerer den til 8 000 tegn med seksjonsbudsjetter. Test:
    `research/replay_arms/full-preview.json` (`preview_max_chars` 200 000) mot `live.json`.
    Forventet effekt er liten, og testen er billig (~$2), så den kjøres sammen med kø 33.
+   *Tillegg 2026-12-16 (plan frosset før hver kjøring, `plans/full_preview_plan.md`):* kø 33 ble
+   avvist (vi blir på Luna), så kø 34 ble kjørt alene. 34A på 193 events ga +0,019 og +0,013
+   mot de to live-kjøringene, men under regelen (0,014 og intervall over 0). En ny, uavhengig
+   bekreftelse (34B) på 386 andre Q4-events ga **−0,006 [−0,017, +0,004]**. Utslaget var støy.
+   **Parkert**; komprimeringen beholdes. På de nye eventene ga dagens agent 0,091 mot 0,090 for
+   arrangørens Luna+preview-baseline, så den ligger fortsatt på nivå med den.
 35. **Les de offentlige modellkortene til topp 30 (3b, offline_analysis, manuell)**: 26 av
    topp 30 har publisert modellkort. De vises bare i nettleseren, så de må leses manuelt eller
    med nettleser og legges i en CSV (rang + taksonomifelt: approach, models, learning,

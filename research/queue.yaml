@@ -5,7 +5,7 @@
 
 version: 1
 updated: "2026-12-16"
-recommended_order: [33, 34, 35, 32, 15, 30]
+recommended_order: [35, 32, 15, 30]
 
 items:
   - id: 1
@@ -262,6 +262,7 @@ items:
       - {date: 2026-12-16, status: partial, note: "Varig prediksjonslogg (Modal Volume em-prediction-log, én JSON per aksje: samples, p_llm, stacker, p_final, modell/effort/prompt_sha) erstatter Dict-loggen som kilde; Dict-verdier utløper etter 7 dager uten aktivitet. Q4-spredningen (144 punkter) reddet til data/own_predictions/. Kalibrert terskel kan settes når Q1 har logg."}
       - {date: 2026-12-16, status: partial, note: "Beredskapssjekk (agent/tools/readiness_check.py): 20 Q4-events gjennom live-imaget med ekte Luna-kall, uten innsending. 19/20 rene (maks 29 s, median 14 s, korrelasjon 0,93 med Luna+preview-baseline); 1 av 40 kall avkuttet ved LLM_MAX_TOKENS=3000 (reasoning-tokens teller), så ett sample tapt. Ops-rapport: own_predictions.py --pull --ops (fallback-andel, stacker brukt, sprik, konfigurasjonsdrift)."}
       - {date: 2026-12-16, status: partial, note: "A/A-replay (agent/tools/replay_ab.py, samme live-oppsett to ganger, 193 Q4-events): ΔΔR² +0,006 [−0,008, +0,019], p 0,21. Støygulv fra LLM-sampling alene ≈ ±0,014 ved n≈200; en prompt-variant må slå dagens med klart mer enn det (eller kjøres på ~800 events for ±0,007)."}
+      - {date: 2026-12-16, status: partial, note: "To kall per event beholdes. På 2 × 193 avspilte Q4-events ga kall nr. 2 ingen bedre rangering (+0,002 [−0,007, +0,011] og −0,004 [−0,014, +0,006]), men det er en sikring: feiler ett kall, har eventet fortsatt et LLM-svar i stedet for fallback/0,5. Kostnad ~$7/kvartal."}
 
   # --- Bok-batch 2026-12-15 (Pri 1–4). Prosa i FORSKNING.md kø 16–30, ---
   # --- frosne skjeletter i research/plans/book_roadmap_plan.md.         ---
@@ -531,7 +532,7 @@ items:
   - id: 33
     title: "Større modell: GPT-6 Astra i stedet for Luna"
     area: 3c
-    status: queued
+    status: rejected
     rank: 33
     risk: live_infra
     automation: manual
@@ -540,11 +541,12 @@ items:
       - {kind: platform, ref: "Leaderboard 2026Q4, arrangørens baselines (offentlig JSON)"}
     history:
       - {date: 2026-12-16, status: queued, note: "Baselines Q4 (~2 820 events): Astra xhigh 0,140 mot Luna xhigh 0,113 med Summary + Preview (+0,027); Gemini 4 Argon high 0,143. Replay-arm: research/replay_arms/astra-xhigh.json mot live.json, 200 Q4-events, parvis (em_research.replay_score); må slå støygulvet ~0,014. Kostnad ~$50 for testen, ~$380–760/kvartal live. Krever brukerens godkjenning før testen og MODEL_CARD før deploy."}
+      - {date: 2026-12-16, status: rejected, note: "Avvist av brukeren 2026-12-16: vi blir på GPT-6 Luna. Astra koster ~50x (~$380/kvartal med ett kall) for en baseline-gevinst på +0,027 som ikke er målt på vår agent; ingen replay-test kjørt."}
 
   - id: 34
     title: "Hel preview uten komprimering"
     area: 3c
-    status: queued
+    status: parked
     rank: 34
     risk: live_prompt
     automation: manual
@@ -553,6 +555,7 @@ items:
       - {kind: platform, ref: "github.com/explaining-markets/baseline-earnings-summary (preview sendes ordrett)"}
     history:
       - {date: 2026-12-16, status: queued, note: "Vi komprimerer previewen til 8 000 tegn; arrangørens baseline sender den ordrett. Replay-arm: research/replay_arms/full-preview.json (preview_max_chars 200000) mot live.json, samme 200 events som kø 33. Forventet liten effekt, ~$2."}
+      - {date: 2026-12-16, status: parked, note: "Frosset plan (plans/full_preview_plan.md). 34A, 193 events: +0,019 [−0,001, +0,041] og +0,013 [−0,007, +0,033] mot de to live-kjøringene, under regelen. 34B, ny bekreftelse på 386 andre events: −0,006 [−0,017, +0,004]. Utslaget i 34A var støy; komprimeringen beholdes. Kostnad ~$8 i Luna-kall."}
 
   - id: 35
     title: "Les de offentlige modellkortene til topp 30"
