@@ -154,3 +154,15 @@ def test_cross_file_arxiv_links() -> None:
     assert errors == [], errors
     digest = parse_forskning(md)
     assert digest.parse_ok
+
+
+def test_doi_sources_are_shape_checked_and_cross_checked() -> None:
+    text = MINIMAL.replace("sources: []", 'sources:\n      - {kind: doi, ref: "10.2139/ssrn.4835311"}')
+    reg = parse_queue_yaml(text)
+    assert reg.items[0].doi_refs == ("10.2139/ssrn.4835311",)
+    assert check_cross_file_links(reg, "Se https://doi.org/10.2139/SSRN.4835311 for detaljer.") == []
+    errors = check_cross_file_links(reg, "")
+    assert len(errors) == 1 and "doi ref" in errors[0]
+    bad = MINIMAL.replace("sources: []", 'sources:\n      - {kind: doi, ref: "ssrn 4835311"}')
+    with pytest.raises(ValidationError):
+        parse_queue_yaml(bad)

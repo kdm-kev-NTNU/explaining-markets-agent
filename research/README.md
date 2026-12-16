@@ -14,7 +14,9 @@ results/             trials.jsonl (append-only ledger), reports
 replay_arms/         arm definitions for agent/tools/replay_ab.py
 FORSKNING.md         research log
 queue.yaml           idea queue (validated in CI by web/app/research_registry.py)
-collect.py           arXiv collector used by the research cron (kept at this path)
+collect.py           weekly paper collector for the research cron: arXiv, OpenAlex (top finance and
+                     accounting journals, SSRN, NBER) and new citations of seeds.json (kept at this path)
+seeds.json           key papers whose citations the collector follows
 ```
 
 ## Setup

@@ -1,0 +1,30 @@
+{
+ "note": "Key papers whose new citations the weekly collector follows (OpenAlex work ids, verified 2026-12-16). Only LLM-and-returns papers and the competition paper: broad classics (Gu-Kelly-Xiu, Bernard-Thomas) have thousands of citers and drowned the signal.",
+ "seeds": [
+  {
+   "key": "koijen-levy-nber",
+   "id": "W7168183771",
+   "title": "Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing (NBER)"
+  },
+  {
+   "key": "koijen-levy-ssrn",
+   "id": "W7143502721",
+   "title": "Assessing the Benefits of Optimized Agentic AI Systems for Asset Pricing (SSRN)"
+  },
+  {
+   "key": "lopez-lira-tang",
+   "id": "W4364320763",
+   "title": "Can ChatGPT forecast stock price movements? Return predictability and large language models (JFE)"
+  },
+  {
+   "key": "kim-muhn-nikolaev",
+   "id": "W4398175373",
+   "title": "Financial Statement Analysis with Large Language Models (SSRN)"
+  },
+  {
+   "key": "chen-kelly-xiu",
+   "id": "W7242567316",
+   "title": "Expected Returns and Large Language Models (SSRN)"
+  }
+ ]
+}
