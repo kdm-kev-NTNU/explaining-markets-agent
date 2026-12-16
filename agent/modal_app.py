@@ -36,14 +36,31 @@ scope) to inject them correctly — otherwise it treats `request` as a query
 parameter and rejects every delivery with 422.
 """
 
+from pathlib import Path
+
 import modal
 
 app = modal.App("explaining-markets-starter")
 
 image = (
     modal.Image.debian_slim()
-    .pip_install("fastapi[standard]", "httpx", "openai", "pydantic")
+    .apt_install("libgomp1")  # OpenMP runtime that the LightGBM wheel links against
+    .pip_install(
+        "fastapi[standard]",
+        "httpx",
+        "openai",
+        "pydantic",
+        # Stacker (research queue 32): versions pinned to the ones it was trained with.
+        "numpy==2.4.6",
+        "scikit-learn==1.9.1",
+        "lightgbm==4.7.0",
+        "joblib==1.6.0",
+    )
     .add_local_python_source("explaining_markets", "predict")
+    .add_local_dir(
+        str(Path(__file__).resolve().parent / "src" / "explaining_markets" / "stacker_model"),
+        remote_path="/root/stacker_model",
+    )
 )
 
 # Distributed key-value store for idempotency, keyed on the Webhook-Id header.

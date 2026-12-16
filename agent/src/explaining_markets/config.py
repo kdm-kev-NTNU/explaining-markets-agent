@@ -17,6 +17,9 @@ Optional:
                      GPT-6 request. Unset means the parameter is omitted.
   PREDICTION_SAMPLES independent LLM calls per asset, run in parallel and
                      averaged (default 2, range 1..5; invalid values use 2)
+  STACKER_WEIGHT     blend weight of the archive-trained stacker after the LLM
+                     average (default: the weight stored with the model;
+                     range 0..0.8; 0 turns it off; invalid values use the default)
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ DEFAULT_API_BASE_URL = "https://api.explainingmarkets.ai/v1"
 DEFAULT_OPENAI_MODEL = "gpt-5.4-nano"
 DEFAULT_PREDICTION_SAMPLES = 2
 MAX_PREDICTION_SAMPLES = 5
+MAX_STACKER_WEIGHT = 0.8
 
 
 @dataclass(frozen=True)
@@ -74,3 +78,15 @@ def prediction_samples() -> int:
     except ValueError:
         return DEFAULT_PREDICTION_SAMPLES
     return value if 1 <= value <= MAX_PREDICTION_SAMPLES else DEFAULT_PREDICTION_SAMPLES
+
+
+def stacker_weight(default: float) -> float:
+    """Stacker blend weight. Empty, non-numeric or out-of-range values use the default."""
+    raw = os.environ.get("STACKER_WEIGHT", "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    return value if 0.0 <= value <= MAX_STACKER_WEIGHT else default
