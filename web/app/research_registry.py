@@ -10,6 +10,7 @@ Invarianter (håndheves her, ikke i kommentarer):
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -22,7 +23,8 @@ Area = Literal["2c", "3b", "3c", "F4", "ops"]
 Status = Literal["queued", "in_progress", "partial", "done", "parked", "rejected"]
 Risk = Literal["live_prompt", "live_infra", "offline_analysis", "observability", "docs"]
 Automation = Literal["manual", "auto_pr"]
-SourceKind = Literal["arxiv", "platform", "book", "other"]
+SourceKind = Literal["arxiv", "doi", "platform", "book", "other"]
+_DOI = re.compile(r"^10\.\d{4,9}/\S+$")
 
 FINISHED_STATUSES: frozenset[Status] = frozenset({"done", "rejected"})
 LIVE_RISKS: frozenset[Risk] = frozenset({"live_prompt", "live_infra"})
@@ -63,6 +65,12 @@ class SourceRef(BaseModel):
         if not v.strip():
             raise ValueError("source.ref must be non-empty")
         return v.strip()
+
+    @model_validator(mode="after")
+    def _doi_shape(self) -> SourceRef:
+        if self.kind == "doi" and not _DOI.match(self.ref):
+            raise ValueError(f"doi ref must look like 10.xxxx/..., got {self.ref!r}")
+        return self
 
 
 class QueueItem(BaseModel):
@@ -121,6 +129,10 @@ class QueueItem(BaseModel):
     @property
     def book_refs(self) -> tuple[str, ...]:
         return tuple(s.ref for s in self.sources if s.kind == "book")
+
+    @property
+    def doi_refs(self) -> tuple[str, ...]:
+        return tuple(s.ref for s in self.sources if s.kind == "doi")
 
 
 class QueueRegistry(BaseModel):
@@ -206,11 +218,15 @@ def arxiv_ids_from_forskning(md: str) -> set[str]:
 def check_cross_file_links(registry: QueueRegistry, forskning_md: str) -> list[str]:
     """Returner liste over feilmeldinger (tom = OK)."""
     known = arxiv_ids_from_forskning(forskning_md)
+    lowered = forskning_md.lower()
     errors: list[str] = []
     for it in registry.items:
         for ref in it.arxiv_refs:
             if ref not in known:
                 errors.append(f"item {it.id}: arxiv ref {ref!r} not found among kept papers in FORSKNING.md")
+        for ref in it.doi_refs:
+            if ref.lower() not in lowered:
+                errors.append(f"item {it.id}: doi ref {ref!r} is not cited in FORSKNING.md")
     return errors
 
 
