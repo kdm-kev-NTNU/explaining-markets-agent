@@ -43,3 +43,12 @@ Q1 er identisk fordi treningsdataene (bare 2025Q4) ikke har tidligere kvartaler,
 kolonnene er konstante i trening. Positiv i 3 av 4, Q4-intervallet over 0, Holm 0,028 < 0,05:
 **36A GODKJENT.** Ledger: PBO 0 (Q3 og Q4), FM-fortegn likt i 100 % av ukene i Q4.
 Neste steg: live-PR (historikktabell per ticker i stacker-modellen, paritet, blandevekt på nytt).
+
+## Tillegg 2026-12-17: live-eksport (frosset før blandesteget kjøres)
+Samme frosne prosedyre som den opprinnelige stackeren (`stacker_live_plan.md`), nå med historikk:
+1. `python -m em_research.stacker --stage blend --history yes`: velg w fra `BLEND_GRID` som gir
+   høyest snitt-ΔR² over arrangørens LLM-baselines på **2026Q3** (minste w ved likhet).
+2. Rapporter gevinsten på **2026Q4** ved den valgte w (validering, ikke nytt valg).
+3. Hvis Q4-gevinsten ved valgt w er ≤ 0: bruk w = 0,1 som i dag (ingen økning av vekten).
+4. `--stage export --history yes --w <valgt>`: modell trent på alle fem kvartaler, `history.json`
+   per ticker fra alle fem kvartaler (gjelder for neste kvartals events), paritetsfixture fra Q4.
