@@ -1274,6 +1274,10 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    kunnskaps-cutoff. Test: walk-forward per kvartal som 26L, med og uten historikk-features, parvis
    ΔΔR² og samme port (Holm, PBO, FM-fortegn). Plan fryses før kjøring. Gratis (ingen LLM-kall).
    Live krever en historikktabell per ticker i stacker-modellen, oppdatert når nye arkiv forsegles.
+   *Tillegg 2026-12-17 (plan frosset før kjøring):* **36A godkjent.** Walk-forward mot 26L:
+   ΔΔR² +0,0078 (Q2), +0,0096 (Q3), +0,0099 (Q4), Holm 0,028, Q4-intervall [+0,0015, +0,0188].
+   Q1 er 0 fordi treningskvartalet (2025Q4) ikke har tidligere kvartaler. Stackerens Q4-ΔR² går
+   fra 0,039 til 0,049. Neste: live-PR.
 37. **Strukturert scorecard + regresjon (3c, manuell)**: 5 av 26 lar LLM-en fylle ut faste felt
    (f.eks. guidance, marginer, overraskelse mot preview) som en regresjon mapper til percentil, i
    stedet for et direkte tall. Krever ny prompt og en replay på arkivet for å lage treningsdata
