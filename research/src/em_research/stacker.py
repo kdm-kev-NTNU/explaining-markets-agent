@@ -25,6 +25,7 @@ import numpy as np
 
 from em_research import edge_decay
 from em_research import embeddings as emb
+from em_research import history_features as hist
 from em_research import ml_models as ml
 from em_research import trial_ledger as ledger
 from em_research import validation_hygiene as hygiene
@@ -57,6 +58,7 @@ def design(
     *,
     include_surprise: bool,
     include_emb: bool,
+    history: dict[str, np.ndarray] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str], dict]:
     """(x_train, target, x_test, feature names, fitted transforms)."""
     columns = list(ml.BASE_FEATURES) if include_surprise else list(LIVE_BASE)
@@ -87,6 +89,10 @@ def design(
         x_test = np.column_stack([x_test, test_cos, project(test_vecs)])
         names += ["cos_facts_preview", "cos_prev_quarter"] + [f"emb_pc{k}" for k in range(PCA_COMPONENTS)]
         fitted["pca"] = pca
+    if history is not None:  # queue 36: per-quarter rows built from earlier quarters only
+        x_train = np.column_stack([x_train, np.vstack([history[q.quarter] for q in train])])
+        x_test = np.column_stack([x_test, history[test.quarter]])
+        names += list(hist.HISTORY_FEATURES)
     return x_train, target, x_test, names, fitted
 
 
@@ -122,13 +128,15 @@ def _increment_beyond_baselines(test: ml.QuarterData, prediction: Sequence[float
     return sum(gains) / len(gains)
 
 
-def walk_forward(data, archive_dir, trial_id, *, include_surprise, include_emb, record, args) -> dict[str, list[float]]:
+def walk_forward(
+    data, archive_dir, trial_id, *, include_surprise, include_emb, record, args, history=None
+) -> dict[str, list[float]]:
     out = {}
     for quarter in ml.QUARTERS[1:]:
         pos = ml.QUARTERS.index(quarter)
         train, test = [data[q] for q in ml.QUARTERS[:pos]], data[quarter]
         xtr, target, xte, names, _ = design(
-            train, test, archive_dir, include_surprise=include_surprise, include_emb=include_emb
+            train, test, archive_dir, include_surprise=include_surprise, include_emb=include_emb, history=history
         )
         _, _, scores = fit_score(xtr, target, xte, names)
         pred = ml.rank01(scores)
@@ -150,6 +158,47 @@ def walk_forward(data, archive_dir, trial_id, *, include_surprise, include_emb, 
             cache_dir=args.cache_dir,
         )
     return out
+
+
+def stage_history(data, archive_dir, args) -> dict[str, dict]:
+    """Queue 36: 26L vs 26L + ticker history (36A), paired per test quarter, frozen rule."""
+    history = hist.all_history(data, list(ml.QUARTERS))
+    base = walk_forward(data, archive_dir, "26L", include_surprise=False, include_emb=False, record=False, args=args)
+    with_hist = walk_forward(
+        data,
+        archive_dir,
+        "36A",
+        include_surprise=False,
+        include_emb=False,
+        record=args.record,
+        args=args,
+        history=history,
+    )
+    results: dict[str, dict] = {}
+    for quarter in ml.QUARTERS[1:]:
+        test = data[quarter]
+        y, s = list(map(float, test.y)), list(map(float, test.surprise))
+        pd = hygiene.paired_delta_delta(y, s, list(with_hist[quarter]), list(base[quarter]), n_boot=args.n_boot, seed=0)
+        coverage = float(np.mean(history[quarter][:, -1] > 0))
+        results[quarter] = {"pd": pd, "coverage": coverage}
+    adjusted = ledger.holm([results[q]["pd"].p_value for q in ml.QUARTERS[1:]])
+    print("| Kvartal | Dekning | 26L | 36A | ΔΔR² | 95 % KI | p | Holm |")
+    print("|---|---|---|---|---|---|---|---|")
+    for quarter, holm_p in zip(ml.QUARTERS[1:], adjusted, strict=True):
+        r = results[quarter]
+        r["holm"] = holm_p
+        pd = r["pd"]
+        print(
+            f"| {quarter} | {r['coverage']:.0%} | {pd.delta_r2_b:.4f} | {pd.delta_r2_a:.4f} | {pd.delta_delta:+.4f} | "
+            f"[{pd.ci_low:+.4f}, {pd.ci_high:+.4f}] | {pd.p_value:.3f} | {holm_p:.3f} |"
+        )
+    positive = sum(results[q]["pd"].delta_delta > 0 for q in ml.QUARTERS[1:])
+    last = results[ml.QUARTERS[-1]]
+    ok = positive >= 3 and last["pd"].ci_low > 0 and last["holm"] < 0.05
+    print(
+        f"Positiv i {positive} av {len(ml.QUARTERS) - 1} kvartaler. VERDICT 36A: {'GODKJENT' if ok else 'IKKE GODKJENT'}"
+    )
+    return results
 
 
 def stage_emb(data, archive_dir, args) -> None:
@@ -256,7 +305,7 @@ def stage_export(data, archive_dir, args) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Queue 22/26B/26L/32 stacker stages.")
     parser.add_argument("--archive-dir", type=Path, default=emb.REPO / "data" / "archive")
-    parser.add_argument("--stage", choices=("emb", "live", "blend", "export"), required=True)
+    parser.add_argument("--stage", choices=("emb", "live", "blend", "export", "history"), required=True)
     parser.add_argument("--emb", choices=("yes", "no"), default="no")
     parser.add_argument("--w", type=float, default=0.0)
     parser.add_argument("--export-dir", type=Path)
@@ -282,6 +331,8 @@ def main(argv: list[str] | None = None) -> int:
         )
     elif args.stage == "blend":
         stage_blend(data, args.archive_dir, args)
+    elif args.stage == "history":
+        stage_history(data, args.archive_dir, args)
     else:
         if args.export_dir is None:
             parser.error("--export-dir is required for export")

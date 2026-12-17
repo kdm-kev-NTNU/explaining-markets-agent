@@ -9,7 +9,7 @@ SURPRISE = [0.2, 0.4, 0.5, 0.6, 0.8]
 
 
 def test_frozen_trials_and_unknown_cutoff() -> None:
-    assert hygiene.trial_count() == 20
+    assert hygiene.trial_count() == 21
     assert [trial.trial_id for trial in hygiene.FROZEN_TRIALS] == [
         "10A",
         "10B",
@@ -31,6 +31,7 @@ def test_frozen_trials_and_unknown_cutoff() -> None:
         "26L",
         "34A",
         "34B",
+        "36A",
     ]
     assert hygiene.CUTOFF_ASSUMPTION == "unknown"
     assert hygiene.main(["--check"]) == 0
@@ -53,7 +54,7 @@ def test_paired_contrast_uses_one_shared_sample() -> None:
     same = hygiene.paired_delta_delta(Y, SURPRISE, Y, Y, n_boot=40, seed=1)
     assert same.delta_delta == 0.0
     assert same.ci_low == 0.0 and same.ci_high == 0.0
-    assert same.trials == 20
+    assert same.trials == 21
     assert same.cutoff_assumption == "unknown"
 
     contrast = hygiene.paired_delta_delta(Y, SURPRISE, Y, [0.5] * len(Y), n_boot=40, seed=1)

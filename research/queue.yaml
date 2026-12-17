@@ -574,7 +574,7 @@ items:
   - id: 36
     title: "Selskapshistorikk i stackeren"
     area: 3b
-    status: queued
+    status: in_progress
     rank: 36
     risk: offline_analysis
     automation: manual
@@ -583,6 +583,7 @@ items:
       - {kind: platform, ref: "Modellkort topp 30, 2026Q4 (14 av 26 bruker selskapshistorikk)"}
     history:
       - {date: 2026-12-17, status: queued, note: "Features per ticker fra tidligere kvartaler: forrige kvartals reaksjon (car1-rang), forrige surprise, snitt av tidligere reaksjoner, antall tidligere events; bare utfall fra før eventets kvartal. Walk-forward som 26L med og uten historikk, parvis ΔΔR², samme port. Plan fryses før kjøring. Gratis (ingen LLM-kall). Live krever historikktabell per ticker i stacker-modellen."}
+      - {date: 2026-12-17, status: in_progress, note: "36A godkjent etter frosset plan (plans/history_features_plan.md): ΔΔR² mot 26L +0,0078 / +0,0096 / +0,0099 i Q2–Q4 (Holm 0,028, Q4-KI [+0,0015, +0,0188]); Q1 0 fordi treningsdata mangler historikk. Stacker Q4 0,039 → 0,049. PBO 0. Neste: live-PR med historikktabell per ticker, paritet og ny blandevekt."}
 
   - id: 37
     title: "Strukturert scorecard + regresjon"
