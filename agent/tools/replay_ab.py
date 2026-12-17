@@ -46,7 +46,13 @@ image = modal_app.image.add_local_file(str(AGENT / "modal_app.py"), "/root/modal
 replay_app = modal.App("replay-ab")
 
 
-@replay_app.function(image=image, secrets=modal_app.secrets, timeout=600, max_containers=16)
+@replay_app.function(
+    image=image,
+    secrets=modal_app.secrets,
+    timeout=600,
+    max_containers=16,
+    volumes={"/stacker_history": modal_app.stacker_history},
+)
 def replay(record: dict, arm: dict) -> dict:
     import contextlib
     import io

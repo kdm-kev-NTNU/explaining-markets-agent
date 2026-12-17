@@ -36,7 +36,9 @@ image = modal_app.image.add_local_file(str(AGENT / "modal_app.py"), "/root/modal
 check = modal.App("q1-readiness-check")
 
 
-@check.function(image=image, secrets=modal_app.secrets, timeout=600)
+@check.function(
+    image=image, secrets=modal_app.secrets, timeout=600, volumes={"/stacker_history": modal_app.stacker_history}
+)
 def replay(record: dict) -> dict:
     import contextlib
     import io

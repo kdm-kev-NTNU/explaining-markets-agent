@@ -220,13 +220,19 @@ def stage_emb(data, archive_dir, args) -> None:
     )
 
 
+def _history_or_none(data, args) -> dict[str, np.ndarray] | None:
+    """Per-quarter ticker history (queue 36) when --history yes, else None (the 26L features)."""
+    return hist.all_history(data, list(ml.QUARTERS)) if getattr(args, "history", "no") == "yes" else None
+
+
 def stage_blend(data, archive_dir, args) -> None:
     chosen = None
+    history = _history_or_none(data, args)
     for test_q, label in (("2026Q3", "selection"), ("2026Q4", "validation")):
         pos = ml.QUARTERS.index(test_q)
         train, test = [data[q] for q in ml.QUARTERS[:pos]], data[test_q]
         xtr, target, xte, names, _ = design(
-            train, test, archive_dir, include_surprise=False, include_emb=args.emb == "yes"
+            train, test, archive_dir, include_surprise=False, include_emb=args.emb == "yes", history=history
         )
         _, train_scores, scores = fit_score(xtr, target, xte, names)
         s_pct = score_percentile(scores, train_scores)
@@ -265,6 +271,7 @@ def stage_export(data, archive_dir, args) -> None:
         raise SystemExit("export with embeddings is not implemented: the frozen rule decides first")
     quarters = [data[q] for q in ml.QUARTERS]
     keep = [ml.BASE_FEATURES.index(c) for c in LIVE_BASE]
+    history = _history_or_none(data, args)
     texts = [t for q in quarters for t in q.texts]
     vectorizer = CountVectorizer(min_df=5, max_df=0.5, stop_words="english", max_features=5000)
     counts = vectorizer.fit_transform(texts)
@@ -273,8 +280,12 @@ def stage_export(data, archive_dir, args) -> None:
     )
     topics = lda.fit_transform(counts)
     x = np.column_stack([np.vstack([q.base for q in quarters])[:, keep], topics])
+    if history is not None:
+        x = np.column_stack([x, np.vstack([history[q] for q in ml.QUARTERS])])
     target = np.concatenate([ml.residual_target(q.y, q.surprise) for q in quarters])
     names = list(LIVE_BASE) + [f"lda_{k}" for k in range(ml.LDA_TOPICS)]
+    if history is not None:
+        names += list(hist.HISTORY_FEATURES)
     model, train_scores, _ = fit_score(x, target, x[:1], names)
     out = args.export_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -288,11 +299,24 @@ def stage_export(data, archive_dir, args) -> None:
         "n_train": int(len(target)),
         "versions": {"lightgbm": lightgbm.__version__, "scikit-learn": sklearn.__version__, "numpy": np.__version__},
     }
+    if history is not None:
+        # Live lookup: every ticker's history from all archived quarters (the next quarter's "earlier").
+        # Realised outcomes from the competition archive: kept out of git (gitignored) and shipped
+        # to the agent through a private Modal Volume (agent/DEPLOY_AUTOMATION.md).
+        table = hist.history_table(quarters)
+        clean = {t: [None if np.isnan(v) else round(float(v), 6) for v in vals] for t, vals in sorted(table.items())}
+        (out / "history.json").write_text(json.dumps(clean, separators=(",", ":")), encoding="utf-8")
+        meta["history_features"] = list(hist.HISTORY_FEATURES)
+        meta["history_through"] = ml.QUARTERS[-1]
+        meta["history_tickers"] = len(clean)
     (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     # Parity fixture: features and scores for 200 Q4 rows, checked by the agent's tests.
     q4 = data["2026Q4"]
     sample = list(range(0, len(q4.rows), max(1, len(q4.rows) // 200)))[:200]
     x_q4 = np.column_stack([q4.base[:, keep], lda.transform(vectorizer.transform(q4.texts))])
+    if history is not None:
+        # The committed fixture holds no outcome-derived numbers: history columns are left missing.
+        x_q4 = np.column_stack([x_q4, np.full((len(q4.rows), len(hist.HISTORY_FEATURES)), np.nan)])
     fixture = {
         "event_ids": [q4.rows[i].event_id for i in sample],
         "features": np.where(np.isnan(x_q4[sample]), None, x_q4[sample]).tolist(),
@@ -307,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive-dir", type=Path, default=emb.REPO / "data" / "archive")
     parser.add_argument("--stage", choices=("emb", "live", "blend", "export", "history"), required=True)
     parser.add_argument("--emb", choices=("yes", "no"), default="no")
+    parser.add_argument("--history", choices=("yes", "no"), default="no", help="Queue 36 ticker history features")
     parser.add_argument("--w", type=float, default=0.0)
     parser.add_argument("--export-dir", type=Path)
     parser.add_argument("--record", action="store_true")
