@@ -87,3 +87,25 @@ Den trenger repo-secretene `MODAL_TOKEN_ID` og `MODAL_TOKEN_SECRET`. Lag et eget
 `modal token new`, så det kan trekkes tilbake. Uten secretene hopper den over.
 Når noe er flagget, feiler kjøringen, og GitHub sender e-post. Loggene er offentlige (repoet er
 offentlig), så rapporten skriver bare tellinger og konfigurasjon.
+
+## Stacker-historikk (hvert kvartal)
+
+Stackeren bruker hver tickers tidligere earnings-reaksjoner (kø 36). Tabellen er realiserte utfall
+fra konkurranse-arkivet, så den ligger **ikke** i git, men i den private Modal-volumen
+`em-stacker-history`, som `predict_and_submit` monterer på `/stacker_history`.
+
+Når et nytt kvartal er lagt til i arkivet (`data/archive/`), lag modell og tabell på nytt og last opp:
+
+```bash
+cd research
+uv run python -m em_research.stacker --stage export --history yes --w 0.2 \
+    --export-dir ../agent/src/explaining_markets/stacker_model
+cd ../agent
+MSYS_NO_PATHCONV=1 uv run modal volume put --force em-stacker-history \
+    src/explaining_markets/stacker_model/history.json /history.json
+```
+
+Commit modellfilene (ikke `history.json`, den er gitignorert) og kjør beredskapssjekken. Den
+flagger `stacker history table missing` hvis tabellen ikke ble funnet. Mangler tabellen live, blir
+historikken behandlet som ukjent, og `[STACKER]`-linjen viser `hist=MISSING`.
+

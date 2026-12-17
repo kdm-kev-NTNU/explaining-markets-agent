@@ -88,6 +88,11 @@ spread_observations = modal.Dict.from_name("em-prediction-spread", create_if_mis
 prediction_log = modal.Volume.from_name("em-prediction-log", create_if_missing=True)
 PREDICTION_LOG_ROOT = "/pred_log"
 
+# Per-ticker earnings-reaction history for the stacker (research queue 36). Realised outcomes from
+# the competition archive, so they live in a private Volume, not in git or the image source.
+# Refresh each quarter: uv run modal volume put --force em-stacker-history <history.json> /history.json
+stacker_history = modal.Volume.from_name("em-stacker-history", create_if_missing=True)
+
 # Credentials are read from your local .env at deploy time (see .env.example).
 # Prefer Modal's secret store instead? See docs/advanced.md.
 secrets = [modal.Secret.from_dotenv(__file__)]
@@ -127,7 +132,13 @@ def _release(webhook_id, submitted):
         seen_webhooks.pop(webhook_id, None)
 
 
-@app.function(image=image, secrets=secrets, timeout=600, retries=0, volumes={PREDICTION_LOG_ROOT: prediction_log})
+@app.function(
+    image=image,
+    secrets=secrets,
+    timeout=600,
+    retries=0,
+    volumes={PREDICTION_LOG_ROOT: prediction_log, "/stacker_history": stacker_history},
+)
 def predict_and_submit(event: dict, webhook_id: str | None = None):
     """Run the model and submit the prediction, off the request path.
 

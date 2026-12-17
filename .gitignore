@@ -40,3 +40,6 @@ data/replay/
 .coverage
 .coverage.*
 htmlcov/
+
+# Queue 36: per-ticker outcome history from the competition archive (shipped via a private Modal Volume)
+agent/src/explaining_markets/stacker_model/history.json

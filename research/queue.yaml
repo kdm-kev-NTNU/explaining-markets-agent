@@ -584,6 +584,7 @@ items:
     history:
       - {date: 2026-12-17, status: queued, note: "Features per ticker fra tidligere kvartaler: forrige kvartals reaksjon (car1-rang), forrige surprise, snitt av tidligere reaksjoner, antall tidligere events; bare utfall fra før eventets kvartal. Walk-forward som 26L med og uten historikk, parvis ΔΔR², samme port. Plan fryses før kjøring. Gratis (ingen LLM-kall). Live krever historikktabell per ticker i stacker-modellen."}
       - {date: 2026-12-17, status: in_progress, note: "36A godkjent etter frosset plan (plans/history_features_plan.md): ΔΔR² mot 26L +0,0078 / +0,0096 / +0,0099 i Q2–Q4 (Holm 0,028, Q4-KI [+0,0015, +0,0188]); Q1 0 fordi treningsdata mangler historikk. Stacker Q4 0,039 → 0,049. PBO 0. Neste: live-PR med historikktabell per ticker, paritet og ny blandevekt."}
+      - {date: 2026-12-17, status: in_progress, note: "Live-PR: frosset blandeprosedyre valgte w=0,2 på Q3 (+0,0053) og validerte på Q4 (+0,0117 over LLM-baselinene, mot +0,0050 for dagens stacker). Ny eksport (22 features, n=11255). Historikktabellen (3 149 tickere, realiserte utfall) holdes utenfor git og leveres via privat Modal-volum em-stacker-history. Beredskapssjekk på live-imaget: VERDICT OK, historikk funnet for 20/20. MODEL_CARD-prosa oppdatert."}
 
   - id: 37
     title: "Strukturert scorecard + regresjon"

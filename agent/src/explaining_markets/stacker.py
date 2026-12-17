@@ -241,6 +241,41 @@ def base_features(bundle: object) -> tuple[list[float], str]:
     return row, " ".join(facts)
 
 
+# ----------------------------------------------------------- history ---
+
+# Research queue 36: each ticker's earlier earnings reactions (car1 percentile of its latest event,
+# that event's surprise percentile, mean reaction, number of events), built from the archived
+# quarters before the live one. These are realised outcomes from the competition archive, so the
+# table is not in git: it reaches the agent through a private Modal Volume mounted at
+# /stacker_history (agent/DEPLOY_AUTOMATION.md). A missing table makes history unknown (NaN),
+# never wrong, and is logged once.
+HISTORY_PATHS = (
+    Path(os.environ.get("STACKER_HISTORY_PATH", "")) if os.environ.get("STACKER_HISTORY_PATH") else None,
+    Path("/stacker_history/history.json"),
+    Path(__file__).resolve().parent / "stacker_model" / "history.json",
+)
+
+
+@lru_cache(maxsize=1)
+def _history() -> dict[str, list] | None:
+    for path in HISTORY_PATHS:
+        if path is not None and path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+    print("[WARN] stacker history table missing; history features are unknown")
+    return None
+
+
+def history_values(ticker: str | None, n_features: int) -> tuple[list[float], bool | None]:
+    """(feature values, found) for one ticker. found is None when there is no table at all."""
+    table = _history()
+    if table is None:
+        return [math.nan] * n_features, None
+    row = table.get(ticker or "")
+    if row is None:  # a ticker the archive has never seen: no earlier events
+        return [math.nan] * (n_features - 1) + [0.0], False
+    return [math.nan if v is None else float(v) for v in row], True
+
+
 # ------------------------------------------------------------- model ---
 
 
@@ -258,11 +293,13 @@ def _model():
     raise FileNotFoundError("stacker model directory not found")
 
 
-def features(bundle: object) -> list[float]:
+def features(bundle: object, ticker: str | None = None) -> list[float]:
     meta, _, topics = _model()
     row, text = base_features(bundle)
     shares = topics["lda"].transform(topics["vectorizer"].transform([text]))[0]
     values = row + [float(v) for v in shares]
+    if meta.get("history_features"):
+        values += history_values(ticker, len(meta["history_features"]))[0]
     if len(values) != len(meta["features"]):
         raise ValueError("feature count does not match the model")
     return values
@@ -303,7 +340,7 @@ def default_weight() -> float:
         return 0.0
 
 
-def blend_details(p: float, bundle: object, weight: float) -> tuple[float, dict | None]:
+def blend_details(p: float, bundle: object, weight: float, ticker: str | None = None) -> tuple[float, dict | None]:
     """Blended percentile and what went into it. Unchanged when weight is 0 or anything fails.
 
     ``info`` is None when the stacker does not apply (weight 0, no call facts);
@@ -315,13 +352,15 @@ def blend_details(p: float, bundle: object, weight: float) -> tuple[float, dict 
     if not any(fact.strip() for fact in facts_list(_items(bundle).get(FACTS_ID))):
         return p, None  # every training event had call facts; do not extrapolate
     try:
-        values = features(bundle)
+        values = features(bundle, ticker)
         raw = score(values)
         s = percentile(raw)
     except Exception as exc:  # never let the stacker cost an event
         return p, {"skipped": f"{type(exc).__name__}: {exc}", "weight": weight}
     blended = min(1.0, max(0.0, (1.0 - weight) * p + weight * s))
     info: dict = {"percentile": s, "raw": raw, "weight": weight, "top": None}
+    if _model()[0].get("history_features"):
+        info["history"] = history_values(ticker, len(_model()[0]["history_features"]))[1]
     try:
         info["top"] = [[name, value] for name, value in contributions(values)]
     except Exception:  # explanation is logging only
@@ -338,10 +377,12 @@ def note_of(p: float, blended: float, info: dict | None) -> str | None:
     note = f"stacker={info['percentile']:.3f} w={info['weight']:.2f} {p:.3f}→{blended:.3f}"
     if info["top"]:
         note += " top=" + ",".join(f"{name}{value:+.3f}" for name, value in info["top"])
+    if "history" in info:
+        note += " hist=" + {True: "yes", False: "new", None: "MISSING"}[info["history"]]
     return note
 
 
-def blend(p: float, bundle: object, weight: float) -> tuple[float, str | None]:
+def blend(p: float, bundle: object, weight: float, ticker: str | None = None) -> tuple[float, str | None]:
     """Blended percentile and a log note. Unchanged when weight is 0 or anything fails."""
-    blended, info = blend_details(p, bundle, weight)
+    blended, info = blend_details(p, bundle, weight, ticker)
     return blended, note_of(p, blended, info)

@@ -74,7 +74,7 @@ def sample_llm(
 def stacker_blend(p: float, bundle: dict | None, ticker: str, trace: dict | None = None) -> float:
     """Blend the LLM average with the archive-trained stacker (research queue 32)."""
     weight = stacker_weight(stacker.default_weight())
-    blended, info = stacker.blend_details(p, bundle or {}, weight)
+    blended, info = stacker.blend_details(p, bundle or {}, weight, ticker)
     note = stacker.note_of(p, blended, info)
     if note:
         print(f"[STACKER] {ticker}: {note}")

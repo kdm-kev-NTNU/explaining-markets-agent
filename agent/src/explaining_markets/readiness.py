@@ -86,6 +86,8 @@ def flags_for(result: Mapping[str, Any], deadline_s: float = DEADLINE_SECONDS) -
         if result.get("has_facts") and trace.get("source") == "llm":
             if (trace.get("stacker_weight") or 0) > 0 and (not stacker_info or "skipped" in stacker_info):
                 flags.append(f"{ticker}: stacker not applied")
+            elif stacker_info and "history" in stacker_info and stacker_info["history"] is None:
+                flags.append(f"{ticker}: stacker history table missing")
     if not result.get("traces"):
         flags.append("no prediction")
     if (result.get("seconds") or 0.0) >= deadline_s:
