@@ -600,9 +600,9 @@ items:
       - {date: 2026-12-17, status: queued, note: "LLM fyller ut faste felt som en regresjon mapper til percentil, i stedet for direkte tall. Krever ny prompt og replay på arkivet for treningsdata (LLM-kall); replay-arm og frosset plan før test. Vurderes etter kø 36."}
 
   - id: 38
-    title: "Modellfamilie: Claude eller Gemini"
+    title: "Bytt til Claude (venter på bruker)"
     area: 3c
-    status: in_progress
+    status: queued
     rank: 38
     risk: live_infra
     automation: manual
@@ -612,3 +612,4 @@ items:
     history:
       - {date: 2026-12-17, status: parked, note: "Ingen i topp 30 bruker GPT som hovedmodell; Claude hos 13 av 26. Brukeren har valgt å bli på GPT-6 Luna. Tas opp igjen bare etter brukerens valg av modell, API-nøkkel og kostnadsestimat, og testes da med replay-runneren."}
       - {date: 2026-12-17, status: in_progress, note: "Brukeren valgte å bytte til Claude. Agenten har fått Claude-vei via det offisielle Anthropic-SDK-et (LLM_PROVIDER=anthropic, standard Claude Opus 5.5, effort high, strukturert utdata, server-side refusal-fallback); OpenAI er fortsatt standard. OpenAI-veien uendret (600 forespørsler, 0 avvik). Plan 38A frosset (plans/claude_switch_plan.md). Venter på ANTHROPIC_API_KEY for replay-testen."}
+      - {date: 2026-12-17, status: queued, note: "Claude-støtten er merget (#34), men av. Brukeren gjør byttet senere: 1) legg ANTHROPIC_API_KEY i agent/.env; 2) kjør frosset replay-test 38A (plans/claude_switch_plan.md, ~$55); 3) hvis godkjent: ANTHROPIC_API_KEY og LLM_PROVIDER=anthropic i Cursor-deployens secrets; 4) MODEL_CARD Models: Claude; boosted trees, publiser kortet på nytt; 5) beredskapssjekk på live-imaget."}
