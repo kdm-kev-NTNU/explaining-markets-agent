@@ -23,7 +23,13 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from explaining_markets.config import openai_model, openai_reasoning_effort
+from explaining_markets.config import (
+    anthropic_effort,
+    anthropic_model,
+    llm_provider,
+    openai_model,
+    openai_reasoning_effort,
+)
 from explaining_markets.dispersion import quarter_key
 
 SCHEMA_VERSION = 1
@@ -45,9 +51,11 @@ def _stacker_sha() -> str | None:
 
 def run_context(system_prompt: str) -> dict[str, Any]:
     """Configuration shared by every record of one run."""
+    anthropic = llm_provider() == "anthropic"
     return {
-        "model": openai_model(),
-        "reasoning_effort": openai_reasoning_effort(),
+        "provider": llm_provider(),
+        "model": anthropic_model() if anthropic else openai_model(),
+        "reasoning_effort": anthropic_effort() if anthropic else openai_reasoning_effort(),
         "prompt_sha": _sha(system_prompt.encode("utf-8")),
         "stacker_sha": _stacker_sha(),
     }

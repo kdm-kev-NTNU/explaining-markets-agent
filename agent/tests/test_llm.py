@@ -184,3 +184,98 @@ def test_unrecognised_materials_are_named_in_the_prompt(monkeypatch) -> None:
     client = _ScriptedClient(_reply('{"predicted_percentile": 0.5}'))
     _ask(monkeypatch, client, materials="")
     assert "no recognizable materials" in client.calls[0]["messages"][1]["content"]
+
+
+class _ClaudeMessages:
+    def __init__(self, *replies) -> None:
+        self.replies, self.calls = list(replies), []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.replies.pop(0)
+
+
+def _claude(text: str | None, stop: str = "end_turn", category: str | None = None):
+    from types import SimpleNamespace
+
+    content = [SimpleNamespace(type="thinking", thinking="")]
+    if text is not None:
+        content.append(SimpleNamespace(type="text", text=text))
+    return SimpleNamespace(stop_reason=stop, content=content, stop_details=SimpleNamespace(category=category))
+
+
+def _claude_client(*replies):
+    from types import SimpleNamespace
+
+    messages = _ClaudeMessages(*replies)
+    return SimpleNamespace(beta=SimpleNamespace(messages=messages)), messages
+
+
+def _ask_claude(monkeypatch, client) -> float | None:
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+    monkeypatch.delenv("ANTHROPIC_EFFORT", raising=False)
+    monkeypatch.setattr(llm, "_anthropic_client", client)
+    return llm.ask_llm(ticker="AAPL", event_type="EARNINGS_RELEASE", materials="facts", option_signal="skew")
+
+
+def test_claude_gets_structured_output_effort_and_fallback(monkeypatch) -> None:
+    client, messages = _claude_client(_claude('{"predicted_percentile": 0.73, "reason": "guidance raised"}'))
+    assert _ask_claude(monkeypatch, client) == 0.73
+    sent = messages.calls[0]
+    assert sent["model"] == "claude-opus-5-5" and sent["system"] == llm.SYSTEM_PROMPT
+    assert sent["output_config"]["effort"] == "high"
+    assert sent["output_config"]["format"]["schema"]["required"] == ["predicted_percentile", "reason"]
+    assert sent["fallbacks"] == "default" and sent["betas"] == ["server-side-fallback-2026-07-01"]
+    assert "temperature" not in sent and "thinking" not in sent
+    prompt = sent["messages"][0]["content"]
+    assert prompt == llm.user_prompt(
+        event_type="EARNINGS_RELEASE", ticker="AAPL", materials="facts", option_signal="skew"
+    )
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected", "warning"),
+    [
+        (lambda: _claude(None, stop="refusal", category="cyber"), None, "refused for AAPL (category=cyber"),
+        (lambda: _claude('{"predicted_percentile": 0.6', stop="max_tokens"), None, "truncated for AAPL"),
+        (lambda: _claude('{"predicted_percentile": 1.4, "reason": "x"}'), 1.0, None),
+        (lambda: _claude("not json"), None, None),
+    ],
+)
+def test_claude_answers_are_handled_defensively(monkeypatch, capsys, reply, expected, warning) -> None:
+    client, _ = _claude_client(reply())
+    assert _ask_claude(monkeypatch, client) == expected
+    if warning:
+        assert warning in capsys.readouterr().out
+
+
+def test_provider_choice_and_keys(monkeypatch) -> None:
+    from explaining_markets import config
+
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    assert config.llm_provider() == "openai"
+    monkeypatch.setenv("LLM_PROVIDER", "Anthropic")
+    assert config.llm_provider() == "anthropic"
+    monkeypatch.setenv("LLM_PROVIDER", "mystery")
+    assert config.llm_provider() == "openai"
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("OPENAI_API_KEY", "k")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert not llm.llm_available()  # the anthropic provider needs its own key; no silent OpenAI call
+    monkeypatch.setenv("ANTHROPIC_EFFORT", "turbo")
+    assert config.anthropic_effort() == "high"
+    monkeypatch.setenv("ANTHROPIC_EFFORT", "MAX")
+    assert config.anthropic_effort() == "max"
+    monkeypatch.setenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+    assert config.anthropic_model() == "claude-sonnet-5-5"
+
+
+def test_run_context_names_the_provider(monkeypatch) -> None:
+    from explaining_markets import prediction_log
+
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+    context = prediction_log.run_context(llm.SYSTEM_PROMPT)
+    assert context["provider"] == "anthropic" and context["model"] == "claude-opus-5-5"

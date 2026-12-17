@@ -5,7 +5,7 @@
 
 version: 1
 updated: "2026-12-17"
-recommended_order: [36, 37, 32, 15, 30]
+recommended_order: [38, 36, 37, 32, 15, 30]
 
 items:
   - id: 1
@@ -602,7 +602,7 @@ items:
   - id: 38
     title: "Modellfamilie: Claude eller Gemini"
     area: 3c
-    status: parked
+    status: in_progress
     rank: 38
     risk: live_infra
     automation: manual
@@ -611,3 +611,4 @@ items:
       - {kind: platform, ref: "Modellkort topp 30, 2026Q4 (Claude hos 6 av 8 i topp 10)"}
     history:
       - {date: 2026-12-17, status: parked, note: "Ingen i topp 30 bruker GPT som hovedmodell; Claude hos 13 av 26. Brukeren har valgt å bli på GPT-6 Luna. Tas opp igjen bare etter brukerens valg av modell, API-nøkkel og kostnadsestimat, og testes da med replay-runneren."}
+      - {date: 2026-12-17, status: in_progress, note: "Brukeren valgte å bytte til Claude. Agenten har fått Claude-vei via det offisielle Anthropic-SDK-et (LLM_PROVIDER=anthropic, standard Claude Opus 5.5, effort high, strukturert utdata, server-side refusal-fallback); OpenAI er fortsatt standard. OpenAI-veien uendret (600 forespørsler, 0 avvik). Plan 38A frosset (plans/claude_switch_plan.md). Venter på ANTHROPIC_API_KEY for replay-testen."}

@@ -14,10 +14,28 @@ import re
 
 from openai import BadRequestError, OpenAI
 
-from explaining_markets.config import openai_model, openai_reasoning_effort
+from explaining_markets.config import (
+    anthropic_effort,
+    anthropic_model,
+    llm_provider,
+    openai_model,
+    openai_reasoning_effort,
+)
 from explaining_markets.materials import PREVIEW_MAX_CHARS
 
 _client: OpenAI | None = None  # lazy: importing this file must not require a key
+_anthropic_client = None  # lazy, like _client
+
+# Claude (research queue 38): official Anthropic SDK, structured output so the answer is always
+# valid JSON, server-side refusal fallback. Thinking is adaptive and always on; effort sets depth.
+ANTHROPIC_MAX_TOKENS = 16000
+ANTHROPIC_BETAS = ["server-side-fallback-2026-07-01"]
+PREDICTION_SCHEMA = {
+    "type": "object",
+    "properties": {"predicted_percentile": {"type": "number"}, "reason": {"type": "string"}},
+    "required": ["predicted_percentile", "reason"],
+    "additionalProperties": False,
+}
 
 LLM_TIMEOUT_SECONDS = 150.0
 LLM_MAX_RETRIES = 1
@@ -111,24 +129,43 @@ Respond with STRICT JSON only, no markdown fence, no extra text:
 
 
 def llm_available() -> bool:
-    return bool(os.environ.get("OPENAI_API_KEY"))
+    key = "ANTHROPIC_API_KEY" if llm_provider() == "anthropic" else "OPENAI_API_KEY"
+    return bool(os.environ.get(key))
 
 
 def ask_llm(*, ticker: str, event_type: str, materials: str, option_signal: str) -> float | None:
-    """One OpenAI-compatible chat call. None on failure."""
+    """One model call (OpenAI or Claude, per LLM_PROVIDER). None on failure."""
     global _client
     if not llm_available():
         return None
+    if llm_provider() == "anthropic":
+        return _ask_anthropic(
+            ticker, user_prompt(event_type=event_type, ticker=ticker, materials=materials, option_signal=option_signal)
+        )
     if _client is None:
         # OPENAI_BASE_URL + OPENAI_API_KEY select the endpoint; OpenAI client protocol.
         _client = OpenAI(timeout=LLM_TIMEOUT_SECONDS, max_retries=LLM_MAX_RETRIES)
 
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": user_prompt(
+                event_type=event_type, ticker=ticker, materials=materials, option_signal=option_signal
+            ),
+        },
+    ]
+    return _ask_openai(ticker, messages)
+
+
+def user_prompt(*, event_type: str, ticker: str, materials: str, option_signal: str) -> str:
+    """The per-event user message, identical for both providers."""
     if not materials:
         # Not a bundle this code recognises. Show the model what arrived rather
         # than nothing.
         materials = json.dumps({"note": "no recognizable materials"})[:PREVIEW_MAX_CHARS]
 
-    user_prompt = (
+    return (
         f"Event type: {event_type}\n"
         f"Ticker: {ticker}\n\n"
         f"{option_signal}\n\n"
@@ -137,10 +174,8 @@ def ask_llm(*, ticker: str, event_type: str, materials: str, option_signal: str)
         'Strict JSON: {"predicted_percentile": <float>, "reason": "..."}'
     )
 
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user_prompt},
-    ]
+
+def _ask_openai(ticker: str, messages: list[dict]) -> float | None:
     resp = None
     last_exc: Exception | None = None
     print(
@@ -182,3 +217,36 @@ def ask_llm(*, ticker: str, event_type: str, materials: str, option_signal: str)
     if not 0.0 <= p <= 1.0:
         p = min(1.0, max(0.0, p))  # clamp defective JSON, don't discard a valid signal
     return p
+
+
+def _ask_anthropic(ticker: str, prompt: str) -> float | None:
+    """One Claude call with structured output. None on refusal, truncation or an unusable answer."""
+    global _anthropic_client
+    import anthropic
+
+    if _anthropic_client is None:
+        _anthropic_client = anthropic.Anthropic(timeout=LLM_TIMEOUT_SECONDS, max_retries=LLM_MAX_RETRIES)
+    model, effort = anthropic_model(), anthropic_effort()
+    print(f"[INFO] LLM call for {ticker}: provider=anthropic model={model} effort={effort}")
+    resp = _anthropic_client.beta.messages.create(
+        model=model,
+        max_tokens=ANTHROPIC_MAX_TOKENS,
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": prompt}],
+        output_config={"effort": effort, "format": {"type": "json_schema", "schema": PREDICTION_SCHEMA}},
+        betas=ANTHROPIC_BETAS,
+        fallbacks="default",
+    )
+    if resp.stop_reason == "refusal":
+        category = getattr(getattr(resp, "stop_details", None), "category", None)
+        print(f"[WARN] LLM refused for {ticker} (category={category}, model={model})")
+        return None
+    if resp.stop_reason == "max_tokens":
+        print(f"[WARN] LLM output truncated for {ticker} at {ANTHROPIC_MAX_TOKENS} tokens (model={model})")
+        return None
+    text = next((block.text for block in resp.content if getattr(block, "type", None) == "text"), "")
+    try:
+        p = float(json.loads(text)["predicted_percentile"])
+    except Exception:
+        return None
+    return min(1.0, max(0.0, p))  # clamp: a valid but out-of-range number still carries the ranking

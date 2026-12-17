@@ -41,6 +41,10 @@ Read from the environment; Modal loads `.env` at deploy time (template: `.env.ex
 |---|---|---|
 | `EM_API_KEY` | required | API key, sent as `X-API-Key` |
 | `EM_WEBHOOK_SECRET` | required | verifies incoming webhooks (`whsec_...`) |
+| `LLM_PROVIDER` | `openai` | `anthropic` calls Claude with the Anthropic SDK instead |
+| `ANTHROPIC_API_KEY` | unset | required when `LLM_PROVIDER=anthropic` |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` | Claude model |
+| `ANTHROPIC_EFFORT` | `high` | Claude effort (`low` … `max`) |
 | `OPENAI_API_KEY` | unset | without it the agent uses the option-skew fallback, then 0.5 |
 | `OPENAI_BASE_URL` | OpenAI | any OpenAI-compatible endpoint |
 | `OPENAI_MODEL` | `gpt-5.4-nano` | the live agent uses `gpt-6-luna` |
