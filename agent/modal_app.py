@@ -56,6 +56,7 @@ image = (
         "scikit-learn==1.9.1",
         "lightgbm==4.7.0",
         "joblib==1.6.0",
+        "anthropic==2.22.0",
     )
     .add_local_python_source("explaining_markets", "predict")
     .add_local_dir(

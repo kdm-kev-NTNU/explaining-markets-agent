@@ -12,6 +12,10 @@ Optional:
   OPENAI_API_KEY     when set, predict.py makes real LLM calls; otherwise it
                      falls back to a 0.5 baseline so the round-trip still works
   OPENAI_MODEL       model name for predict.py (default: gpt-5.4-nano)
+  LLM_PROVIDER       "openai" (default) or "anthropic": which SDK answers the
+                     model calls. Anthropic needs ANTHROPIC_API_KEY.
+  ANTHROPIC_MODEL    Claude model for the anthropic provider (default: claude-opus-5-5)
+  ANTHROPIC_EFFORT   output_config.effort for Claude (default: high; low..max)
   OPENAI_REASONING_EFFORT
                      when set (e.g. xhigh), sent as reasoning_effort on the
                      GPT-6 request. Unset means the parameter is omitted.
@@ -67,6 +71,27 @@ def openai_reasoning_effort() -> str | None:
     """Reasoning effort for GPT-6 calls. None omits the parameter."""
     value = os.environ.get("OPENAI_REASONING_EFFORT", "").strip()
     return value or None
+
+
+DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
+DEFAULT_ANTHROPIC_EFFORT = "high"
+ANTHROPIC_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+
+def llm_provider() -> str:
+    """Which SDK answers model calls: "openai" (default) or "anthropic". Unknown values use openai."""
+    value = os.environ.get("LLM_PROVIDER", "").strip().lower()
+    return "anthropic" if value == "anthropic" else "openai"
+
+
+def anthropic_model() -> str:
+    return os.environ.get("ANTHROPIC_MODEL", "").strip() or DEFAULT_ANTHROPIC_MODEL
+
+
+def anthropic_effort() -> str:
+    """Claude effort level; invalid values use the default."""
+    value = os.environ.get("ANTHROPIC_EFFORT", "").strip().lower()
+    return value if value in ANTHROPIC_EFFORTS else DEFAULT_ANTHROPIC_EFFORT
 
 
 def prediction_samples() -> int:

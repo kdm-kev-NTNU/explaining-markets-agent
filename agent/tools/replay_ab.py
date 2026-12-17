@@ -41,7 +41,15 @@ import modal_app  # noqa: E402
 
 from explaining_markets import readiness  # noqa: E402
 
-ENV_KNOBS = ("OPENAI_MODEL", "OPENAI_REASONING_EFFORT", "PREDICTION_SAMPLES", "STACKER_WEIGHT")
+ENV_KNOBS = (
+    "OPENAI_MODEL",
+    "OPENAI_REASONING_EFFORT",
+    "PREDICTION_SAMPLES",
+    "STACKER_WEIGHT",
+    "LLM_PROVIDER",
+    "ANTHROPIC_MODEL",
+    "ANTHROPIC_EFFORT",
+)
 image = modal_app.image.add_local_file(str(AGENT / "modal_app.py"), "/root/modal_app.py")
 replay_app = modal.App("replay-ab")
 
@@ -63,6 +71,7 @@ def replay(record: dict, arm: dict) -> dict:
 
     import explaining_markets.client as client
     from explaining_markets import llm, materials, pipeline
+    from explaining_markets import prediction_log as plog
 
     # Live defaults, captured once per container, restored before every call.
     defaults = getattr(llm, "_replay_defaults", None)
@@ -117,8 +126,11 @@ def replay(record: dict, arm: dict) -> dict:
         "error": error,
         "traces": traces,
         "warnings": [line[:160] for line in out.getvalue().splitlines() if line.startswith(("[WARN]", "[ERROR]"))],
-        "model": os.environ.get("OPENAI_MODEL"),
-        "reasoning_effort": os.environ.get("OPENAI_REASONING_EFFORT"),
+        **{
+            k: v
+            for k, v in plog.run_context(llm.SYSTEM_PROMPT).items()
+            if k in ("provider", "model", "reasoning_effort")
+        },
     }
 
 

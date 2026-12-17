@@ -82,6 +82,7 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
         "lgbm_stacker_live_history",
         "26L plus ticker history from earlier quarters (prior reaction, surprise, mean, count)",
     ),
+    Trial("38A", "claude_opus", "live agent with Claude Opus 5.5 (effort high) instead of GPT-6 Luna, same prompt"),
 )
 
 

@@ -33,6 +33,8 @@ Repo: explaining-markets-agent. Jobb kun under agent/.
    EM_API_KEY=…
    EM_WEBHOOK_SECRET=…
    OPENAI_API_KEY=…   # hvis satt
+   ANTHROPIC_API_KEY=…   # hvis satt (Claude, kø 38)
+   LLM_PROVIDER=…        # hvis satt: anthropic for Claude
 6. Deploy:
    uv run modal deploy modal_app.py
 7. Health-sjekk: GET på Modal-URLen som printes (path /). Forvent 200/JSON health.
