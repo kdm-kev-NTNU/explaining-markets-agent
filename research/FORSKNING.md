@@ -699,6 +699,29 @@ eksperiment på modell, innsats og input, alle på ~2 820 events.
 Hypoteser lagt i køen: kø 33 (større modell), kø 34 (hel preview), kø 35 (les modellkortene).
 Alle live-endringer testes parvis med replay-runneren før noe merges.
 
+### Modellkort topp 30 (lest 2026-12-17, kø 35)
+
+26 av topp 30 har offentlige modellkort, lest med Claude in Chrome (bare lesing, ingen navn eller
+lenker lagret). Taksonomi og en kort metodenotis per rang ligger i
+`research/results/competitor_cards_2026Q4.csv`; fordelingen per plassering i
+`research/results/competitors_2026Q4.md` (`em_research.competitors --cards`).
+
+- **Arkitekturen er den samme som vår:** 23 av 26 er hybride: en LLM leser materialene, og et ML-lag
+  trent på historiske data (ridge-regresjon eller gradient-boostede trær) eller faste regler justerer
+  resultatet. 7 av 8 i topp 10 har et historisk trent lag.
+- **Selskapshistorikk er den største forskjellen:** 14 av 26 bruker selskapets historikk (tidligere
+  kursreaksjoner, tidligere earnings surprise, forrige call), blant dem nr. 1, 2, 4, 5 og 6. 6 av 26
+  har en egen regel for tidligere surprise. Vi bruker bare det aktuelle eventets materialer.
+- **Opsjons- og markedsdata i ML-laget:** 11 av 26. Vi har opsjonsstats i stackeren.
+- **Strukturert scorecard + regresjon:** 5 av 26 lar LLM-en fylle ut felt som en regresjon mapper til
+  percentil (nr. 4, 11, 13, 27, 28). Nr. 13 gjør det med Gemini Flash-Lite, en billig modell.
+- **Modellfamilie:** Claude hos 13 av 26 (6 av 8 i topp 10), Gemini hos 6, DeepSeek hos 1. Ingen bruker
+  GPT som hovedmodell (bare til uttrekk eller som reserve). 7 oppgir ikke modell.
+- **Flere trekk snittet:** 8 av 26, som vårt to-kall-oppsett.
+
+Hypoteser: kø 36 (selskapshistorikk i stackeren, kan testes gratis på arkivet), kø 37 (strukturert
+scorecard + regresjon), kø 38 (modellfamilie, krever brukerens valg av modell og nøkkel).
+
 ## Implementeringskø (prioritert idébank)
 
 > **Status 2026-11-20 — anbefalt rekkefølge for live-vinduet (til 15. des):**
@@ -1243,6 +1266,22 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    architecture, prediction). `python -m em_research.competitors --cards <csv>` gir
    fordelingen per plassering (topp 10, 11–30, 31–100, 101+). Ingen personnavn eller
    personlenker lagres.
+
+36. **Selskapshistorikk i stackeren (3b → 3c, offline_analysis først)**: Den vanligste idéen blant
+   topp 30 (14 av 26). Features per ticker fra tidligere kvartaler i arkivet: forrige kvartals
+   reaksjon (car1-rang), forrige earnings surprise, snitt av tidligere reaksjoner og antall tidligere
+   events. Bare utfall fra før eventets kvartal brukes, så det er ingen lekkasje, og de er fra før
+   kunnskaps-cutoff. Test: walk-forward per kvartal som 26L, med og uten historikk-features, parvis
+   ΔΔR² og samme port (Holm, PBO, FM-fortegn). Plan fryses før kjøring. Gratis (ingen LLM-kall).
+   Live krever en historikktabell per ticker i stacker-modellen, oppdatert når nye arkiv forsegles.
+37. **Strukturert scorecard + regresjon (3c, manuell)**: 5 av 26 lar LLM-en fylle ut faste felt
+   (f.eks. guidance, marginer, overraskelse mot preview) som en regresjon mapper til percentil, i
+   stedet for et direkte tall. Krever ny prompt og en replay på arkivet for å lage treningsdata
+   (LLM-kall), så den vurderes etter kø 36.
+38. **Modellfamilie: Claude eller Gemini (3c, live_infra, manuell)**: Claude hos 6 av 8 i topp 10,
+   ingen med GPT som hovedmodell. Krever brukerens valg av modell, egen API-nøkkel og et
+   kostnadsestimat; testes med replay-runneren (ny arm) bare etter brukerens godkjenning.
+   Brukeren har valgt å bli på GPT-6 Luna inntil videre.
 
 ## Plattform-endringer
 
