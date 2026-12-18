@@ -9,6 +9,115 @@
 
 ## Ukentlige funn
 
+### Uke 2026-W51 (18. des 2026)
+
+Collect OK: 47 nye papers, 0 feilede søk. 0 beholdt, 47 forkastet.
+Første ukentlige kjøring med alle tre kildene i `collect.py`: arXiv, OpenAlex
+(JF, JFE, RFS, JFQA, Management Science, JAR, TAR, RAST, SSRN og NBER) og nye
+siteringer av `seeds.json`. `state.json` ligger ikke i klonen. Dedup ble seedet
+fra de 73 arXiv-ID-ene som allerede står i fila, pluss fem SSRN-DOI-er som
+allerede er nevnt. Vinduet er 27. nov–18. des. 13 av treffene har arXiv-id og
+står i forkastet-blokken under. De 34 øvrige er tidsskrift, SSRN eller
+OpenAlex og står i avsnittet etter blokken, så DOI-ene blir med i neste
+seeding.
+
+Ingen av de 47 er en ny signalkilde for car1-persentilen utover surprise, og
+ingen gir et tall som korrigerer hvordan arkiv-ΔR² på den persentilen skal
+leses. **Ingen nye «Bruk (kø N)» og ingen statusflytt.** `queue.yaml` er
+gjennomgått og ikke mutert. Anbefalt rekkefølge står. Køen går allerede til
+id 38 etter arbeidet siden W50; neste ledige id er 39. Denne kjøringen legger
+ikke til et punkt og appender ikke history. Web-sjekk: blogg, hjemmeside,
+contest rules, GitHub-org og Substack (se «Plattform-endringer» 2026-12-18).
+Q4-vinduet lukket 15. des.
+
+Tre treff ligger nærmest filteret. Chen, Kelly og Xiu, arXiv 2612.17923,
+også SSRN 4416687, revidert 1. des og lagt på arXiv 11. des, bygger RIE-tekstoverraskelse
+som en ut-av-utvalg-prediksjon av annonseringsavkastningen CAR[0, 1]. Det de
+deretter tester, er drift: høy-mot-lav er 1,84 prosentpoeng ved dag +60, mot
+1,06 for SUE, og koeffisienten på CAR[+2, +60] er 0,270 etter både SUE og
+realisert CAR[0, 1] (N = 120331, justert R² 0,003). Avhengig variabel er
+driften etter annonseringen. Annonseringsvinduet skiller ytterkvintilene om
+lag like mye som SUE, uten en rapportert inkrementell ΔR² på car1. Scoren
+rangerer annonseringspersentilen, ikke driften etter at den er realisert.
+Zhang, arXiv 2611.38503, finner gjennomsnittlig parvis feilkorrelasjon 0,96
+og effektivt 1,03 uavhengige velgere blant Claude, Gemini og DeepSeek på
+daglige kjøp og salg. Observert flertallstreff er 59,9 %, mot 60,1 % for
+snittet av én modell. Det er ikke en car1-persentil, og en felles bullish
+skjevhet gir ΔR² = 0 på et tverrsnitts-demeant mål. Feltrin, SSRN 7794620,
+Zenodo 7. des, måler memorering som differanse-i-differanser 0,005 med
+intervall fra −0,008 til 0,017 på fortegnet av tre-dagers meravkastning etter
+8-K, for åpne modeller fra 0,5B til 8B, på filings etter modellens cutoff.
+Beste AUC etter cutoff er 0,531, under TF-IDF på 0,537. Intervallet
+inneholder null, utfallet er AUC, og cellen er ikke en frontier-modell på
+kvartalsvis car1. Ingen av de tre flytter kø 10, 12 eller 15.
+
+(Forkastet: 2612.28470 «PACE-Bench» — treningsvitenskap og klinisk treningsforskrivning. Treffet kommer fra det brede llm-finans-søket. Utfallet er en benchmark for råd om trening, ikke en car1-persentil. 2612.28039 «When Is Context Reuse Worthwhile in Collaborative LLM Workflows?» — om delte prompt-prefiks endrer mellomliggende svar. Inferens, ikke ΔR². 2612.23783 «FIELD» — prospektiv sports-benchmark for språkmodeller som oppdaterer tro. Utfallet er sportsvarsel, ikke announcement-avkastning. 2612.21344 «Implied Volatility Surface Forecasting Under Earnings-Driven Distribution Shift» — flaten rundt earnings hopper, og modeller som er sterke på vanlige dager blir 6,0 til 7,9 ganger dårligere mot matchede ikke-event-dager. Event-LoRA ligger 22 % under en lineær regresjon tilpasset tidligere earnings-dager og senker break-even-treffraten i et bud-ask-oppsett med 0,42 prosentpoeng. Utfallet er opsjonspris mot kvotert spread, ikke car1 utover surprise. Implied move er allerede en feature, og paperet gir ikke et nytt aksje-ΔR². 2612.21640 «VIC-HTN» — språkmodellen som upålitelig parser av DeFi-intensjoner. Ingen avkastning. 2612.19943 «Beyond News Sentiment» — FBPA skiller faktum, tro og pris og rapporterer +0,4591 % fem-dagers nettoavkastning og Sharpe 0,3454 på US200 under DeepSeek, med gebyr 0,1 %. Det er en handelsbok, ikke en car1-persentil utover surprise. 2612.17923 «Expected Returns and Large Language Models» — Chen, Kelly og Xiu, også SSRN 4416687. RIE-tekstoverraskelse er en ut-av-utvalg-prediksjon av CAR[0, 1], men den testede gevinsten er drift til dag +60: 1,84 prosentpoeng høy-mot-lav mot 1,06 for SUE, og 0,270 på CAR[+2, +60] etter SUE og realisert annonseringsavkastning. Ingen inkrementell ΔR² på car1. 2612.13003 «Look-Ahead Bias and Point-in-Time Modeling in LLM-Based Financial Forecasting» — oversikt som samler kjent lekkasje-litteratur. Ingen nytt car1-tall og ingen prosent som flytter cutoff-antagelsen. 2612.11667 «SWELL» — destillerer LLM-skjønn på årsrapporter til vedvarende selskaps-karakteristikker. Om lag halvparten av variansen ligger utenfor stil og sektor. Det er variansen i karakteristikken, ikke en ΔR² på car1. 2612.03979 «Financial News and Next-Day Equity Returns» — 86048 artikkel-aksje-observasjoner for 43 selskaper. 16 av 32 tekst-oppsett slår matchet modell uten tekst-embedding etter multiplisitetskorreksjon, men gevinstene snur med splitt og kapasitet. Utfallet er neste-dags retning, ikke car1-persentil. 2612.02419 «TextPredOpt» — testbenk for prognose mot beslutningsanger. På de ekte oppgavene senker ingen tekst-representasjon angeren signifikant. Beslutningskost, ikke ΔR². 2611.40527 «Adversarial Vulnerability of Relational Reasoning in LVLMs» — bildestøy mot visuelle språkmodeller. Sikkerhet, ikke rangeringsinformasjon om avkastning. 2611.38503 «Unanimously Bullish» — Zhang. Parvis feilkorrelasjon 0,96 og effektivt 1,03 uavhengige velgere på daglige kjøp og salg fra tre modeller. Flertallet treffer 59,9 % mot 60,1 % for ett modellsnitt. Ikke car1, og felles skjevhet gir ΔR² = 0 på et tverrsnitts-demeant mål.)
+
+Tidsskrift, SSRN og OpenAlex, samme filter: 10.1007/978-3-032-32865-6_3
+«Why You Should Not (Yet) Use ChatGPT for Evaluating Annual Reports» —
+bærekraftsvurdering av årsrapporter, ingen avkastning. OpenAlex daterer den
+2027-02-02, og en fremtidig dato slipper gjennom 21-dagersfilteret.
+10.3390/fintech5040122 — selvrapporterte investeringsvaner blant brukere av
+generativ AI, spørreundersøkelse, ikke car1. 10.2139/ssrn.7365901 «Mind the
+Gap» — sammenheng mellom visjon/misjon-koherens og meravkastning, r = 0,370,
+p = 0,002, n = 65, over et langt vindu. Ikke annonseringspersentil og ikke
+utover surprise. 10.1093/rfs/hhag108 «The China-U.S. Equity Valuation Gap» —
+earnings yield Kina mot USA, ikke announcement-car1.
+10.1017/s0022109026103585 — analytikerdekning før IPO i Kina og
+første-dagsavkastning. 10.1080/23311908.2026.2761767 — skala for opplevd
+kognitiv hjelp hos retail-tradere, ingen avkastning.
+10.1007/s11573-026-01296-5 — ChatGPT-ESG mot byråenes ESG for HDAX, ikke
+car1. 10.1002/fut.70154 — tospråklig olje-nyhetstone og Shanghai-futures.
+10.1007/s11142-026-10004-1 «YouTube influencers as information
+intermediaries» — videoer henger sammen med retail-flyt rundt earnings og med
+mer effektiv prising av earnings-nyheter. Ingen ΔR² utover surprise, og
+kilden er ikke i materials. 10.1038/s41598-026-82719-9 — risikoindekser fra
+farmasi-10-K og senere usikkerhet: volatilitet, krasj, spread og spredning i
+analytikerestimater. Årsrapport, ikke car1-persentil.
+10.54254/2755-2721/2027.se39802 — oversikt over LLM og aksjepris, ingen nytt
+car1-tall. https://openalex.org/W7249124335 «BERTopic and LLM Sentiment
+Analysis of Indonesian Financial News During the 2026 MSCI Shock» — temaer i
+indonesiske nyheter etter et indeksfall på 7,3 %. Ingen DOI. Ikke car1.
+10.1287/mnsc.2024.07984 — felteksperiment om AI-forklaringer når tidlig
+innovasjon siles, ikke avkastning. 10.2139/ssrn.7794620 «No Peeking» —
+Feltrin, tallene står i avsnittet over. Fortegn-AUC på 8-K, ikke car1-ΔR².
+10.21203/rs.3.rs-11809965/v1 — litteraturgjennomgang der 5 av 18 studier
+oppfyller fem krav til en investerbar prognose. Ingen car1-ΔR².
+10.1002/fut.70157 — nyhetsembeddings og realisert volatilitet i
+landbruksfutures. 10.1007/s10614-026-11491-9 «DEPL» — valutakurs.
+10.3390/make8120425 — svak merking med etterfølgende prisrespons. På 2197
+thailandske bankdager har den trente modellen 16,05 % høyere tap enn en nullprognose, og
+tekst legger ikke noe målbart til markedsfeatures.
+10.1016/j.frl.2026.111146 «Multimodal models misread brokerage charts» —
+OpenAlex har ikke sammendrag. Tittelen er diagramlesing, ikke car1.
+10.2139/ssrn.7787660 «Multilingual Content Production with AI Assistance» —
+OpenAlex har ikke sammendrag. Tittelen er innholdsproduksjon, og det finnes
+ikke et car1-tall å beholde. 10.1177/0193841x261513215 — nyhetsbilder og
+kinesiske indeksderivater under covid. 10.59324/ejtas.2026.4(6).28 —
+oversikt over earnings management og regnskapssvindel, ingen avkastningsmål.
+10.65310/rkfs0928 — oversikt over generativ AI i investeringsbeslutninger,
+ingen car1-ΔR². 10.1061/jccee5.cpeng-8086 — uttrekk fra bruinspeksjonsrapporter,
+truffet av siteringssporet. 10.3390/forecast8060120 — nyheter og retning på
+fem kinesiske A-aksjer. AUC-løft 0,0024 og 0,0050, og intervallene inneholder
+null. Et lekkasjefelt som nesten gjenskaper fremtidig avkastning løfter AUC
+til 0,9984. Det er en positiv kontroll, ikke et tall for arkiv-ΔR².
+10.54254/2754-1169/2026.ld39647 «From Text to Factor» — likviditetsrisiko fra
+10-K, Fama–MacBeth −0,146 % per måned, t = −2,14, 91 firmaer. Månedspremie,
+ikke car1 utover surprise. 10.71317/jgst.2.12.2026.1177 — ansvarlighet og
+tilsyn med generativ AI i regnskapsrapportering, ikke avkastning.
+10.1002/isaf.70049 «EAGLE» — LLM-vurdering av bankers noter i EU-stresstest.
+10.1287/mnsc.2024.04384 — kundevurderinger på en gig-plattform, truffet av
+earnings-ordet i tidsskriftsøket. 10.2139/ssrn.7772063 «NoLBERT Calls It» —
+samme paper som 2611.41813, forkastet i W49. Mention-utfall, ikke car1.
+10.1080/0015198x.2026.2745575 «The Self-Driving Portfolio» — om lag 50 agenter
+for strategisk allokering, ingen car1-ΔR². 10.21203/rs.3.rs-11824380/v1 —
+tone i 3781 influencer-videoer. LLM-ene har sterkere endags-samvariasjon enn
+eldre instrumenter, om lag som beste FinBERT, og maskering av firma og dato
+gir lignende vurderinger. Ikke car1 utover surprise, og ikke et nytt
+cutoff-tall. 10.3390/ijfs14120331 — ukeavkastning på åtte aksjer på Borsa
+İstanbul, makro-nyheter mot firma-nyheter. 10.1017/jwe.2026.10134 —
+vinetiketter og hedonisk pris, truffet av siteringssporet.
+
 ### Uke 2026-W50 (11. des 2026)
 
 Collect OK: 13 nye arXiv-papers, 0 feilede søk. 0 beholdt, 13 forkastet.
@@ -1289,6 +1398,30 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
 
 ## Plattform-endringer
 
+- 2026-12-18 — ukentlig web-sjekk (bloggside, hjemmeside, earnings-previews-posten
+  og contest rules lest i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS
+  svarer):
+  - **Blogg: ingen nye poster.** Fortsatt kun «New data for Q4 2026» (29. sep)
+    — nå elleve og en halv uke gammel. Posten sier fortsatt at surprise
+    forklarer om lag 10 %, at call facts løfter forklaringen til 21–23 %, og
+    indeksen sier at Astra forklarer mer enn 30 %. **Ingen nye
+    modell-benchmarks.**
+  - **Hjemmeside:** sier fortsatt «Q4 scoring runs October 12 through December
+    15» og «Live». Vinduet lukket 15. des, tre dager før denne sjekken. Siden
+    annonserer ikke et neste kvartal.
+  - **Contest rules:** sist oppdatert 29. sep 2026. Scorer-pinnen er fortsatt
+    `501bd31`. Scoringperioden er 12. okt–15. des 2026. Model card kreves
+    fortsatt for premie, og en submission uten kort kan fortsatt stå på
+    leaderboarden. Ingen Q1-regler.
+  - **GitHub-org: uendret, 6 repos, ingen nye commits.** `examples` 450204f
+    (10. okt), `starter-modal` 12434cd og `starter-railway` b8f708b (30. sep),
+    `baseline-earnings-summary` a118c46 (30. sep), `model-card-skill` 2361c76
+    (21. sep), `.github` 3f8be96 (6. jul). Ingen SDK- eller materials-endring
+    som berører 2c/3c.
+  - **Substack:** RSS svarer 200. Kanalen har ingen poster.
+  - **Ingen platform-endring å handle på.** Kø 9 står som publisert 15. des.
+    Fristen er passert.
+
 - 2026-12-11 — ukentlig web-sjekk (bloggside, hjemmeside og contest rules lest
   i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS svarer):
   - **Blogg: ingen nye poster.** Fortsatt kun «New data for Q4 2026» (29. sep)
@@ -1561,5 +1694,5 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
 - explainingmarkets.ai/blog (via ukentlig web-sjekk i agent-turnen)
 - explainingmarkets.substack.com (arrangørens nyhetsbrev — kunngjøringer og
   kvartalsresultater; RSS svarer, kanalen har hatt null poster gjennom
-  2026-12-11) og X @explainingmrkts
+  2026-12-18) og X @explainingmrkts
 - github.com/explaining-markets/* (SDK/starter-endringer)
