@@ -112,6 +112,7 @@ def replay(record: dict, arm: dict) -> dict:
             return bundle
 
     httpx.get = lambda *a, **k: Response()
+    llm.USAGE_LOG.clear()
     out = io.StringIO()
     error, traces = None, []
     started = time.perf_counter()
@@ -126,6 +127,7 @@ def replay(record: dict, arm: dict) -> dict:
         "error": error,
         "traces": traces,
         "warnings": [line[:160] for line in out.getvalue().splitlines() if line.startswith(("[WARN]", "[ERROR]"))],
+        "usage": list(llm.USAGE_LOG),  # Claude calls only; empty for OpenAI arms
         **{
             k: v
             for k, v in plog.run_context(llm.SYSTEM_PROMPT).items()

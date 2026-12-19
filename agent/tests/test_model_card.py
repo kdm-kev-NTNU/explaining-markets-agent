@@ -23,10 +23,10 @@ REQUIRED_SECTIONS = (
 
 CLASSIFICATION_ROWS = (
     "| Approach | Hybrid |",
-    "| Models | GPT-6.x; boosted trees |",
+    "| Models | Claude Opus 5.x; boosted trees |",
     "| Information set | competition facts; earnings / fundamentals; estimates; prices / returns; historical company information |",
     "| Learning / adaptation | zero-shot / prompted; historically trained ML |",
-    "| Agent architecture | single-pass; self-consistency / committee; ensemble |",
+    "| Agent architecture | single-pass; ensemble |",
     "| Prediction construction | direct LLM score; weighted / learned ensemble |",
 )
 
@@ -43,6 +43,7 @@ def test_model_card_minimal_skeleton() -> None:
     assert "openai" not in lowered
     assert "astra" not in lowered
     assert "luna" not in lowered
+    assert "claude-opus" not in lowered  # an exact model id, not allowed at minimal disclosure
     assert not re.search(r"gpt-\d+\.\d+", lowered)
     assert not re.search(r"gpt-\d+-[a-z]", lowered)
     assert "http://" not in lowered

@@ -33,7 +33,7 @@ from dataclasses import dataclass
 
 DEFAULT_API_BASE_URL = "https://api.explainingmarkets.ai/v1"
 DEFAULT_OPENAI_MODEL = "gpt-5.4-nano"
-DEFAULT_PREDICTION_SAMPLES = 2
+DEFAULT_PREDICTION_SAMPLES = 1  # one Claude call (research queue 38A); Luna used two
 MAX_PREDICTION_SAMPLES = 5
 MAX_STACKER_WEIGHT = 0.8
 
@@ -79,9 +79,9 @@ ANTHROPIC_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
 def llm_provider() -> str:
-    """Which SDK answers model calls: "openai" (default) or "anthropic". Unknown values use openai."""
+    """Which SDK answers model calls: "anthropic" (default since queue 38A) or "openai" (LLM_PROVIDER=openai)."""
     value = os.environ.get("LLM_PROVIDER", "").strip().lower()
-    return "anthropic" if value == "anthropic" else "openai"
+    return "openai" if value == "openai" else "anthropic"
 
 
 def anthropic_model() -> str:

@@ -1395,6 +1395,18 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    ingen med GPT som hovedmodell. Krever brukerens valg av modell, egen API-nøkkel og et
    kostnadsestimat; testes med replay-runneren (ny arm) bare etter brukerens godkjenning.
    Brukeren har valgt å bli på GPT-6 Luna inntil videre.
+   *Tillegg 2026-12-19 (plan frosset før kjøring, `plans/claude_switch_plan.md`, $10-versjonen):*
+   Brukeren valgte å bytte til Claude. **38A bestått.** Claude Opus 5.5 (effort high, ett kall per
+   event) mot Luna (xhigh, to kall) på de samme 192 bekreftelses-eventene: ΔR² 0,149 mot 0,130,
+   ΔΔR² **+0,019 [−0,011, +0,050]** (p 0,11), over grensen −0,014. Ikke signifikant bedre, men
+   ikke dårligere, og med halvparten så mange kall. Submitted-tallet (`p_final`) +0,018
+   [−0,014, +0,051]. Tid: maks 18,7 s (Luna 36,9 s), median 5 s (Luna 12 s). 0 av 200 utenfor
+   LLM-veien (Luna 0). Kostnad målt fra `usage`: $0,033 per event (ca. 5 950 input- og
+   440 output-tokens), $6,52 for 200 eventer pluss $0,16 smoke. Ingen refusals eller fallback.
+   Det er omtrent 10 ganger Lunas kostnad per event. Arrangørens beste baseline på de samme
+   eventene (Luna + preview) har 0,135. Neste: live-PR (`LLM_PROVIDER=anthropic`) og MODEL_CARD.
+   *Tillegg 2026-12-19:* **Live.** Brukeren godtok ett kall per event (~$95 per kvartal). Claude er
+   standard i koden, nøkkelen ligger i Modal-secreten `em-anthropic`. Beredskapssjekk: VERDICT OK.
 
 ## Plattform-endringer
 

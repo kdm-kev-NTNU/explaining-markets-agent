@@ -1,0 +1,1 @@
+{"name": "claude-opus-1s", "env": {"LLM_PROVIDER": "anthropic", "ANTHROPIC_MODEL": "claude-opus-5-5", "ANTHROPIC_EFFORT": "high", "PREDICTION_SAMPLES": "1"}}

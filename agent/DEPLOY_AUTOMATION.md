@@ -13,7 +13,8 @@ Erstatt Hermes `explaining-markets-deploy` (hvert 10. min) med denne.
 | Repo | `kdm-kev-NTNU/explaining-markets-agent` · branch `main` |
 | Secrets (Cloud Agent) | `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`, og evt. `EM_API_KEY` + `EM_WEBHOOK_SECRET` + `OPENAI_API_KEY` hvis deploy fortsatt leser `.env` |
 
-> Modal-appen bruker `Secret.from_dotenv` ved deploy. Cloud Agent har ikke din lokale `.env`.  
+> Modal-appen bruker `Secret.from_dotenv` ved deploy, pluss Modal-secreten `em-anthropic` (Claude-nøkkelen, kø 38A). Cloud Agent har ikke din lokale `.env`.  
+> Ny Claude-nøkkel: `modal secret create em-anthropic --force --from-dotenv <fil med bare ANTHROPIC_API_KEY=...>`.  
 > **Før første kjøring:** legg token + EM-nøkler som Cloud Agent-secrets, og la automasjonen skrive `agent/.env` midlertidig før deploy (se prompt under). Eller flytt credentials til Modal Secret Store og oppdater `modal_app.py` senere.
 
 ## Instructions (lim inn som prompt)
@@ -33,8 +34,8 @@ Repo: explaining-markets-agent. Jobb kun under agent/.
    EM_API_KEY=…
    EM_WEBHOOK_SECRET=…
    OPENAI_API_KEY=…   # hvis satt
-   ANTHROPIC_API_KEY=…   # hvis satt (Claude, kø 38)
-   LLM_PROVIDER=…        # hvis satt: anthropic for Claude
+   (Claude-nøkkelen ligger i Modal-secreten em-anthropic og skal ikke skrives her.
+   Claude med ett kall er standard i koden siden kø 38A; LLM_PROVIDER trengs ikke.)
 6. Deploy:
    uv run modal deploy modal_app.py
 7. Health-sjekk: GET på Modal-URLen som printes (path /). Forvent 200/JSON health.
