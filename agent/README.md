@@ -41,15 +41,15 @@ Read from the environment; Modal loads `.env` at deploy time (template: `.env.ex
 |---|---|---|
 | `EM_API_KEY` | required | API key, sent as `X-API-Key` |
 | `EM_WEBHOOK_SECRET` | required | verifies incoming webhooks (`whsec_...`) |
-| `LLM_PROVIDER` | `openai` | `anthropic` calls Claude with the Anthropic SDK instead |
-| `ANTHROPIC_API_KEY` | unset | required when `LLM_PROVIDER=anthropic` |
+| `LLM_PROVIDER` | `anthropic` | `openai` calls an OpenAI-compatible endpoint instead (the setup before queue 38A) |
+| `ANTHROPIC_API_KEY` | Modal secret `em-anthropic` | required for Claude; without it the agent uses the option-skew fallback, then 0.5 |
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | Claude model |
 | `ANTHROPIC_EFFORT` | `high` | Claude effort (`low` … `max`) |
-| `OPENAI_API_KEY` | unset | without it the agent uses the option-skew fallback, then 0.5 |
+| `OPENAI_API_KEY` | unset | required when `LLM_PROVIDER=openai` |
 | `OPENAI_BASE_URL` | OpenAI | any OpenAI-compatible endpoint |
-| `OPENAI_MODEL` | `gpt-5.4-nano` | the live agent uses `gpt-6-luna` |
-| `OPENAI_REASONING_EFFORT` | unset | the live agent uses `xhigh` |
-| `PREDICTION_SAMPLES` | 2 | parallel model calls per asset (1–5) |
+| `OPENAI_MODEL` | `gpt-5.4-nano` | the OpenAI setup used `gpt-6-luna` |
+| `OPENAI_REASONING_EFFORT` | unset | the OpenAI setup used `xhigh` |
+| `PREDICTION_SAMPLES` | 1 | parallel model calls per asset (1–5) |
 | `STACKER_WEIGHT` | 0.1 (from the model) | blend weight of the stacker (0–0.8); `0` turns it off |
 | `EM_API_BASE_URL` | production | API base URL |
 

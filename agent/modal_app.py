@@ -94,9 +94,10 @@ PREDICTION_LOG_ROOT = "/pred_log"
 # Refresh each quarter: uv run modal volume put --force em-stacker-history <history.json> /history.json
 stacker_history = modal.Volume.from_name("em-stacker-history", create_if_missing=True)
 
-# Credentials are read from your local .env at deploy time (see .env.example).
-# Prefer Modal's secret store instead? See docs/advanced.md.
-secrets = [modal.Secret.from_dotenv(__file__)]
+# Credentials are read from your local .env at deploy time (see .env.example). The Claude key
+# (research queue 38A) lives in Modal's secret store, so a deploy that writes .env without it
+# (the deploy automation) still has it:  modal secret create em-anthropic --from-dotenv <file>
+secrets = [modal.Secret.from_dotenv(__file__), modal.Secret.from_name("em-anthropic")]
 
 
 def _claim(webhook_id):

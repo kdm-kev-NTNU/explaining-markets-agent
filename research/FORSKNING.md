@@ -1296,6 +1296,8 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    440 output-tokens), $6,52 for 200 eventer pluss $0,16 smoke. Ingen refusals eller fallback.
    Det er omtrent 10 ganger Lunas kostnad per event. Arrangørens beste baseline på de samme
    eventene (Luna + preview) har 0,135. Neste: live-PR (`LLM_PROVIDER=anthropic`) og MODEL_CARD.
+   *Tillegg 2026-12-19:* **Live.** Brukeren godtok ett kall per event (~$95 per kvartal). Claude er
+   standard i koden, nøkkelen ligger i Modal-secreten `em-anthropic`. Beredskapssjekk: VERDICT OK.
 
 ## Plattform-endringer
 

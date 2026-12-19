@@ -602,7 +602,7 @@ items:
   - id: 38
     title: "Modellfamilie: Claude eller Gemini"
     area: 3c
-    status: in_progress
+    status: done
     rank: 38
     risk: live_infra
     automation: manual
@@ -613,3 +613,4 @@ items:
       - {date: 2026-12-17, status: parked, note: "Ingen i topp 30 bruker GPT som hovedmodell; Claude hos 13 av 26. Brukeren har valgt å bli på GPT-6 Luna. Tas opp igjen bare etter brukerens valg av modell, API-nøkkel og kostnadsestimat, og testes da med replay-runneren."}
       - {date: 2026-12-17, status: in_progress, note: "Brukeren valgte å bytte til Claude. Agenten har fått Claude-vei via det offisielle Anthropic-SDK-et (LLM_PROVIDER=anthropic, standard Claude Opus 5.5, effort high, strukturert utdata, server-side refusal-fallback); OpenAI er fortsatt standard. OpenAI-veien uendret (600 forespørsler, 0 avvik). Plan 38A frosset (plans/claude_switch_plan.md). Venter på ANTHROPIC_API_KEY for replay-testen."}
       - {date: 2026-12-19, status: in_progress, note: "38A bestått ($10-versjonen av planen, ett kall per event): Claude Opus 5.5 mot Luna på 192 bekreftelses-eventer ΔΔR² +0,019 [−0,011, +0,050], over grensen −0,014. Maks 18,7 s, 0 utenfor LLM-veien, $0,033 per event ($6,68 totalt). Neste: live-PR med LLM_PROVIDER=anthropic og MODEL_CARD."}
+      - {date: 2026-12-19, status: done, note: "Brukeren godtok ett kall per event (~$95 per kvartal mot ~$10–15 for Luna). Live: Claude Opus 5.5 (effort high, ett kall) er standard i koden, nøkkelen i Modal-secreten em-anthropic, MODEL_CARD oppdatert. Beredskapssjekk på live-imaget: VERDICT OK, 20/20, maks 19 s. LLM_PROVIDER=openai gir Luna-oppsettet tilbake."}

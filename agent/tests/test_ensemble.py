@@ -48,7 +48,7 @@ def test_all_samples_failing_falls_back_to_option_stats(monkeypatch) -> None:
     assert p == pytest.approx(0.5 + 0.0412 * 1.5)
 
 
-@pytest.mark.parametrize("raw,expected", [("", 2), ("1", 1), ("5", 5), ("0", 2), ("9", 2), ("x", 2)])
+@pytest.mark.parametrize("raw,expected", [("", 1), ("2", 2), ("5", 5), ("0", 1), ("9", 1), ("x", 1)])
 def test_prediction_samples_is_bounded(monkeypatch, raw, expected) -> None:
     from explaining_markets.config import prediction_samples
 

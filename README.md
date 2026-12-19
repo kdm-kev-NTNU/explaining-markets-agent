@@ -36,7 +36,8 @@ flowchart LR
   log --> ops[Daily ops report]
 ```
 
-- **LLM.** GPT-6 Luna at `xhigh` reasoning effort, two parallel samples per asset. The prompt asks for the
+- **LLM.** Claude Opus 5.5 at `high` effort, one call per asset, structured JSON output (GPT-6 Luna with two
+  samples until queue 38A, 2026-12-19). The prompt asks for the
   residual reaction: guidance against the prior path, where the print lands in the preview's bull/base/bear
   grid, the buy-side bar, and the option market's positioning. Not the raw surprise, which the benchmark
   already prices.
