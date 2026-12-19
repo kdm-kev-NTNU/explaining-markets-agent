@@ -1407,6 +1407,7 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    eventene (Luna + preview) har 0,135. Neste: live-PR (`LLM_PROVIDER=anthropic`) og MODEL_CARD.
    *Tillegg 2026-12-19:* **Live.** Brukeren godtok ett kall per event (~$95 per kvartal). Claude er
    standard i koden, nøkkelen ligger i Modal-secreten `em-anthropic`. Beredskapssjekk: VERDICT OK.
+   **Ferdig:** merget (#37), deployet, modellkortet publisert i portalen og utgiftsgrense satt.
 
 ## Plattform-endringer
 
