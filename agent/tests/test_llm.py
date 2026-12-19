@@ -201,7 +201,14 @@ def _claude(text: str | None, stop: str = "end_turn", category: str | None = Non
     content = [SimpleNamespace(type="thinking", thinking="")]
     if text is not None:
         content.append(SimpleNamespace(type="text", text=text))
-    return SimpleNamespace(stop_reason=stop, content=content, stop_details=SimpleNamespace(category=category))
+    usage = SimpleNamespace(input_tokens=1200, output_tokens=800, cache_read_input_tokens=0, cache_creation_input_tokens=0)
+    return SimpleNamespace(
+        stop_reason=stop,
+        content=content,
+        stop_details=SimpleNamespace(category=category),
+        model="claude-opus-5-5",
+        usage=usage,
+    )
 
 
 def _claude_client(*replies):
@@ -233,6 +240,21 @@ def test_claude_gets_structured_output_effort_and_fallback(monkeypatch) -> None:
     assert prompt == llm.user_prompt(
         event_type="EARNINGS_RELEASE", ticker="AAPL", materials="facts", option_signal="skew"
     )
+
+
+def test_claude_usage_is_logged_for_cost(monkeypatch) -> None:
+    monkeypatch.setattr(llm, "USAGE_LOG", [])
+    client, _ = _claude_client(_claude('{"predicted_percentile": 0.5, "reason": "x"}'), _claude(None, stop="refusal"))
+    _ask_claude(monkeypatch, client)
+    _ask_claude(monkeypatch, client)  # a refused call is billed too
+    assert [u["output_tokens"] for u in llm.USAGE_LOG] == [800, 800]
+    assert llm.USAGE_LOG[0] == {
+        "model": "claude-opus-5-5",
+        "input_tokens": 1200,
+        "output_tokens": 800,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+    }
 
 
 @pytest.mark.parametrize(

@@ -25,6 +25,9 @@ from explaining_markets.materials import PREVIEW_MAX_CHARS
 
 _client: OpenAI | None = None  # lazy: importing this file must not require a key
 _anthropic_client = None  # lazy, like _client
+# Token usage of every Claude call in this process, for cost measurement (replay_ab.py clears and
+# reads it per event). Appends from parallel samples are safe: list.append is atomic.
+USAGE_LOG: list[dict] = []
 
 # Claude (research queue 38): official Anthropic SDK, structured output so the answer is always
 # valid JSON, server-side refusal fallback. Thinking is adaptive and always on; effort sets depth.
@@ -237,6 +240,18 @@ def _ask_anthropic(ticker: str, prompt: str) -> float | None:
         betas=ANTHROPIC_BETAS,
         fallbacks="default",
     )
+    usage = getattr(resp, "usage", None)
+    if usage is not None:
+        USAGE_LOG.append(
+            {
+                "model": getattr(resp, "model", model),
+                "input_tokens": getattr(usage, "input_tokens", 0) or 0,
+                "output_tokens": getattr(usage, "output_tokens", 0) or 0,
+                "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
+                "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0) or 0,
+            }
+        )
+        del USAGE_LOG[:-1000]  # bounded: a live container runs for weeks
     if resp.stop_reason == "refusal":
         category = getattr(getattr(resp, "stop_details", None), "category", None)
         print(f"[WARN] LLM refused for {ticker} (category={category}, model={model})")
