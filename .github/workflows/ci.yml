@@ -84,7 +84,8 @@ jobs:
         run: uv run pytest -q --cov --cov-report=term --cov-fail-under=85
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Push to main deploys only when agent/ changed; "Run workflow" on main always deploys.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [lint, agent, web, research]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -101,7 +102,24 @@ jobs:
       EM_WEBHOOK_SECRET: ${{ secrets.EM_WEBHOOK_SECRET }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did agent/ change?
+        id: changed
+        working-directory: .
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$BEFORE" 2>/dev/null || [ -n "$(git diff --name-only "$BEFORE" HEAD -- agent/)" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "agent/ unchanged in this push; skipping deploy."
+          fi
       - name: Check secrets
+        if: steps.changed.outputs.deploy == 'true'
         run: |
           missing=""
           for v in MODAL_TOKEN_ID MODAL_TOKEN_SECRET EM_API_KEY EM_WEBHOOK_SECRET; do
@@ -111,14 +129,16 @@ jobs:
             echo "::error::Missing repo secrets:$missing. Not deploying (an empty .env would break the live webhook)."
             exit 1
           fi
-      - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        if: steps.changed.outputs.deploy == 'true'
         with:
           enable-cache: true
           cache-dependency-glob: agent/uv.lock
       - name: Install
+        if: steps.changed.outputs.deploy == 'true'
         run: uv sync --locked
       - name: Write .env (never committed)
+        if: steps.changed.outputs.deploy == 'true'
         run: |
           umask 077
           {
@@ -127,8 +147,10 @@ jobs:
             if [ -n "$OPENAI_API_KEY" ]; then echo "OPENAI_API_KEY=$OPENAI_API_KEY"; fi
           } > .env
       - name: Deploy to Modal
+        if: steps.changed.outputs.deploy == 'true'
         run: uv run modal deploy modal_app.py 2>&1 | tee deploy.log
       - name: Health check
+        if: steps.changed.outputs.deploy == 'true'
         run: |
           url=$(grep -oE 'https://[a-zA-Z0-9.-]*explaining-markets[a-zA-Z0-9.-]*\.modal\.run' deploy.log | head -1)
           if [ -z "$url" ]; then echo "::error::No Modal URL in deploy output"; exit 1; fi

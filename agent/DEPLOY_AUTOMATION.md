@@ -15,7 +15,8 @@ Repo-secrets (Settings → Secrets and variables → Actions):
 `ANTHROPIC_API_KEY` ligger i Modal-secreten `em-anthropic`, ikke i `.env`.
 Ny Claude-nøkkel: `modal secret create em-anthropic --force --from-dotenv <fil med bare ANTHROPIC_API_KEY=...>`.
 
-Manuell deploy: re-run den siste CI-kjøringen på `main`, eller lokalt `cd agent && uv run modal deploy modal_app.py`.
+Deploy skjer bare når en push endrer `agent/` (research-commits trigger ikke deploy).
+Manuell deploy: Actions → CI → Run workflow på `main`, eller lokalt `cd agent && uv run modal deploy modal_app.py`.
 
 ## Før og under Q1
 
