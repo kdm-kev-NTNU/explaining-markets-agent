@@ -589,7 +589,7 @@ items:
   - id: 37
     title: "Strukturert scorecard + regresjon"
     area: 3c
-    status: queued
+    status: in_progress
     rank: 37
     risk: live_prompt
     automation: manual
@@ -600,6 +600,7 @@ items:
     history:
       - {date: 2026-12-17, status: queued, note: "LLM fyller ut faste felt som en regresjon mapper til percentil, i stedet for direkte tall. Krever ny prompt og replay på arkivet for treningsdata (LLM-kall); replay-arm og frosset plan før test. Vurderes etter kø 36."}
       - {date: 2026-12-25, status: queued, note: "Oda & Izumi 2612.28838: Claude Opus 5.5 treffer 81,2 % når den daterer teksten riktig og 50,4 % når den ikke gjør det (77,2 % totalt). Arkivet oppgir dato, så hvert event før cutoff (juni 2026) ligger i den daterbare cellen. Regresjonen som mapper felt til percentil trenes bare på eventer etter cutoff; planen skriver cutoff-grensen før replay. Status og rang står."}
+      - {date: 2026-12-25, status: in_progress, note: "Auto-PR (utkast, needs-replay): LLM_OUTPUT_MODE=scorecard (ni felt −2..2, strukturert utdata, lineær mapping, av som standard), em_research.scorecard_regression (ridge bare på eventer etter CUTOFF_DATE 2026-06-30, offline rescore), arm replay_arms/queue-37.json. Plan frosset (plans/scorecard_plan.md), 37A/37B i FROZEN_TRIALS. Ingen replay kjørt, ingen modellkall. Cutoff for Claude Opus 5.5: juni 2026.", pr: "https://github.com/kdm-kev-NTNU/explaining-markets-agent/pull/39"}
 
   - id: 38
     title: "Bytt til Claude"

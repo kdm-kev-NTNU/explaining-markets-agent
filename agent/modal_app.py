@@ -192,9 +192,9 @@ def _record_predictions(event, traces):
         from pathlib import Path
 
         from explaining_markets import prediction_log as plog
-        from explaining_markets.llm import SYSTEM_PROMPT
+        from explaining_markets.llm import active_system_prompt
 
-        context = plog.run_context(SYSTEM_PROMPT)
+        context = plog.run_context(active_system_prompt())
         accepted_at = datetime.now(UTC).isoformat()
         root = Path(PREDICTION_LOG_ROOT)
         for trace in traces:
