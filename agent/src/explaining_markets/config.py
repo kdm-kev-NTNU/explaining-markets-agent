@@ -21,6 +21,11 @@ Optional:
                      GPT-6 request. Unset means the parameter is omitted.
   PREDICTION_SAMPLES independent LLM calls per asset, run in parallel and
                      averaged (default 2, range 1..5; invalid values use 2)
+  LLM_OUTPUT_MODE    "percentile" (default): the model writes the percentile.
+                     "scorecard": the model fills fixed fields that a linear
+                     map turns into the percentile (research queue 37, not live)
+  SCORECARD_WEIGHTS  JSON weights for the scorecard map (default: the prior
+                     weights in scorecard.py; invalid values use the prior)
   STACKER_WEIGHT     blend weight of the archive-trained stacker after the LLM
                      average (default: the weight stored with the model;
                      range 0..0.8; 0 turns it off; invalid values use the default)
@@ -92,6 +97,12 @@ def anthropic_effort() -> str:
     """Claude effort level; invalid values use the default."""
     value = os.environ.get("ANTHROPIC_EFFORT", "").strip().lower()
     return value if value in ANTHROPIC_EFFORTS else DEFAULT_ANTHROPIC_EFFORT
+
+
+def llm_output_mode() -> str:
+    """ "scorecard" (research queue 37, only with LLM_OUTPUT_MODE=scorecard) or "percentile" (default)."""
+    value = os.environ.get("LLM_OUTPUT_MODE", "").strip().lower()
+    return "scorecard" if value == "scorecard" else "percentile"
 
 
 def prediction_samples() -> int:

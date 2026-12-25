@@ -14,9 +14,11 @@ import re
 
 from openai import BadRequestError, OpenAI
 
+from explaining_markets import scorecard
 from explaining_markets.config import (
     anthropic_effort,
     anthropic_model,
+    llm_output_mode,
     llm_provider,
     openai_model,
     openai_reasoning_effort,
@@ -28,6 +30,9 @@ _anthropic_client = None  # lazy, like _client
 # Token usage of every Claude call in this process, for cost measurement (replay_ab.py clears and
 # reads it per event). Appends from parallel samples are safe: list.append is atomic.
 USAGE_LOG: list[dict] = []
+# Fields of every scorecard answer in this process (research queue 37, LLM_OUTPUT_MODE=scorecard).
+# replay_ab.py clears and stores it per event: the replayed cards are the regression's training data.
+SCORECARD_LOG: list[dict] = []
 
 # Claude (research queue 38): official Anthropic SDK, structured output so the answer is always
 # valid JSON, server-side refusal fallback. Thinking is adaptive and always on; effort sets depth.
@@ -131,6 +136,11 @@ Respond with STRICT JSON only, no markdown fence, no extra text:
 """
 
 
+def active_system_prompt() -> str:
+    """The system prompt the next call uses: the scorecard prompt in scorecard mode."""
+    return scorecard.SCORECARD_SYSTEM_PROMPT if llm_output_mode() == "scorecard" else SYSTEM_PROMPT
+
+
 def llm_available() -> bool:
     key = "ANTHROPIC_API_KEY" if llm_provider() == "anthropic" else "OPENAI_API_KEY"
     return bool(os.environ.get(key))
@@ -150,7 +160,7 @@ def ask_llm(*, ticker: str, event_type: str, materials: str, option_signal: str)
         _client = OpenAI(timeout=LLM_TIMEOUT_SECONDS, max_retries=LLM_MAX_RETRIES)
 
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": active_system_prompt()},
         {
             "role": "user",
             "content": user_prompt(
@@ -168,14 +178,32 @@ def user_prompt(*, event_type: str, ticker: str, materials: str, option_signal: 
         # than nothing.
         materials = json.dumps({"note": "no recognizable materials"})[:PREVIEW_MAX_CHARS]
 
-    return (
-        f"Event type: {event_type}\n"
-        f"Ticker: {ticker}\n\n"
-        f"{option_signal}\n\n"
-        f"Event materials:\n{materials}\n\n"
-        f"Predict the next-day abnormal-return percentile for {ticker}. "
-        'Strict JSON: {"predicted_percentile": <float>, "reason": "..."}'
-    )
+    if llm_output_mode() == "scorecard":
+        ask = f"Fill the scorecard for {ticker}. Strict JSON with every field as an integer from -2 to 2."
+    else:
+        ask = (
+            f"Predict the next-day abnormal-return percentile for {ticker}. "
+            'Strict JSON: {"predicted_percentile": <float>, "reason": "..."}'
+        )
+    return f"Event type: {event_type}\nTicker: {ticker}\n\n{option_signal}\n\nEvent materials:\n{materials}\n\n{ask}"
+
+
+def value_from_answer(ticker: str, text: str) -> float | None:
+    """The percentile in one JSON answer: read directly, or mapped from the scorecard fields."""
+    if llm_output_mode() == "scorecard":
+        card = scorecard.parse_card(text)
+        if card is None:
+            print(f"[WARN] Scorecard answer for {ticker} is missing fields")
+            return None
+        intercept, weights = scorecard.load_weights()
+        SCORECARD_LOG.append({"ticker": ticker, **card})
+        del SCORECARD_LOG[:-1000]  # bounded, like USAGE_LOG
+        return scorecard.to_percentile(card, intercept, weights)
+    try:
+        p = float(json.loads(text)["predicted_percentile"])
+    except Exception:
+        return None
+    return min(1.0, max(0.0, p))  # clamp: a valid but out-of-range number still carries the ranking
 
 
 def _ask_openai(ticker: str, messages: list[dict]) -> float | None:
@@ -212,14 +240,7 @@ def _ask_openai(ticker: str, messages: list[dict]) -> float | None:
     m = re.search(r"\{[^{}]*\}", content, re.DOTALL)
     if not m:
         return None
-    try:
-        obj = json.loads(m.group(0))
-        p = float(obj["predicted_percentile"])
-    except Exception:
-        return None
-    if not 0.0 <= p <= 1.0:
-        p = min(1.0, max(0.0, p))  # clamp defective JSON, don't discard a valid signal
-    return p
+    return value_from_answer(ticker, m.group(0))
 
 
 def _ask_anthropic(ticker: str, prompt: str) -> float | None:
@@ -230,13 +251,14 @@ def _ask_anthropic(ticker: str, prompt: str) -> float | None:
     if _anthropic_client is None:
         _anthropic_client = anthropic.Anthropic(timeout=LLM_TIMEOUT_SECONDS, max_retries=LLM_MAX_RETRIES)
     model, effort = anthropic_model(), anthropic_effort()
+    schema = scorecard.SCORECARD_SCHEMA if llm_output_mode() == "scorecard" else PREDICTION_SCHEMA
     print(f"[INFO] LLM call for {ticker}: provider=anthropic model={model} effort={effort}")
     resp = _anthropic_client.beta.messages.create(
         model=model,
         max_tokens=ANTHROPIC_MAX_TOKENS,
-        system=SYSTEM_PROMPT,
+        system=active_system_prompt(),
         messages=[{"role": "user", "content": prompt}],
-        output_config={"effort": effort, "format": {"type": "json_schema", "schema": PREDICTION_SCHEMA}},
+        output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}},
         betas=ANTHROPIC_BETAS,
         fallbacks="default",
     )
@@ -260,8 +282,4 @@ def _ask_anthropic(ticker: str, prompt: str) -> float | None:
         print(f"[WARN] LLM output truncated for {ticker} at {ANTHROPIC_MAX_TOKENS} tokens (model={model})")
         return None
     text = next((block.text for block in resp.content if getattr(block, "type", None) == "text"), "")
-    try:
-        p = float(json.loads(text)["predicted_percentile"])
-    except Exception:
-        return None
-    return min(1.0, max(0.0, p))  # clamp: a valid but out-of-range number still carries the ranking
+    return value_from_answer(ticker, text)

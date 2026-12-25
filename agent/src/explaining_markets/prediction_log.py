@@ -26,6 +26,7 @@ from typing import Any
 from explaining_markets.config import (
     anthropic_effort,
     anthropic_model,
+    llm_output_mode,
     llm_provider,
     openai_model,
     openai_reasoning_effort,
@@ -57,6 +58,7 @@ def run_context(system_prompt: str) -> dict[str, Any]:
         "model": anthropic_model() if anthropic else openai_model(),
         "reasoning_effort": anthropic_effort() if anthropic else openai_reasoning_effort(),
         "prompt_sha": _sha(system_prompt.encode("utf-8")),
+        "output_mode": llm_output_mode(),
         "stacker_sha": _stacker_sha(),
     }
 

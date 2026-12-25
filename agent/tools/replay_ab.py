@@ -12,6 +12,7 @@ An arm is a JSON file (research/replay_arms/):
     {"name": "effort-max", "env": {"OPENAI_REASONING_EFFORT": "max"}}
     {"name": "full-preview", "preview_max_chars": 200000}
     {"name": "new-prompt", "system_prompt_file": "prompts/x.txt"}  (path relative to the arm file)
+    {"name": "queue-37", "env": {"LLM_OUTPUT_MODE": "scorecard"}}  scorecard fields, saved per event
 
 Every call restores the live defaults before applying the arm, because Modal
 reuses containers across inputs.
@@ -49,6 +50,8 @@ ENV_KNOBS = (
     "LLM_PROVIDER",
     "ANTHROPIC_MODEL",
     "ANTHROPIC_EFFORT",
+    "LLM_OUTPUT_MODE",
+    "SCORECARD_WEIGHTS",
 )
 image = modal_app.image.add_local_file(str(AGENT / "modal_app.py"), "/root/modal_app.py")
 replay_app = modal.App("replay-ab")
@@ -113,6 +116,7 @@ def replay(record: dict, arm: dict) -> dict:
 
     httpx.get = lambda *a, **k: Response()
     llm.USAGE_LOG.clear()
+    llm.SCORECARD_LOG.clear()
     out = io.StringIO()
     error, traces = None, []
     started = time.perf_counter()
@@ -128,10 +132,11 @@ def replay(record: dict, arm: dict) -> dict:
         "traces": traces,
         "warnings": [line[:160] for line in out.getvalue().splitlines() if line.startswith(("[WARN]", "[ERROR]"))],
         "usage": list(llm.USAGE_LOG),  # Claude calls only; empty for OpenAI arms
+        "scorecards": list(llm.SCORECARD_LOG),  # scorecard arms only (queue 37): regression training data
         **{
             k: v
-            for k, v in plog.run_context(llm.SYSTEM_PROMPT).items()
-            if k in ("provider", "model", "reasoning_effort")
+            for k, v in plog.run_context(llm.active_system_prompt()).items()
+            if k in ("provider", "model", "reasoning_effort", "output_mode")
         },
     }
 
