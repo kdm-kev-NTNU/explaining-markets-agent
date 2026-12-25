@@ -9,6 +9,57 @@
 
 ## Ukentlige funn
 
+### Uke 2026-W52 (25. des 2026)
+
+Collect FEILET: alle tre kildene. Sesjonens nettverk avviser `export.arxiv.org`
+og `api.openalex.org` (proxy 403), så alle seks arXiv-søk, OpenAlex-søkene og
+siteringssporet ga null, og kjøringen ble stoppet etter to minutter.
+`state.json` ligger ikke i klonen. Den ble seedet fra 86 arXiv-ID-er og 33 DOI-er
+som allerede står i fila, men ble ikke brukt. Kompensert med web-søk og WebFetch:
+arXiv-lista for q-fin siste uke (50 poster, lagret kopi fra 20. des), fem målrettede
+søk mot arXiv og SSRN med de samme temaene som `collect.py`, og abstrakt eller
+fulltekst for hver kandidat. Dekningen er tynnere enn et normalt collect-løp, særlig
+for cs.CL og tidsskriftene. 15 kandidater vurdert: 1 beholdt, 14 forkastet. Treff fra
+før vinduet (2606.29734, 2605.23905, 2607.21625, 2511.15364 og 2611.18872) ble ikke
+vurdert.
+
+Det beholdte paperet er en målekorreksjon, ikke en ny signalkilde. Det måler
+lekkasje for Claude Opus 5.5, som er live-modellen vår siden kø 38. **Én
+kø-endring:** kø 37 får en history-note og en arXiv-kilde. Status og rang står.
+Ingen ny kø-id; neste ledige er fortsatt 39. Anbefalt rekkefølge står. Kø 38s
+test 38A står: Q4-eventene (okt–des) ligger etter Claudes cutoff i juni 2026.
+Web-sjekk: blogg, hjemmeside, docs, contest rules og Substack-RSS. GitHub-org kunne
+ikke sjekkes ferskt (se «Plattform-endringer» 2026-12-25).
+
+**Undated but Datable: Masked Bond-Market News and the Limits of LLM Backtests**
+Oda & Izumi, 2026-12-17 · https://arxiv.org/abs/2612.28838 · q-fin.CP, cs.CL
+300 udaterte markedskommentarer om japanske statsrenter, med eksplisitte datoer
+fjernet. Claude Opus 5.5 predikerer 20-dagers retning på tiårsrenten med balansert
+treffrate 77,2 %. Forfatterne ber så modellen anslå hvilket år hver kommentar er
+skrevet, og deler treffraten etter om anslaget var riktig. Riktig år gir 81,2 %, feil
+år gir 50,4 %, altså tilfeldig. GPT-5.5 viser samme mønster, og det samme gjelder 221
+amerikanske rentekommentarer under sterkere maskering. Når modellen ikke klarer å
+plassere teksten i tid, er hele forspranget borte. Maskering fjerner datoen, men ikke
+evnen til å datere. Forfatterne anbefaler å rapportere treffraten delt etter
+daterbarhet ved siden av totaltallet.
+
+**Bruk (kø 37 — treningsdata etter cutoff; kø 12 og 38 står):** Engelberg (W49)
+sa at grensen på 12–36 % gjelder daglige aksjenyheter, ikke frontier-modeller eller
+aggregert markedstiming. Dette paperet er det første tallet vi har for live-modellen
+selv. Cellen er en annen enn vår (20-dagers rente-retning på maskert tekst, ikke
+kvartalsvis car1). Mekanismen gjelder likevel sterkere hos oss: arkivet oppgir ticker,
+kvartal og event-dato, så hvert event før Claudes cutoff ligger i 81,2 %-cellen og
+ikke i 50,4 %-cellen. Arkiv-ΔR² for Claude på eventer før juni 2026 måler derfor
+gjenkalling like mye som forståelse. Det treffer ikke 38A, som brukte bare Q4. Det
+treffer kø 37: en regresjon som mapper scorecard-felt til percentil, lærer vekter fra
+det den trenes på. Trenes den på Claude-replay av eventer før cutoff, kan vektene
+belønne gjenkalte reaksjoner som live-eventene ikke har. Planen for kø 37 må skrive
+cutoff-grensen før replay og bruke bare eventer etter den til trening og test. Kø 12s
+krav om å skrive cutoff-antagelsen dekker allerede målingen, så kø 12 får ingen ny
+note. Ingen arkivkjøring.
+
+(Forkastet: 2612.27852 «Beyond Numerical Accuracy» — samme forfattere, RCRT-test for om en modell husker daglige verdier og ikke bare nivåer. Claude Opus 4.5 har median absolutt feil 1,0 bp på både amerikanske og japanske tiårsrenter, men stigningen på residualene utover ukentlig rekonstruksjon er 0,65 [0,46, 0,80] for USA og −0,03 [−0,11, 0,05] for Japan. Det sier at gjenkalling er finere der teksten er tett, som for store amerikanske aksjer. Utfallet er renter, og paperet gir ikke et car1-tall utover det beholdte. 2612.23047 «Decoupling Calibration, Cross-Sectional Ranking, and Execution in Financial News Models» — 150 623 artikler og 103 279 ticker-dager 2019–2023. ECE 0,0113 (GPT) med AUC nær 0,5, men daglig Rank IC 0,0204 og 0,0241. Overnight-IC er 0,0329 mot 0,0032 intradag. Bekrefter at kalibrering og rangering er forskjellige mål, som scoren allerede forutsetter. Daglige nyheter, ikke car1 utover surprise. Sidens v1-dato er 13. okt. 2612.14020 «Semantic Dispersion in Earnings Conference Calls and Stock Market Reactions» — 3053 call-transkript fra 95 NASDAQ-100-firmaer 2014–2024. Dispersjon på CAR(−1, 1) er 1,140 med standardfeil 25,231, ikke signifikant, og R² er 0,019. Bare CAR(2, 30) er signifikant (−52,925). Surprise er sesong-random-walk, ikke analytikerbasert, og inkrementell R² rapporteres ikke. 2612.17389 «Evaluation Choices Account for the Reported Edge of an LLM Trading Pipeline» — reimplementering av Trading-R1. Momentum-IC faller fra 0,266 til 0,064 med rå sju-dagers etikett, og ingen signal er signifikant tosidig etter alle korreksjoner. 45,1 % av earnings announcements kommer etter stenging, så et naivt drift-signal leser dem en dag for tidlig. Plattformen setter event-dato og car1-vindu, så tallet flytter ikke vår ΔR². 2612.22990 «When Fabricated Risk Histories Alter LLM Trading Decisions» — 1620 kjøringer der forfalsket handelshistorikk gjør agenten mer passiv (q ≤ 0,0127). Agentens minne, ikke ΔR². 2612.23048 «PEG-Bench» — kryptoordrebok over 90 dager, rangering mot proxy-avkastning etter kost. Ikke aksjer. 2612.01126 «Benchmarking LLM Trading Agents on Multimodal Financial Data» — sju aksjer, kjøp/hold/salg ved månedsslutt. Transkriptet endret 106 av 413 handlinger for Claude, og 42 av endringene forbedret fem-dagers avkastning. 20-dagers momentum (6,73 % CAGR) slår Claude (4,58 %). Ikke car1. Postet 1. des, før vinduet. 10.2139/ssrn.7728862 «Do Large Language Models Extract Market-Relevant Information from Earnings Disclosures?» — 14 448 kvartalsvise disclosures 2018–2025. Åtte LLM-dimensjoner løfter justert R² med 0,96–1,41 prosentpoeng, men over en tradisjonell NLP-benchmark, ikke over surprise. Surprise-klarhet er en LLM-feature, ikke en kontroll. Samme klasse som tekstfeatures avvist i kø 5. Postet 1. des. Vurdert på tittel fra q-fin-lista, utenfor filteret: 2612.25491 «TRACE» (protokoll for LLM-betingede event-generatorer), 2612.26143 (symbolske regler i agenter med forsinket tilbakemelding), 2612.23469 (FinBERT-indeks for Fed-kommunikasjon), 2612.28958 (LLM-markedet og subsidier), 2612.23036 (lead-lag for finans-influencere) og 2612.22999 (invariant trening for finans-bildemodeller).)
+
 ### Uke 2026-W51 (18. des 2026)
 
 Collect OK: 47 nye papers, 0 feilede søk. 0 beholdt, 47 forkastet.
@@ -1410,6 +1461,30 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    **Ferdig:** merget (#37), deployet, modellkortet publisert i portalen og utgiftsgrense satt.
 
 ## Plattform-endringer
+
+- 2026-12-25 — ukentlig web-sjekk (bloggside, hjemmeside, docs og contest rules
+  lest; Substack-RSS lest; GitHub-org ikke ferskt sjekket):
+  - **Blogg: ingen nye poster.** Fortsatt kun «New data for Q4 2026» (29. sep),
+    nå tolv og en halv uke gammel. **Ingen nye modell-benchmarks.**
+  - **Hjemmeside:** sier fortsatt «Live» og «Q4 scoring runs October 12 through
+    December 15», ti dager etter at vinduet lukket. Ingen vinnerliste og intet
+    neste kvartal annonsert.
+    Premiepotten er $7 500 ($2 500, $2 000, $1 500, $1 000, $500).
+  - **Contest rules:** sist oppdatert 29. sep 2026. Scorer-pinnen er fortsatt
+    `501bd31`. Scoringperioden er 12. okt–15. des 2026. Model card kreves for
+    premie. Vinnerlisten legges på leaderboarden etter verifisering; potensielle
+    vinnere får e-post og har 10 dager på å svare. Ingen dato er gitt. Ingen
+    Q1-regler; bare Q3 2026 står under «Earlier quarters». Docs-siden har heller
+    ikke noe om Q1 2027.
+  - **GitHub-org: ikke ferskt sjekket.** `gh api` mot `explaining-markets/*` er
+    avvist i denne sesjonen (repoet er ikke lagt til den planlagte oppgaven), og
+    org-siden kom bare som en lagret kopi fra 24. okt. Den viser de samme 6
+    repoene og datoene som 2026-12-18.
+  - **Substack:** RSS svarer. Kanalen har ingen poster.
+  - **Ikke notert før:** Optiver kunngjorde partnerskap med Explaining Markets
+    31. jul 2026 (optiver.com/insights/news). Kunngjøringen sier ingenting om
+    kvartaler, datoer eller premier.
+  - **Ingen platform-endring å handle på.**
 
 - 2026-12-18 — ukentlig web-sjekk (bloggside, hjemmeside, earnings-previews-posten
   og contest rules lest i fulltekst; GitHub API mot orgens 6 repos; Substack-RSS

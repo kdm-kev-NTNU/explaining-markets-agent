@@ -4,7 +4,7 @@
 # (kjør fra web/ med PYTHONPATH=. og stien relativ til repo-rot)
 
 version: 1
-updated: "2026-12-17"
+updated: "2026-12-25"
 recommended_order: [38, 36, 37, 32, 15, 30]
 
 items:
@@ -596,8 +596,10 @@ items:
     added: 2026-W51
     sources:
       - {kind: platform, ref: "Modellkort topp 30, 2026Q4 (5 av 26: nr. 4, 11, 13, 27, 28)"}
+      - {kind: arxiv, ref: "2612.28838"}
     history:
       - {date: 2026-12-17, status: queued, note: "LLM fyller ut faste felt som en regresjon mapper til percentil, i stedet for direkte tall. Krever ny prompt og replay på arkivet for treningsdata (LLM-kall); replay-arm og frosset plan før test. Vurderes etter kø 36."}
+      - {date: 2026-12-25, status: queued, note: "Oda & Izumi 2612.28838: Claude Opus 5.5 treffer 81,2 % når den daterer teksten riktig og 50,4 % når den ikke gjør det (77,2 % totalt). Arkivet oppgir dato, så hvert event før cutoff (juni 2026) ligger i den daterbare cellen. Regresjonen som mapper felt til percentil trenes bare på eventer etter cutoff; planen skriver cutoff-grensen før replay. Status og rang står."}
 
   - id: 38
     title: "Bytt til Claude"
