@@ -87,6 +87,16 @@ FROZEN_TRIALS: tuple[Trial, ...] = (
         "claude_opus",
         "live agent with Claude Opus 5.5 (effort high, one call per event) instead of GPT-6 Luna, same prompt",
     ),
+    Trial(
+        "37A",
+        "scorecard_prior",
+        "live Claude agent filling nine -2..2 scorecard fields, mapped by the frozen prior weights",
+    ),
+    Trial(
+        "37B",
+        "scorecard_ridge",
+        "37A cards remapped by ridge weights fitted only on events after the 2026-06-30 cutoff",
+    ),
 )
 
 

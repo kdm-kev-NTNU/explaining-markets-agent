@@ -86,7 +86,7 @@ def replay(record: dict) -> dict:
         "traces": traces,
         "error": error,
         "log_lines": [line for line in out.getvalue().splitlines() if line.startswith("[")],
-        "context": plog.run_context(llm.SYSTEM_PROMPT),
+        "context": plog.run_context(llm.active_system_prompt()),
     }
 
 
