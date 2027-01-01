@@ -9,6 +9,48 @@
 
 ## Ukentlige funn
 
+### Uke 2026-W53 (1. jan 2027)
+
+Collect FEILET: alle tre kildene, for andre uke på rad. Sesjonens nettverk avviser
+`export.arxiv.org`, `arxiv.org` og `api.openalex.org` (proxy 403), så alle seks
+arXiv-søk, de fire OpenAlex-søkene og siteringssporet ga null (11 av 11 feilet).
+`state.json` ligger ikke i klonen. Den ble seedet fra 109 arXiv-ID-er og 34 DOI-er
+som allerede står i fila, men fikk ingen treff å filtrere. WebFetch mot arXiv-API-et
+og OpenAlex ble ikke godkjent (ingen til stede i den planlagte kjøringen), og direkte
+henting fra arxiv.org ble gjentatte ganger avvist av fetch-tjenestens grense. Kompensert
+med web-søk og WebFetch: q-fin-lista for siste uke (lagret kopi fra 27. des, bare 50 av
+118 poster, så 21.–22. des er delvis udekket), q-fin/new fra 23. des, ti målrettede søk
+mot arXiv, SSRN og tidsskrifter med samme temaer som `collect.py`, og to daglige
+research-digester (26. og 31. des) som lister nye arXiv- og SSRN-arbeider. Abstrakt er
+lest fra arXiv-siden eller et speil der det gikk. Dekningen er tynnere enn et normalt
+collect-løp, særlig for cs.CL og tidsskriftene. Vinduet er 11. des–1. jan. 16 kandidater
+vurdert: 0 beholdt, 16 forkastet.
+
+Ingen av de 16 er en ny signalkilde for car1-persentilen utover surprise, og ingen gir
+et tall som endrer hvordan arkiv-ΔR² skal leses. **Ingen nye «Bruk (kø N)» for papers.**
+**Én kø-endring fra plattformen:** Q1 2027-reglene ble publisert 29. des, med
+registreringsfrist 10. jan. Det blir nytt kø-punkt 39 (se «Plattform-endringer»
+2027-01-01), og 39 står først i anbefalt rekkefølge fordi fristen er hard. Neste ledige
+id er 40. Kø 32 og 36 venter fortsatt på første live-event. Q1-scoringen starter 11. jan.
+
+To treff ligger nærmest filteret. Zhang, SSRN 7811199 (10.2139/ssrn.7811199), finner
+at resonneringsmodeller (fra o1-preview, 12. sep 2024) flytter informasjon i komplekse
+10-Q/10-K fra drift inn i avkastningen på annonseringsdagen, konsentrert i små og
+mellomstore selskaper. Store selskaper (over $2 mrd, flere enn 10 analytikere) har
+verken drift før bruddet eller endring etter. Tallene er lest fra en tredjeparts
+gjennomgang, ikke fra PDF-en: drift-helningen for komplekse filings faller fra −0,0883
+(t = −4,55) til −0,0195. Arkivet vårt (2025Q4–2026Q4) ligger helt etter bruddet, så
+arkiv og live er i samme regime, og filing-kompleksitet er ikke i materials. Paperet
+endrer derfor ikke lesingen av ΔR². Xia, arXiv 2612.48760, viser at sentiment-rangeringer
+snur når en earnings beat skrives med prognosen som subjekt («prognosen bommet») i
+stedet for resultatet. ChronoBERT snur 152 av 160 korte sammenligninger, ChronoGPT
+alle 160. Gemma 2 9B rangerer de fleste riktig når sammenligningsordet holdes fast.
+På et numerisk EPS-panel er skårene riktige begge veier. Cellen er syntetiske setninger
+og små modeller, uten avkastningsmål. Surprise kommer hos oss fra tall, ikke fra en
+tekstskår. Ingen av de to flytter kø 20, 21 eller 37.
+
+(Forkastet: 2612.48760 «Do Language Models Read Earnings News Correctly? Ranking Reversals in Financial Sentiment Scores» — Xia, 31. des. Tallene står i avsnittet over. Syntetiske setninger, ChronoBERT, ChronoGPT og Gemma 2 9B, ikke en frontier-modell og ikke car1. 2612.48738 «When Labels Are Scarce: Synthetic Supervision for Financial Text Analysis» — LLM-genererte etiketter for seks oppgaver. Et mål for ledelsestone over 27 295 earnings calls følger den menneskelige referansen i regresjoner på meravkastning. Nyhetssentiment-spreaden er signifikant med like vekter, men ikke med verdivekter (t = 1,30). Tone på calls er allerede bekreftet og live i stackeren (kø 20), og paperet rapporterer ikke ΔR² utover surprise. 2612.23417 «LEXICON» — tolkbar faktormodell med frosne begrepsankere, KDD 2027, postet 14. des. Snitt-RankIC 0,0773 på CSI 300 og 0,0128 på S&P 500, høyest blant 11 baselines. Generell tverrsnittsavkastning, ikke car1 utover surprise. 2612.37019 «Point-in-Time Financial Signals from Satellite, Drone and Wearable Imagery: The EARTH Framework» — reanalyse av en publisert benchmark der vanlige språkmodell-agenter taper 18,9 prosentpoeng mer alfa ut av utvalget enn point-in-time-modeller. Agent-alfa, ikke car1. Cutoff-kravet står allerede i kø 12 og 37. 10.2139/ssrn.7811199 «When Does Generative AI Move Stock Prices?» — Zhang, datert nov 2026 og fanget opp 26. des. Tallene står i avsnittet over. Samme regime i arkiv og live, store selskaper uendret, og kilden er ikke i materials. 2612.41077 «FactorLLM1.0 Technical Report» — Qwen-modell finjustert for faktorutvinning, testet bare på CSI 300. Ikke car1. 2612.35567 «Pairs Trading: A Change Point Perspective» — overvåking av par-handler, ingen earnings. 2612.48039 «Vibe Trading» — strategigenerering med deterministisk utførelse, ni ende-til-ende-forsøk, ingen avkastningsmål. 2612.47398 «What the Trading Desk Knows» — 65 spørsmål om opsjonsprising. Ikke aksje-car1. 2612.45402 — oversikt over generering av finansielle tidsserier, 131 studier. 2612.48492 «Time-Varying Asset Pricing Models with Omitted Factors» — tidsvarierende risikopremier. Ikke annonseringspersentil. 2612.39817 «Kernel conditional factor models» — bare simuleringer. 2612.35709 «HERMES» — forhåndstrent på minuttdata, varsler volatilitet og volum, ikke avkastning. 10.2139/ssrn.7855381 «Trust and Trend» — transformer for risikoallokering, Sharpe 32 % over markedet 2006–2025, ikke signifikant mot en fast regel. 10.2139/ssrn.7857221 «Simulating the Fed» — agent-simulering av 211 FOMC-møter, avkastning før FOMC, ikke earnings. 10.2139/ssrn.7808961 «38 Classic Quantitative Performance Metrics on Trial» — de fleste mål i utvalget predikerer ikke overlevelse ut av utvalget. Ikke ΔR². Vurdert på tittel fra q-fin-lista, utenfor filteret: 2612.40417 (AI-benchmarkskårer og et ledende leaderboard), 2612.37404 (markedsverdi av ujevne AI-evner), 2612.38654 (replikasjoner med blindede AI-agenter), 2612.37911 «SHARP» (obligasjonsprising) og 2612.39317 «DeepCreditBench» (kredittrisiko). Treff fra før vinduet ble ikke vurdert: 2612.04972, 2612.03106, 2612.14819, 2611.36771 og 2610.22043, som også ligger på SSRN som 7616018.)
+
 ### Uke 2026-W52 (25. des 2026)
 
 Collect FEILET: alle tre kildene. Sesjonens nettverk avviser `export.arxiv.org`
@@ -1459,8 +1501,37 @@ Live-endring = nytt manuelt kø-punkt og oppdatert `MODEL_CARD.md`.*
    *Tillegg 2026-12-19:* **Live.** Brukeren godtok ett kall per event (~$95 per kvartal). Claude er
    standard i koden, nøkkelen ligger i Modal-secreten `em-anthropic`. Beredskapssjekk: VERDICT OK.
    **Ferdig:** merget (#37), deployet, modellkortet publisert i portalen og utgiftsgrense satt.
+39. **Q1 2027: bekreft påmelding før 10. jan (F4, docs, manuell)**: Q1-reglene (sist oppdatert
+   29. des 2026) stenger registreringen 10. jan 2027 kl. 23:59 CT; scoring 11. jan–26. mars 2027.
+   Reglene sier ikke om Q4-submissionen følger med. Brukeren sjekker i portalen at submissionen er
+   koblet til Q1 og at modellkortet (Claude Opus 5.5 + stacker) fortsatt stemmer. Ingen kodeendring.
+   (Plattform-funn 2027-01-01, W53.)
 
 ## Plattform-endringer
+
+- 2027-01-01 — ukentlig web-sjekk (hjemmeside, bloggside, contest rules for Q1 2027
+  og Q4 2026, FAQ og leaderboard lest, de fleste som lagrede kopier fra 31. des–1. jan;
+  GitHub-org og Substack ikke ferskt sjekket):
+  - **Contest rules: Q1 2027 publisert, sist oppdatert 29. des 2026.** Registreringen
+    stenger **10. jan 2027 kl. 23:59 CT**. Scoringperioden er **11. jan–26. mars 2027**.
+    Scorer-pinnen er fortsatt `501bd31`. Premiepotten er fortsatt $7 500. For å delta må
+    man opprette eller bli med i en submission og koble den til plattformen. Reglene sier
+    ikke om en Q4-submission følger med automatisk. Resten er likt Q4-reglene: per-event
+    `knowledge_cutoff` styrer, forbud mot henting, prompter, eksterne søk og manuell
+    research etter cutoff, mulig AI-revisjon, modellkort kreves for premie og må
+    oppdateres ved vesentlig metodeendring, og opptil fem submissions per person. «Earlier
+    quarters» lister nå Q4 2026 og Q3 2026. **Handling: kø 39** (bekreft påmelding og
+    modellkort i portalen før 10. jan).
+  - **Hjemmeside:** «Live» og «Q1 scoring runs January 11 through March 26». Ingen
+    vinnerliste for Q4.
+  - **Leaderboard:** viser ingen Q4-resultater eller verifiserte vinnere i lagret kopi
+    (bare «Loading leaderboard…»). Reglene sier at vinnerne legges ut etter verifisering.
+  - **Blogg: ingen nye poster.** Fortsatt kun «New data for Q4 2026» (29. sep), nå
+    tretten og en halv uke gammel. **Ingen nye modell-benchmarks.**
+  - **FAQ:** uendret. Ingen Q1-detaljer.
+  - **GitHub-org: ikke ferskt sjekket.** `gh api` er begrenset til vårt eget repo i
+    denne sesjonen. Scorer-pinnen i reglene er uendret.
+  - **Substack:** ikke nådd (ingen søketreff, og direkte henting krevde godkjenning).
 
 - 2026-12-25 — ukentlig web-sjekk (bloggside, hjemmeside, docs og contest rules
   lest; Substack-RSS lest; GitHub-org ikke ferskt sjekket):

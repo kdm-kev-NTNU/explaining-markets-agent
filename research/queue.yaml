@@ -4,8 +4,8 @@
 # (kjør fra web/ med PYTHONPATH=. og stien relativ til repo-rot)
 
 version: 1
-updated: "2026-12-25"
-recommended_order: [38, 36, 37, 32, 15, 30]
+updated: "2027-01-01"
+recommended_order: [39, 38, 36, 37, 32, 15, 30]
 
 items:
   - id: 1
@@ -618,3 +618,17 @@ items:
       - {date: 2026-12-19, status: in_progress, note: "38A bestått ($10-versjonen av planen, ett kall per event): Claude Opus 5.5 mot Luna på 192 bekreftelses-eventer ΔΔR² +0,019 [−0,011, +0,050], over grensen −0,014. Maks 18,7 s, 0 utenfor LLM-veien, $0,033 per event ($6,68 totalt). Neste: live-PR med LLM_PROVIDER=anthropic og MODEL_CARD."}
       - {date: 2026-12-19, status: done, note: "Brukeren godtok ett kall per event (~$95 per kvartal mot ~$10–15 for Luna). Live: Claude Opus 5.5 (effort high, ett kall) er standard i koden, nøkkelen i Modal-secreten em-anthropic, MODEL_CARD oppdatert. Beredskapssjekk på live-imaget: VERDICT OK, 20/20, maks 19 s. LLM_PROVIDER=openai gir Luna-oppsettet tilbake."}
       - {date: 2026-12-19, status: done, note: "Ferdig. Merget (#37) og deployet (Modal v589, health ok). Brukeren har publisert det nye modellkortet i portalen og satt en månedlig utgiftsgrense i Anthropic Console."}
+
+  - id: 39
+    title: "Q1 2027: bekreft at submissionen er koblet til Q1-konkurransen før 10. jan"
+    area: F4
+    status: queued
+    rank: 39
+    risk: docs
+    automation: manual
+    added: 2026-W53
+    due: "2027-01-10"
+    sources:
+      - {kind: platform, ref: "explainingmarkets.ai/contest-rules (Q1 2027, sist oppdatert 2026-12-29)"}
+    history:
+      - {date: 2027-01-01, status: queued, note: "Q1 2027-reglene ble publisert 29. des: registrering stenger 10. jan 2027 kl. 23:59 CT, scoring 11. jan–26. mars 2027, scorer-pin fortsatt 501bd31, premiepott $7 500. Reglene sier at deltakere må opprette eller bli med i en submission og koble den til plattformen, men ikke om en Q4-submission følger med automatisk. Manuell sjekk i portalen (brukeren): submissionen står som påmeldt Q1 og modellkortet er fortsatt riktig (Claude Opus 5.5 + stacker). Ingen kodeendring, ingen replay-arm."}
